@@ -100,8 +100,19 @@ export default class App {
 
   private updateToggleLabel() {
     if (!this.toggleButton) return;
-    this.toggleButton.textContent =
-      this.mode === "normal" ? ">_ terminal" : "[] normal";
+    const isNormal = this.mode === "normal";
+    const glyph = document.createElement("span");
+    glyph.className = "toggle-glyph";
+    glyph.textContent = isNormal ? ">_" : "[]";
+
+    const label = document.createElement("span");
+    label.className = "toggle-label";
+    label.textContent = isNormal ? " terminal" : " normal";
+
+    this.toggleButton.replaceChildren(glyph, label);
+    const aria = isNormal ? "Switch to terminal view" : "Switch to normal view";
+    this.toggleButton.setAttribute("aria-label", aria);
+    this.toggleButton.title = aria;
   }
 
   private updateActiveNav() {
@@ -123,11 +134,15 @@ export default class App {
     } catch {
       rawHash = "/";
     }
+    const prevPath = this.path;
     const path = this.fs.resolve("/", rawHash);
     this.path = this.fs.isDir(path) || this.fs.isFile(path) ? path : "/";
 
     this.updateActiveNav();
     this.view?.onNavigate(this.path);
+    if (prevPath !== this.path) {
+      window.scrollTo(0, 0);
+    }
   }
 
   private mountView() {

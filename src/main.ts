@@ -52,6 +52,61 @@ function escapeHtml(str: string): string {
     .replace(/"/g, "&quot;");
 }
 
+const KEYWORD_PATTERN =
+  "\\b(?:const|let|var|fn|func|function|def|defn|class|struct|enum|impl|trait|pub|public|private|protected|static|readonly|async|await|return|if|else|elif|match|switch|case|for|while|loop|in|of|break|continue|import|from|export|default|using|namespace|new|try|catch|finally|throw|true|false|null|None|True|False|self|this|mut|ref|type|interface|extends|implements|cd|git|npm|npx|yarn|pnpm|cargo|rustc|python|python3|pip|docker|dotnet|mkdir|rm|cp|mv|ls|cat|echo|curl|sudo|lambda|cond|define|progn|setq|defun|let\\*)\\b";
+
+const LISP_LANGS = new Set(["lisp", "scheme", "clojure", "elisp", "racket"]);
+const PLAIN_LANGS = new Set(["text", "plaintext", "txt", "ascii"]);
+
+const CODE_TOKEN_RE = new RegExp(
+  [
+    "(\\/\\*[\\s\\S]*?\\*\\/|(?<![:/])\\/\\/[^\\n]*|(?:^|(?<=[\\s(\\[{]))#[^\\n]*)",
+    "(&quot;(?:\\\\.|(?!&quot;)[^\\\\\\n])*&quot;|'(?:\\\\.|[^'\\\\\\n])*')",
+    `(${KEYWORD_PATTERN})`,
+    "(\\b(?:0x[0-9a-fA-F]+|\\d+(?:\\.\\d+)?)\\b)",
+  ].join("|"),
+  "gm",
+);
+
+const LISP_TOKEN_RE = new RegExp(
+  [
+    "(&quot;(?:\\\\.|(?!&quot;)[^\\\\\\n])*&quot;)",
+    "&(?:amp|lt|gt|quot);",
+    "(;[^\\n]*)",
+    `(${KEYWORD_PATTERN})`,
+    "(\\b(?:0x[0-9a-fA-F]+|\\d+(?:\\.\\d+)?)\\b)",
+  ].join("|"),
+  "gm",
+);
+
+function highlightCode(escaped: string, lang: string): string {
+  if (PLAIN_LANGS.has(lang)) return escaped;
+  if (LISP_LANGS.has(lang)) {
+    LISP_TOKEN_RE.lastIndex = 0;
+    return escaped.replace(
+      LISP_TOKEN_RE,
+      (match, str, comment, keyword, num) => {
+        if (str) return `<span class="tok-string">${str}</span>`;
+        if (comment) return `<span class="tok-comment">${comment}</span>`;
+        if (keyword) return `<span class="tok-keyword">${keyword}</span>`;
+        if (num) return `<span class="tok-number">${num}</span>`;
+        return match;
+      },
+    );
+  }
+  CODE_TOKEN_RE.lastIndex = 0;
+  return escaped.replace(
+    CODE_TOKEN_RE,
+    (match, comment, str, keyword, num) => {
+      if (comment) return `<span class="tok-comment">${comment}</span>`;
+      if (str) return `<span class="tok-string">${str}</span>`;
+      if (keyword) return `<span class="tok-keyword">${keyword}</span>`;
+      if (num) return `<span class="tok-number">${num}</span>`;
+      return match;
+    },
+  );
+}
+
 function legacyCopyText(text: string): boolean {
   const previousFocus =
     document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -95,8 +150,10 @@ renderer.code = ({ text, lang }) => {
     return `<div class="mermaid">${escaped}</div>`;
   }
   const rawLang = lang?.trim().split(/\s+/)[0] ?? "";
-  const langLabel = rawLang ? escapeHtml(rawLang.toLowerCase()) : "text";
+  const lowerLang = rawLang.toLowerCase();
+  const langLabel = rawLang ? escapeHtml(lowerLang) : "text";
   const langClass = rawLang ? ` class="language-${escapeHtml(rawLang)}"` : "";
+  const highlighted = highlightCode(escaped, lowerLang);
   return (
     `<div class="code-block">` +
     `<div class="code-block-header">` +
@@ -104,7 +161,7 @@ renderer.code = ({ text, lang }) => {
     `<button type="button" class="code-copy-btn" aria-label="Copy ${langLabel} code">[copy]</button>` +
     `<span class="sr-only" role="status"></span>` +
     `</div>` +
-    `<pre><code${langClass}>${escaped}</code></pre>` +
+    `<pre><code${langClass}>${highlighted}</code></pre>` +
     `</div>`
   );
 };

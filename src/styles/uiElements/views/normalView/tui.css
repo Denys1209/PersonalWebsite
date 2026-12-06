@@ -113,16 +113,16 @@
   padding: 0;
   font-family: var(--font-mono);
   font-size: clamp(0.46rem, 1.35vw, 0.7rem);
-  line-height: 1.12;
+  line-height: 1.16;
   color: var(--term-green);
   letter-spacing: 0;
-  overflow-x: hidden;
+  overflow: hidden;
   user-select: none;
 }
 
 .tui-hero-name {
   margin: 0;
-  font-size: 1.35rem;
+  font-size: clamp(1.65rem, 3.5vw, 1.95rem);
   font-weight: 700;
   line-height: 1.25;
   color: var(--text-primary);
@@ -737,6 +737,23 @@
   color: var(--text-primary);
 }
 
+.markdown pre code .tok-comment {
+  color: #8b949e;
+  font-style: italic;
+}
+
+.markdown pre code .tok-string {
+  color: #a5d6ff;
+}
+
+.markdown pre code .tok-keyword {
+  color: #ff7b72;
+}
+
+.markdown pre code .tok-number {
+  color: #d29922;
+}
+
 /* Responsive images (keep shield badges inline and unframed) */
 .markdown img {
   display: block;
@@ -1022,6 +1039,29 @@ dialog.tui-lightbox::backdrop {
     padding: 0.95rem 0.9rem 1.25rem;
   }
 
+  .tui-statusbar {
+    flex-wrap: nowrap;
+    gap: 0.45rem;
+    padding: 0.34rem 0.6rem;
+    font-size: 0.75rem;
+  }
+
+  .tui-status-left,
+  .tui-status-right {
+    flex-wrap: nowrap;
+    gap: 0.45rem;
+    min-width: 0;
+  }
+
+  .tui-status-path {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tui-status-detail-sep,
+  .tui-status-detail,
+  .tui-status-enc,
   .tui-status-hint {
     display: none;
   }

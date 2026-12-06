@@ -97,9 +97,9 @@
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
-    gap: 0.35rem;
-    padding: 0.45rem 0.55rem;
-    font-size: 0.78rem;
+    gap: 0.25rem;
+    padding: 0.4rem 0.45rem;
+    font-size: 0.76rem;
   }
 
   .navbar::-webkit-scrollbar {
@@ -109,15 +109,15 @@
   .navbar a {
     white-space: nowrap;
     flex-shrink: 0;
-    padding: 0.2rem 0.35rem;
+    padding: 0.18rem 0.3rem;
   }
 
   .navbar a.nav-brand {
     padding-left: 0;
-    padding-right: 0.2rem;
+    padding-right: 0.15rem;
   }
 
   .navbar .nav-key {
-    margin-right: 0.18rem;
+    display: none;
   }
 }
