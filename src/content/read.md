@@ -2,7 +2,7 @@ Hi, I'm **Denys Ilchenko** — a software developer based in Mayo, Ireland, with
 
 ---
 
-## 🚀 My Journey
+## ▸ My Journey
 
 My passion for software engineering started in the second grade when I wrote my first lines of code in Scratch. Turning pure logic into interactive software immediately hooked me. Recognizing my curiosity, my father gifted me my first Python book, launching my journey into formal programming.
 
@@ -12,7 +12,7 @@ After relocating to Ireland in 2024, I quickly adapted to a new education system
 
 ---
 
-## 🛠️ Technical Skills
+## :: Technical Skills
 
 *   **Languages:** C#, Python, JavaScript, TypeScript, Java, Dart, C++, SQL, HTML/CSS
 *   **Frameworks & Libraries:** ASP.NET Core, React, Next.js, Flutter, Tailwind CSS, Entity Framework
@@ -20,16 +20,16 @@ After relocating to Ireland in 2024, I quickly adapted to a new education system
 
 ---
 
-## 💡 Projects & Impact
+## ◆ Projects & Impact
 
-*   **Local AI Web Chat:** Built a full-stack chat application running a locally deployed Gemma AI model via a custom Python gRPC server, integrated with a C# ASP.NET Core API backend and a Next.js/Tailwind frontend.
-*   **Cross-Functional Tour Agency Platform:** Led a cross-functional team of 5 to build a commercial tour booking platform. Architected the C# Web API backend with unit/integration testing and integrated a Next.js administrative panel.
+*   **[Local AI Web Chat](#/projects/ai-chat):** Built a full-stack chat application running a locally deployed Gemma AI model via a custom Python gRPC server, integrated with a C# ASP.NET Core API backend and a Next.js/Tailwind frontend.
+*   **[Cross-Functional Tour Agency Platform](#/projects/diplom-website):** Led a cross-functional team of 5 to build a commercial tour booking platform. Architected the [C# Web API backend](#/projects/diplom-web-api) with unit/integration testing and integrated a Next.js administrative panel.
 *   **AI-Powered Skin Cancer Detection Mobile App:** Engineered a Flutter mobile application utilizing 8 custom-trained computer vision models to classify skin cancer images. Published a custom 6,000-image dataset on Kaggle and won **2nd Place** at the National All-Ukrainian Research Paper Competition.
 *   **EcoInstagram:** Built a cross-platform Flutter/Firebase app mapping local pollution points for community cleanups, earning medals at the national Infomatrix and Genius Olympiad competitions.
 
 ---
 
-## 🤝 Community & Experience
+## ▸ Community & Experience
 
 Beyond software engineering, I enjoy leveraging technology and design for direct community impact:
 *   **Website Administrator & Advertising Artist (Federation for Victim Assistance):** Modernized and maintain the organization's WordPress architecture to ensure site security and functional performance while creating campaign visuals.
@@ -37,7 +37,7 @@ Beyond software engineering, I enjoy leveraging technology and design for direct
 
 ---
 
-## 🧩 Problem Solving & Mindset
+## :: Problem Solving & Mindset
 
 Whether under tight deadlines or navigating unfamiliar environments, I focus on practical problem solving:
 *   **Curriculum Automation:** During my Leaving Certificate revision, I built AI-driven Python scripts to categorize and extract 10 years of past Physics exam questions into OneNote via API, turning a chaotic study process into a structured resource for myself and my classmates.
@@ -45,7 +45,7 @@ Whether under tight deadlines or navigating unfamiliar environments, I focus on 
 
 ---
 
-## 📫 Get in Touch
+## ◆ Get in Touch
 
 *   **GitHub:** [github.com/Denys1209](https://github.com/Denys1209)
 *   **Email:** [dentef767@gmail.com](mailto:dentef767@gmail.com)

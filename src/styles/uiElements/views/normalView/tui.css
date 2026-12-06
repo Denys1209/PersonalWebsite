@@ -43,6 +43,301 @@
   min-width: 0;
 }
 
+/* ---- Home Page 2-Column Neofetch Hero ------------------------------ */
+
+.tui-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 1.25rem 1.5rem;
+  align-items: start;
+  padding: 1.15rem 1.2rem;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  min-width: 0;
+}
+
+.tui-hero-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.tui-hero-prompt {
+  font-size: 0.86rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tui-prompt-user {
+  color: var(--term-green);
+  font-weight: 600;
+}
+
+.tui-prompt-sep,
+.tui-prompt-dollar {
+  color: var(--text-secondary);
+}
+
+.tui-prompt-cwd {
+  color: var(--term-blue);
+  font-weight: 600;
+}
+
+.tui-prompt-cmd {
+  color: var(--text-primary);
+}
+
+.tui-cursor {
+  display: inline-block;
+  margin-left: 0.2rem;
+  color: var(--term-green);
+  animation: tui-cursor-blink 1.05s steps(1, end) infinite;
+}
+
+@keyframes tui-cursor-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.tui-ascii {
+  margin: 0.1rem 0 0.15rem;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: clamp(0.46rem, 1.35vw, 0.7rem);
+  line-height: 1.12;
+  color: var(--term-green);
+  letter-spacing: 0;
+  overflow-x: hidden;
+  user-select: none;
+}
+
+.tui-hero-name {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.tui-hero-tagline {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.tui-cta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.3rem;
+}
+
+.tui-cta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.32rem 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.3;
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.tui-cta-chip:hover,
+.tui-cta-chip:focus-visible {
+  background: var(--bg-hover);
+  border-color: var(--border-accent);
+  color: var(--term-green);
+}
+
+.tui-cta-glyph {
+  color: var(--term-green);
+  font-weight: 600;
+}
+
+.tui-cta-chip--primary {
+  background: rgba(63, 185, 80, 0.12);
+  border-color: rgba(63, 185, 80, 0.55);
+  color: var(--term-green);
+  font-weight: 600;
+}
+
+.tui-cta-chip--primary:hover,
+.tui-cta-chip--primary:focus-visible {
+  background: rgba(63, 185, 80, 0.22);
+  border-color: var(--term-green);
+  color: #56d364;
+}
+
+/* Neofetch Right Column Spec Card */
+.tui-hero-spec {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0.85rem 0.95rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  min-width: 0;
+}
+
+.tui-spec-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px dashed var(--border-strong);
+}
+
+.tui-spec-host {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--term-green);
+}
+
+.tui-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.1rem 0.45rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--accent-amber);
+  background: rgba(210, 153, 34, 0.12);
+  border: 1px solid rgba(210, 153, 34, 0.45);
+  white-space: nowrap;
+}
+
+.tui-status-dot {
+  font-size: 0.62rem;
+  line-height: 1;
+}
+
+.tui-spec-list {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.tui-spec-row {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 0.5rem;
+  align-items: baseline;
+}
+
+.tui-spec-key {
+  color: var(--term-blue);
+  font-weight: 600;
+}
+
+.tui-spec-key::after {
+  content: ":";
+  color: var(--text-secondary);
+}
+
+.tui-spec-val {
+  margin: 0;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.tui-spec-link {
+  color: var(--term-green);
+  text-decoration: none;
+  border-bottom: 1px dotted rgba(63, 185, 80, 0.6);
+}
+
+.tui-spec-link:hover,
+.tui-spec-link:focus-visible {
+  border-bottom-style: solid;
+}
+
+.tui-spec-swatches {
+  display: flex;
+  gap: 0;
+  padding-top: 0.35rem;
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.tui-swatch {
+  display: block;
+  width: 1.35rem;
+  height: 0.72rem;
+}
+
+/* ---- Technical Skills Pill/Tag Rows -------------------------------- */
+
+.markdown ul.tui-skills-list {
+  list-style: none;
+  padding-left: 0;
+  margin: 0.75rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.markdown li.tui-skill-row {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 13.5rem minmax(0, 1fr);
+  gap: 0.45rem 0.9rem;
+  align-items: start;
+  padding: 0.6rem 0.75rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.tui-skill-category {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--term-green);
+  line-height: 1.7;
+}
+
+.tui-skill-category::before {
+  content: "> ";
+  color: var(--text-secondary);
+}
+
+.tui-skill-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+}
+
+.tui-skill-pill {
+  display: inline-block;
+  padding: 0.14rem 0.5rem;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--text-primary);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-strong);
+}
+
 /* ---- TUI Project Cards Grid ---------------------------------------- */
 
 .tui-card-grid {
@@ -492,6 +787,22 @@
   background: var(--bg-canvas);
 }
 
+@media (max-width: 780px) {
+  .tui-hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.95rem 0.95rem;
+  }
+
+  .tui-ascii {
+    font-size: clamp(0.42rem, 2.35vw, 0.68rem);
+  }
+
+  .markdown li.tui-skill-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.4rem;
+  }
+}
+
 @media (max-width: 600px) {
   .tui-panel-body {
     padding: 0.95rem 0.9rem 1.25rem;
@@ -504,10 +815,15 @@
   .markdown .mermaid svg {
     max-width: none;
   }
+
+  .tui-spec-row {
+    grid-template-columns: 4.9rem minmax(0, 1fr);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .tui-card,
+  .tui-cta-chip,
   .navbar a,
   .toggle button,
   .markdown .code-copy-btn {
@@ -516,5 +832,10 @@
 
   .tui-card:hover {
     transform: none;
+  }
+
+  .tui-cursor {
+    animation: none;
+    opacity: 1;
   }
 }
