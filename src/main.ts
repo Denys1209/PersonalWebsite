@@ -5,18 +5,26 @@ import "./styles/uiElements/views/normalView/breadcrumbs.css";
 
 
 import { marked } from "marked";
-import mermaid from "mermaid";
 import App from "./app";
 
 
-// 1. Initialize mermaid
-mermaid.initialize({
-  startOnLoad: false,
-  theme: "default",
-  securityLevel: "loose",
-});
+let mermaidPromise: Promise<typeof import("mermaid")["default"]> | null = null;
 
-// 2. Configure marked to intercept mermaid code blocks and turn them into <div class="mermaid">
+function getMermaid() {
+  if (!mermaidPromise) {
+    mermaidPromise = import("mermaid").then(({ default: mermaid }) => {
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: "default",
+        securityLevel: "loose",
+      });
+      return mermaid;
+    });
+  }
+  return mermaidPromise;
+}
+
+// Configure marked to intercept mermaid code blocks and turn them into <div class="mermaid">
 const renderer = new marked.Renderer();
 
 renderer.code = ({ text, lang }) => {
@@ -35,7 +43,12 @@ export async function renderMarkdown(markdown: string): Promise<HTMLElement> {
   const el = document.createElement("div");
   el.className = "markdown";
   el.innerHTML = await marked.parse(markdown);
-  mermaid.run({nodes: el.querySelectorAll(".mermaid")});
+  const mermaidNodes = el.querySelectorAll<HTMLElement>(".mermaid");
+  if (mermaidNodes.length > 0) {
+    void getMermaid()
+      .then((mermaid) => mermaid.run({ nodes: mermaidNodes }))
+      .catch((err) => console.error("Failed to render mermaid diagram:", err));
+  }
   return el;
 }
 
