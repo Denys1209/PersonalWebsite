@@ -11,7 +11,8 @@
 }
 
 .navbar a {
-  color: var(--text-secondary);
+  position: relative;
+  color: #c9d1d9;
   text-decoration: none;
   padding: 0.2rem 0.45rem;
   border: 1px solid transparent;
@@ -30,6 +31,14 @@
   padding-left: 0;
 }
 
+.navbar a.nav-brand::after {
+  content: "▎";
+  display: inline-block;
+  margin-left: 0.15rem;
+  color: var(--term-green);
+  animation: nav-cursor-blink 1.1s steps(1, end) infinite;
+}
+
 .navbar a.nav-brand:hover {
   background: transparent;
   border-color: transparent;
@@ -42,13 +51,73 @@
   border-color: rgba(63, 185, 80, 0.35);
 }
 
+.navbar a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  bottom: -1px;
+  height: 2px;
+  background: var(--term-green);
+}
+
 .navbar .nav-key {
-  color: var(--text-secondary);
-  opacity: 0.75;
+  color: #9da7b3;
   margin-right: 0.25rem;
+}
+
+.navbar a:hover .nav-key {
+  color: #c9d1d9;
 }
 
 .navbar a[aria-current="page"] .nav-key {
   color: var(--term-green);
-  opacity: 1;
+}
+
+@keyframes nav-cursor-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar a.nav-brand::after {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+@media (max-width: 600px) {
+  .navbar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 0.35rem;
+    padding: 0.45rem 0.55rem;
+    font-size: 0.78rem;
+  }
+
+  .navbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .navbar a {
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding: 0.2rem 0.35rem;
+  }
+
+  .navbar a.nav-brand {
+    padding-left: 0;
+    padding-right: 0.2rem;
+  }
+
+  .navbar .nav-key {
+    margin-right: 0.18rem;
+  }
 }

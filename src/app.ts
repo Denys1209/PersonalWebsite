@@ -15,6 +15,7 @@ export default class App {
   private toggleButton?: HTMLButtonElement;
   private homeLinkEl?: HTMLAnchorElement;
   private projectsLinkEl?: HTMLAnchorElement;
+  private cvLinkEl?: HTMLAnchorElement;
   private _root: HTMLElement;
 
   constructor(root: HTMLElement) {
@@ -33,12 +34,13 @@ export default class App {
 
     this.homeLinkEl = this.buildNavLink("1", "~/home", "#/");
     this.projectsLinkEl = this.buildNavLink("2", "projects", "#/projects");
+    this.cvLinkEl = this.cvLink();
 
     navbar.append(
       this.brandLink(),
       this.homeLinkEl,
       this.projectsLinkEl,
-      this.cvLink(),
+      this.cvLinkEl,
       this.buildToggle(),
     );
 
@@ -46,10 +48,10 @@ export default class App {
     window.addEventListener("hashchange", () => this.syncFromUrl());
     window.addEventListener("keydown", (event) => {
       if (
-        event.key !== "`" ||
         event.ctrlKey ||
         event.metaKey ||
-        event.altKey
+        event.altKey ||
+        event.isComposing
       ) {
         return;
       }
@@ -58,12 +60,25 @@ export default class App {
         target &&
         (target.tagName === "INPUT" ||
           target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
           target.isContentEditable)
       ) {
         return;
       }
-      event.preventDefault();
-      this.setMode(this.mode === "normal" ? "terminal" : "normal");
+
+      if (event.key === "`") {
+        event.preventDefault();
+        this.setMode(this.mode === "normal" ? "terminal" : "normal");
+      } else if (event.key === "1") {
+        event.preventDefault();
+        this.navigate("#/");
+      } else if (event.key === "2") {
+        event.preventDefault();
+        this.navigate("#/projects");
+      } else if (event.key === "3") {
+        event.preventDefault();
+        this.cvLinkEl?.click();
+      }
     });
 
     this.syncFromUrl();

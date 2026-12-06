@@ -2,16 +2,18 @@
   margin-left: auto;
   display: flex;
   align-items: center;
+  flex-shrink: 0;
 }
 
 .toggle button {
   padding: 0.3rem 0.75rem;
-  border: 1px solid var(--border-strong);
+  border: 1px solid rgba(63, 185, 80, 0.45);
   border-radius: 2px;
   background: var(--bg-canvas);
   color: var(--term-green);
   font-family: var(--font-mono);
   font-size: 0.85rem;
+  white-space: nowrap;
   cursor: pointer;
   transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
 }
@@ -21,12 +23,9 @@
   background: rgba(63, 185, 80, 0.12);
 }
 
-body[data-view="terminal"] .toggle button {
-  color: var(--term-blue);
-  border-color: var(--border-strong);
-}
-
-body[data-view="terminal"] .toggle button:hover {
-  border-color: var(--term-blue);
-  background: rgba(88, 166, 255, 0.12);
+@media (max-width: 600px) {
+  .toggle button {
+    padding: 0.22rem 0.5rem;
+    font-size: 0.76rem;
+  }
 }
