@@ -1,5 +1,9 @@
 # WebApiForHikka
 
+> **Overview:** Production-grade Clean Architecture .NET 8 REST API powering the Hikka-to anime catalog platform, with 59 controllers, OpenTelemetry/Prometheus observability, and 150+ tests.<br>
+> **Role:** Backend Engineer (Clean Architecture services, EF Core / PostgreSQL persistence, TypeGen DTOs & automated testing).<br>
+> **Stack:** C# (.NET 8, ASP.NET Core, .NET Aspire), PostgreSQL, EF Core, Docker, OpenTelemetry, Prometheus, xUnit.
+
 [![Board Status](https://dev.azure.com/dentef767/117a8cd6-557d-468a-8275-fc93e66d767e/5fef33b3-d22b-4640-b586-983799272fa2/_apis/work/boardbadge/816f9347-9103-4e38-a5a1-31952e96c56e)](https://dev.azure.com/dentef767/117a8cd6-557d-468a-8275-fc93e66d767e/_boards/board/t/5fef33b3-d22b-4640-b586-983799272fa2/Microsoft.RequirementCategory)
 
 A **Clean Architecture .NET 8 REST API** powering **Hikka-to**, a collaborative anime catalog and community platform. Built with **PostgreSQL + Entity Framework Core**, **Docker**, **OpenTelemetry + Prometheus** metrics, **.NET Aspire** orchestration, **TypeGen** TypeScript DTO generation, and **150+ automated test files**.

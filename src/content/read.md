@@ -24,8 +24,8 @@ After relocating to Ireland in 2024, I quickly adapted to a new education system
 
 *   **[Local AI Web Chat](#/projects/ai-chat):** Built a full-stack chat application running a locally deployed Gemma AI model via a custom Python gRPC server, integrated with a C# ASP.NET Core API backend and a Next.js/Tailwind frontend.
 *   **[Cross-Functional Tour Agency Platform](#/projects/diplom-website):** Led a cross-functional team of 5 to build a commercial tour booking platform. Architected the [C# Web API backend](#/projects/diplom-web-api) with unit/integration testing and integrated a Next.js administrative panel.
-*   **[AI-Powered Skin Cancer Detection Mobile App](https://github.com/Denys1209/Cancer-Detection):** Engineered a Flutter mobile application utilizing 8 custom-trained computer vision models to classify skin cancer images. Published a [custom 6,000-image dataset on Kaggle](https://www.kaggle.com/datasets/dentef/skinimages) and won **2nd Place** at the National All-Ukrainian Research Paper Competition.
-*   **[EcoInstagram](https://github.com/Denys1209/EcoInstagram):** Built a cross-platform Flutter/Firebase app mapping local pollution points for community cleanups, earning medals at the national Infomatrix and Genius Olympiad competitions.
+*   **[AI-Powered Skin Cancer Detection Mobile App](#/projects/skin-cancer-detection):** Engineered a Flutter mobile application utilizing 8 custom-trained computer vision models to classify skin cancer images. Published a [custom 6,000-image dataset on Kaggle](https://www.kaggle.com/datasets/dentef/skinimages) and won **2nd Place** at the National All-Ukrainian Research Paper Competition.
+*   **[EcoInstagram](#/projects/eco-instagram):** Built a cross-platform Flutter/Firebase app mapping local pollution points for community cleanups, earning medals at the national Infomatrix and Genius Olympiad competitions.
 
 ---
 

@@ -27,6 +27,8 @@ interface ProjectOverride {
 
 const PROJECT_REPOS: Record<string, string> = {
   "ai-chat": "https://github.com/Denys1209/AI-web-chat",
+  "skin-cancer-detection": "https://github.com/Denys1209/Cancer-Detection",
+  "eco-instagram": "https://github.com/Denys1209/EcoInstagram",
   "ai-agent": "https://github.com/Denys1209/ai-agent",
   "diplom-web-api": "https://github.com/Diplom-2024-step/DiplomWebApi",
   "diplom-website": "https://github.com/Diplom-2024-step/diplom-website",
@@ -35,37 +37,42 @@ const PROJECT_REPOS: Record<string, string> = {
 };
 
 const PROJECT_OVERRIDES: Record<string, ProjectOverride> = {
-  lang: {
-    stack: "Rust · PyTorch",
-    featured: "primary",
+  "ai-chat": {
+    stack: "C# · Python · Next.js",
+    featured: "secondary",
     order: 0,
+  },
+  "skin-cancer-detection": {
+    title: "AI-Powered Skin Cancer Detection",
+    stack: "Flutter · AI/ML",
+    order: 1,
+  },
+  "eco-instagram": {
+    title: "EcoInstagram — Pollution Mapping",
+    stack: "Flutter · Firebase",
+    order: 2,
   },
   "ai-agent": {
     title: "Local AI Code Agent",
     stack: "Python · gRPC",
-    order: 1,
+    order: 3,
   },
   "diplom-web-api": {
     stack: ".NET 8",
-    order: 2,
-  },
-  "ai-chat": {
-    stack: "C# · Python · Next.js",
-    featured: "secondary",
-    order: 3,
+    order: 4,
   },
   "diplom-website": {
     stack: "Next.js · TS",
-    order: 4,
+    order: 5,
   },
   "quote-craft": {
     stack: "Next.js · HeroUI",
-    order: 5,
+    order: 6,
   },
   "web-api-for-hikka": {
     title: "Hikka-to Web API",
     stack: ".NET 8",
-    order: 6,
+    order: 7,
   },
 };
 
@@ -263,7 +270,8 @@ export default class NormalView implements View {
     const grid = document.createElement("div");
     grid.className = "tui-card-grid";
 
-    const useFeaturedLayout = isProjectsDir && orderedEntries.length === 7;
+    const useFeaturedLayout =
+      isProjectsDir && (orderedEntries.length === 7 || orderedEntries.length === 8);
 
     for (const name of orderedEntries) {
       const isDir = name.endsWith("/");

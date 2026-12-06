@@ -1,5 +1,9 @@
 # ai-agent
 
+> **Overview:** Fully local AI coding assistant that searches, inspects, and edits codebases using semantic embeddings and a ReAct tool loop — zero cloud APIs.<br>
+> **Role:** Solo AI/Backend Engineer (Python ReAct loop, tool registry, Chroma semantic indexing & gRPC LLM server).<br>
+> **Stack:** Python, gRPC, Gemma 4 (`llama-cpp-python`), ChromaDB, Git.
+
 A fully local AI agent that answers questions about a code repository and can create files in it. It runs [Gemma 4](https://ai.google.dev/gemma) through `llama-cpp-python`, exposed over gRPC, with a Python agent loop on top. No cloud API is involved, so your code never leaves your machine.
 
 ## Features

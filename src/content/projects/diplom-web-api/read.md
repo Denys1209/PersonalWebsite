@@ -1,5 +1,9 @@
 # Anytour Web API (`DiplomWebApi`)
 
+> **Overview:** Clean Architecture ASP.NET Core 8 backend for the Anytour travel agency platform, featuring 32 versioned controllers, dynamic filtering, and 100+ unit & Testcontainers integration tests.<br>
+> **Role:** Team Lead & Backend Architect (led 5-person cross-functional team, designed API, PostgreSQL schema, JWT/Mailjet auth & CI test suite).<br>
+> **Stack:** C# (.NET 8, ASP.NET Core, .NET Aspire), PostgreSQL, EF Core, AutoMapper, TypeGen, Mailjet, Testcontainers, xUnit.
+
 A production-structured **ASP.NET Core 8 REST API** powering **Anytour**, a full-stack travel & tour agency platform built as the final cross-functional capstone project for **Step Academy**.
 
 Designed with **Clean Architecture**, **PostgreSQL + Entity Framework Core**, **.NET Aspire** orchestration & OpenTelemetry observability, **auto-generated TypeScript DTOs (TypeGen)**, and **100+ automated unit and Testcontainers integration test files**.
