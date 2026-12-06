@@ -13,6 +13,8 @@ Users can search and filter tours by destination, dates, and traveler count, exp
 
 ## Screenshots
 
+> *Note: Screenshots show the live Ukrainian-language UI with placeholder travel branding created by the student design team.*
+
 ### 1. Discovery & Interactive Search
 
 ![Homepage and Tour Search](projects/diplom-website/homepage.png)

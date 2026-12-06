@@ -1,11 +1,16 @@
 # AI Web Chat — a local LLM chat app with C#, Python and Next.js
 
+> **Overview:** Private full-stack AI chat app with image understanding and live streaming — runs 100% locally with zero API costs.<br>
+> **Role:** Solo Full-Stack Engineer (C# REST API, Python gRPC inference server, Next.js frontend & YouTube series).<br>
+> **Stack:** C# (.NET 9 / ASP.NET Core), Python (gRPC, Gemma 4), Next.js, TypeScript, Tailwind CSS, PostgreSQL.
+
 A full-stack chat application that runs a vision-capable LLM (**Gemma 4**) entirely on your own machine. Register, log in, start conversations, attach photos to your questions, and come back to your chat history any time.
 
-Built as a YouTube series: **"Building an AI Web Chat with C# and a Local LLM"**.
+Built as a YouTube series on **[@blackFoxiCode](https://www.youtube.com/@blackFoxiCode)**: **"Building an AI Web Chat with C# and a Local LLM"**.
 
-<!-- Add a screenshot or GIF of the chat UI here: docs/demo.gif -->
-<!-- ![Demo](docs/demo.gif) -->
+> **Frontend Repository:** [Denys1209/ai-web-chat-webPart](https://github.com/Denys1209/ai-web-chat-webPart)
+
+<img width="2559" height="1405" alt="Screenshot 2026-10-26 140942" src="https://github.com/user-attachments/assets/6506e108-3bd5-4cdc-aa2e-2a8dc02896ac" />
 
 ## Features
 
@@ -29,7 +34,7 @@ flowchart LR
 
 | Part | Folder | Role |
 |---|---|---|
-| Web interface | _(add your frontend folder or repo link here)_ | Login, register, chat UI, image upload |
+| Web interface | _[webPart](https://github.com/Denys1209/ai-web-chat-webPart)_ | Login, register, chat UI, image upload |
 | Web API | `LLM-Test/` | Accounts, JWT, threads, messages, image storage, talks to the model over gRPC |
 | Inference server | `GrpcPythonServer/` | Loads the model and serves it over gRPC (unary and streaming) |
 | Contract | `LLM-Test/proto/chat.proto` | Shared gRPC definition used by both servers |
@@ -116,7 +121,7 @@ The API listens on `http://localhost:5000`, and Swagger UI opens at `http://loca
 ### 4. Start the web interface
 
 ```bash
-cd <frontend-folder>
+cd ai-web-chat-webPart
 npm install
 npm run dev
 ```
@@ -163,17 +168,6 @@ ChatAI.sln
 - **UUIDv7 primary keys** sort chronologically and index efficiently.
 - **Manual DTO mapping** (`.ToDto()` extensions) instead of AutoMapper, to keep the code explicit.
 
-## Known limitations
-
-- The JWT is kept in `localStorage`, which is simple but readable by injected scripts. An `httpOnly` cookie is the safer option.
-- Image files are stored on local disk and are not cleaned up if a database save fails after the upload.
-- Model paths in `server.py` use Windows-style separators.
-- No automated tests yet.
-
 ## Watch the series
 
-Link your YouTube playlist here: **[Building an AI Web Chat with C# and a Local LLM](https://www.youtube.com/)**
-
-## License
-
-Add a license of your choice (MIT is a common default for projects like this).
+**[Building an AI Web Chat with C# and a Local LLM](https://www.youtube.com/watch?v=ekQtCD5E190&list=PLaiCi9FUe9uI&index=9)**
