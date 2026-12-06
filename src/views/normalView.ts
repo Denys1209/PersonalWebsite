@@ -1,10 +1,11 @@
 import type App from "../app";
-import { renderMarkdown } from "../main";
+import { renderMarkdown, renderMermaid } from "../main";
 import type { View } from "./view";
 
 export default class NormalView implements View {
   private el = document.createElement("div");
   private _app: App;
+  private renderSeq = 0;
 
   public constructor(app: App) {
     this._app = app;
@@ -19,8 +20,7 @@ export default class NormalView implements View {
   }
 
   public onNavigate(path: string): void {
-    this.render(path);
-    this._app.navigate(path);
+    void this.render(path);
   }
 
   private link(label: string, path: string): HTMLAnchorElement {
@@ -62,7 +62,7 @@ export default class NormalView implements View {
     return nav;
   }
 
-  private childLinks(dir: string): HTMLElement 
+  private childLinks(dir: string): HTMLElement | null
   {
     const { fs } = this._app;
 
@@ -80,22 +80,34 @@ export default class NormalView implements View {
         ul.append(li); 
     }
 
-    return ul;
+    return ul.childElementCount > 0 ? ul : null;
   }
 
   private async render(path: string) {
+    const seq = ++this.renderSeq;
     const { fs } = this._app;
     const dir = fs.isDir(path) ? path : fs.parent(path);
     const mdPath = fs.isFile(path)
       ? path
       : (dir === "/" ? "" : dir) + "/read.md";
 
-    this.el.replaceChildren(
-      this.breadcrumbs(path), // <a href="#/projects"> links
-      this.childLinks(dir), // fs.list(dir) -> <a href="#/...">
-      fs.isFile(mdPath)
-        ? await renderMarkdown(fs.read(mdPath)!)
-        : document.createElement("div"),
-    );
+    const nodes: HTMLElement[] = [this.breadcrumbs(path)];
+    const links = this.childLinks(dir);
+    if (links) {
+      nodes.push(links);
+    }
+
+    let markdownEl: HTMLElement | null = null;
+    if (fs.isFile(mdPath)) {
+      markdownEl = await renderMarkdown(fs.read(mdPath)!);
+      if (seq !== this.renderSeq) return;
+      nodes.push(markdownEl);
+    }
+
+    this.el.replaceChildren(...nodes);
+
+    if (markdownEl) {
+      await renderMermaid(markdownEl);
+    }
   }
 }

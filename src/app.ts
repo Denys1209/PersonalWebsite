@@ -35,15 +35,20 @@ export default class App {
 
   public setMode(mode: Mode) {
     this.mode = mode;
-    localStorage.setItem("view", mode);
+    try {
+      localStorage.setItem("view", mode);
+    } catch {}
     this.mountView();
   }
 
   private syncFromUrl() {
-    const path = this.fs.resolve(
-      "/",
-      decodeURIComponent(location.hash.slice(1)),
-    );
+    let rawHash = location.hash.slice(1);
+    try {
+      rawHash = decodeURIComponent(rawHash);
+    } catch {
+      rawHash = "/";
+    }
+    const path = this.fs.resolve("/", rawHash);
     this.path = this.fs.isDir(path) || this.fs.isFile(path) ? path : "/";
 
     this.view?.onNavigate(this.path);

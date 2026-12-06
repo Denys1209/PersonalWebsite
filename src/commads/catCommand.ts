@@ -1,6 +1,6 @@
 import type TerminalView from "../views/terminalView";
 import Command from "./command";
-import { renderMarkdown } from "../main";
+import { renderMarkdown, renderMermaid } from "../main";
 
 export default class CatCommand extends Command {
   constructor(terminal: TerminalView) {
@@ -21,6 +21,8 @@ export default class CatCommand extends Command {
       return this.terminal.leaveError(`cat: ${args[0]}: No such file or directory`);
     }
 
-    this.terminal.leaveMessageInTerminal(await renderMarkdown(this.terminal.fileSystem.read(path)!));
+    const el = await renderMarkdown(this.terminal.fileSystem.read(path)!);
+    this.terminal.leaveMessageInTerminal(el);
+    await renderMermaid(el);
   }
 }
