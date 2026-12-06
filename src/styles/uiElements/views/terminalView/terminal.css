@@ -37,3 +37,4 @@
 .terminal a { color: var(--term-blue); }
 .terminal ::selection { background: #264f78; }
 .terminal-error { color: #f85149; }
+.terminal-welcome { color: #8b949e; margin-bottom: 0.5rem; }

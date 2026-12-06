@@ -5,16 +5,10 @@ import "./styles/uiElements/views/normalView/breadcrumbs.css";
 
 
 import { marked } from "marked";
-import mermaid from "mermaid";
 import App from "./app";
 
 
-// 1. Initialize mermaid
-mermaid.initialize({
-  startOnLoad: false,
-  theme: "default",
-  securityLevel: "loose",
-});
+let mermaidPromise: Promise<typeof import("mermaid")["default"]> | null = null;
 
 function escapeHtml(str: string): string {
   return str

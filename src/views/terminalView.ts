@@ -3,10 +3,24 @@ import CatCommand from "../commads/catCommand";
 import CdCommand from "../commads/cdCommand";
 import ClearCommand from "../commads/clearCommand";
 import type Command from "../commads/command";
+import ExitCommand from "../commads/exitCommand";
 import HelpCommand from "../commads/helpCommand";
 import LsCommand from "../commads/lsCommand";
+import PwdCommand from "../commads/pwdCommand";
 import { VirtualFS } from "../virtualFS";
 import type { View } from "./view";
+
+function longestCommonPrefix(items: string[]): string {
+  if (items.length === 0) return "";
+  let prefix = items[0];
+  for (let i = 1; i < items.length; i++) {
+    while (!items[i].startsWith(prefix)) {
+      prefix = prefix.slice(0, -1);
+      if (!prefix) return "";
+    }
+  }
+  return prefix;
+}
 
 // Builds the prompt: guest@denys:~/projects$
 function buildPrompt(path: string): HTMLSpanElement {
@@ -30,6 +44,10 @@ export default class TerminalView implements View {
 
   private _app: App;
   private _cwd = "/";
+
+  private _history: string[] = [];
+  private _historyIndex = 0;
+  private _draft = "";
 
   // The .terminal box: output lines first, the input line always last.
   private _livingDiv = document.createElement("div");
@@ -65,12 +83,16 @@ export default class TerminalView implements View {
     const help = new HelpCommand(this, this.listOfAvailableCommand);
     const cat = new CatCommand(this);
     const ls = new LsCommand(this);
+    const pwd = new PwdCommand(this);
+    const exit = new ExitCommand(this);
 
     this.listOfAvailableCommand.set(cd.name, cd);
     this.listOfAvailableCommand.set(clear.name, clear);
     this.listOfAvailableCommand.set(help.name, help);
     this.listOfAvailableCommand.set(cat.name, cat);
     this.listOfAvailableCommand.set(ls.name, ls);
+    this.listOfAvailableCommand.set(pwd.name, pwd);
+    this.listOfAvailableCommand.set(exit.name, exit);
 
     this.build();
   }
@@ -120,6 +142,10 @@ export default class TerminalView implements View {
     }
   }
 
+  public exitToNormalView(): void {
+    this._app.setMode("normal");
+  }
+
   // ---- Internals ------------------------------------------------------
 
   private showDirectory(dir: string) {
@@ -152,6 +178,90 @@ export default class TerminalView implements View {
     await command.execute(args);
   }
 
+  private handleHistoryNavigation(direction: "up" | "down") {
+    const input = this._input;
+    if (this._history.length === 0) return;
+
+    if (direction === "up") {
+      if (this._historyIndex === this._history.length) {
+        this._draft = input.value;
+      }
+      if (this._historyIndex > 0) {
+        this._historyIndex--;
+        input.value = this._history[this._historyIndex];
+      }
+    } else {
+      if (this._historyIndex >= this._history.length) return;
+      this._historyIndex++;
+      input.value =
+        this._historyIndex === this._history.length
+          ? this._draft
+          : this._history[this._historyIndex];
+    }
+
+    input.setSelectionRange(input.value.length, input.value.length);
+  }
+
+  private handleTabComplete() {
+    const input = this._input;
+    const value = input.value;
+    const match = value.match(/^(\s*)(\S*)$/);
+
+    if (match) {
+      // Completing the command name (first token).
+      const [, leading, token] = match;
+      const prefix = token.toLowerCase();
+      const candidates = [...this.listOfAvailableCommand.keys()]
+        .filter((cmd) => cmd.startsWith(prefix))
+        .sort();
+
+      if (candidates.length === 1) {
+        input.value = leading + candidates[0];
+      } else if (candidates.length > 1) {
+        const common = longestCommonPrefix(candidates);
+        if (common.length > prefix.length) {
+          input.value = leading + common;
+        } else {
+          this.echo(value);
+          this.print(candidates.join("  "));
+          this._terminalDiv.scrollIntoView({ block: "end" });
+        }
+      }
+      return;
+    }
+
+    // Completing a filesystem path (subsequent token).
+    const afterSpaceMatch = value.match(/^(.*\s)(\S*)$/);
+    if (!afterSpaceMatch) return;
+
+    const [, before, token] = afterSpaceMatch;
+    const lastSlash = token.lastIndexOf("/");
+    const dirPart = lastSlash >= 0 ? token.slice(0, lastSlash + 1) : "";
+    const prefix = lastSlash >= 0 ? token.slice(lastSlash + 1) : token;
+    const searchDir = dirPart
+      ? this.fileSystem.resolve(this._cwd, dirPart)
+      : this._cwd;
+
+    if (!this.fileSystem.isDir(searchDir)) return;
+
+    const candidates = this.fileSystem
+      .list(searchDir)
+      .filter((entry) => entry.startsWith(prefix));
+
+    if (candidates.length === 1) {
+      input.value = before + dirPart + candidates[0];
+    } else if (candidates.length > 1) {
+      const common = longestCommonPrefix(candidates);
+      if (common.length > prefix.length) {
+        input.value = before + dirPart + common;
+      } else {
+        this.echo(value);
+        this.print(candidates.join("  "));
+        this._terminalDiv.scrollIntoView({ block: "end" });
+      }
+    }
+  }
+
   private build() {
     this._livingDiv.className = "terminal";
     this._terminalDiv.className = "terminal-line";
@@ -166,10 +276,34 @@ export default class TerminalView implements View {
     input.setAttribute("aria-label", "Terminal command");
 
     input.addEventListener("keydown", async (event) => {
+      if (event.key === "ArrowUp") {
+        event.preventDefault();
+        this.handleHistoryNavigation("up");
+        return;
+      }
+
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        this.handleHistoryNavigation("down");
+        return;
+      }
+
+      if (event.key === "Tab") {
+        event.preventDefault();
+        this.handleTabComplete();
+        return;
+      }
+
       if (event.key !== "Enter") return;
 
       const text = input.value;
       input.value = "";
+      if (text.trim()) {
+        this._history.push(text);
+      }
+      this._historyIndex = this._history.length;
+      this._draft = "";
+
       this.echo(text);
 
       try {
@@ -189,5 +323,10 @@ export default class TerminalView implements View {
 
     this._terminalDiv.append(this._promptEl, input);
     this._livingDiv.append(this._terminalDiv);
+
+    const welcome = document.createElement("p");
+    welcome.className = "terminal-welcome";
+    welcome.textContent = "Welcome! Type 'help' to see available commands.";
+    this.leaveMessageInTerminal(welcome);
   }
 }
