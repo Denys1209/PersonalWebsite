@@ -25,6 +25,15 @@ interface ProjectOverride {
   order: number;
 }
 
+const PROJECT_REPOS: Record<string, string> = {
+  "ai-chat": "https://github.com/Denys1209/AI-web-chat",
+  "ai-agent": "https://github.com/Denys1209/ai-agent",
+  "diplom-web-api": "https://github.com/Diplom-2024-step/DiplomWebApi",
+  "diplom-website": "https://github.com/Diplom-2024-step/diplom-website",
+  "quote-craft": "https://github.com/Denys1209/QuoteCraft",
+  "web-api-for-hikka": "https://github.com/Hikka-to/WebApiForHikka",
+};
+
 const PROJECT_OVERRIDES: Record<string, ProjectOverride> = {
   lang: {
     stack: "Rust · PyTorch",
@@ -37,7 +46,7 @@ const PROJECT_OVERRIDES: Record<string, ProjectOverride> = {
     order: 1,
   },
   "diplom-web-api": {
-    stack: ".NET 8 · Postgres",
+    stack: ".NET 8",
     order: 2,
   },
   "ai-chat": {
@@ -254,13 +263,16 @@ export default class NormalView implements View {
     const grid = document.createElement("div");
     grid.className = "tui-card-grid";
 
+    const useFeaturedLayout = isProjectsDir && orderedEntries.length === 7;
+
     for (const name of orderedEntries) {
       const isDir = name.endsWith("/");
       const clean = isDir ? name.slice(0, -1) : name;
       const targetPath = fs.join(dir, clean);
       const mdCandidate = isDir ? fs.join(targetPath, "read.md") : targetPath;
       const override = isProjectsDir ? PROJECT_OVERRIDES[clean] : undefined;
-      const maxSummaryChars = override?.featured ? 220 : 115;
+      const featuredMode = useFeaturedLayout ? override?.featured : undefined;
+      const maxSummaryChars = featuredMode ? 220 : 115;
       const meta = extractCardMeta(
         fs.read(mdCandidate),
         clean,
@@ -270,9 +282,9 @@ export default class NormalView implements View {
 
       const card = document.createElement("a");
       card.className = "tui-card";
-      if (override?.featured) {
+      if (featuredMode) {
         card.classList.add("tui-card--featured");
-        if (override.featured === "primary") {
+        if (featuredMode === "primary") {
           card.classList.add("tui-card--featured-primary");
         }
       }
@@ -479,6 +491,7 @@ export default class NormalView implements View {
     ctaBar.append(
       makeCtaLink("→", "projects", "#/projects", { primary: true }),
       makeCtaLink("↓", "cv.pdf", cvUrl, { download: "cv.pdf" }),
+      makeCtaLink("✉", "email", "mailto:dentef767@gmail.com"),
       termBtn,
       makeCtaLink("↗", "github", "https://github.com/Denys1209", {
         external: true,
@@ -539,7 +552,7 @@ export default class NormalView implements View {
     projectsLink.textContent = "~/projects";
 
     addSpecRow("role", "Software Developer (Full-Stack & Cloud)");
-    addSpecRow("location", "Co. Mayo, Ireland");
+    addSpecRow("location", "Co. Mayo, Ireland (Remote / Relocation)");
     addSpecRow("focus", "Cloud Computing & Software Architecture");
     addSpecRow("core", "C#, Python, TypeScript, Next.js, Flutter");
     addSpecRow("projects", [
@@ -673,7 +686,28 @@ export default class NormalView implements View {
         ? `DIR · ${detail}`
         : `FILE · ${mdPath.split("/").pop() ?? "read.md"}`;
 
-    header.append(this.breadcrumbs(path), meta);
+    const projectMatch = dir.match(/^\/projects\/([^/]+)$/);
+    const projectRepoUrl = projectMatch ? PROJECT_REPOS[projectMatch[1]] : undefined;
+
+    const headerActions = document.createElement("div");
+    headerActions.className = "tui-panel-header-actions";
+    if (projectRepoUrl) {
+      const repoLink = document.createElement("a");
+      repoLink.className = "tui-panel-repo-link";
+      repoLink.href = projectRepoUrl;
+      repoLink.target = "_blank";
+      repoLink.rel = "noopener noreferrer";
+      repoLink.setAttribute("aria-label", "View source code on GitHub");
+      const repoGlyph = document.createElement("span");
+      repoGlyph.className = "tui-cta-glyph";
+      repoGlyph.setAttribute("aria-hidden", "true");
+      repoGlyph.textContent = "[↗]";
+      repoLink.append(repoGlyph, " GitHub");
+      headerActions.append(repoLink);
+    }
+    headerActions.append(meta);
+
+    header.append(this.breadcrumbs(path), headerActions);
 
     const body = document.createElement("div");
     body.className = "tui-panel-body";

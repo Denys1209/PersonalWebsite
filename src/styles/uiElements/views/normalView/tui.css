@@ -27,6 +27,35 @@
   border-bottom: 1px solid var(--border-subtle);
 }
 
+.tui-panel-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.tui-panel-repo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.16rem 0.52rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.3;
+  color: var(--text-primary);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-strong);
+  text-decoration: none;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.tui-panel-repo-link:hover,
+.tui-panel-repo-link:focus-visible {
+  background: var(--bg-hover);
+  border-color: var(--border-accent);
+  color: var(--term-green);
+}
+
 .tui-panel-meta {
   font-size: 0.78rem;
   color: var(--text-secondary);
@@ -35,7 +64,7 @@
 }
 
 .tui-panel-body {
-  padding: 1.25rem 1.35rem 1.6rem;
+  padding: 1.25rem 1.35rem 2.25rem;
   display: flex;
   flex-direction: column;
   gap: 1.35rem;
@@ -1036,7 +1065,7 @@ dialog.tui-lightbox::backdrop {
 
 @media (max-width: 600px) {
   .tui-panel-body {
-    padding: 0.95rem 0.9rem 1.25rem;
+    padding: 0.95rem 0.9rem 2rem;
   }
 
   .tui-statusbar {
@@ -1078,6 +1107,7 @@ dialog.tui-lightbox::backdrop {
 @media (prefers-reduced-motion: reduce) {
   .tui-card,
   .tui-cta-chip,
+  .tui-panel-repo-link,
   .tui-card-arrow,
   .navbar a,
   .toggle button,
