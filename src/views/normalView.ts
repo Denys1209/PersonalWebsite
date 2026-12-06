@@ -5,6 +5,86 @@ import type { View } from "./view";
 interface CardMeta {
   title: string;
   summary: string;
+  lines: number;
+}
+
+interface ProjectOverride {
+  title?: string;
+  stack: string;
+  featured?: "primary" | "secondary";
+  order: number;
+}
+
+const PROJECT_OVERRIDES: Record<string, ProjectOverride> = {
+  lang: {
+    stack: "Rust · PyTorch",
+    featured: "primary",
+    order: 0,
+  },
+  "ai-agent": {
+    title: "Local AI Code Agent",
+    stack: "Python · gRPC",
+    order: 1,
+  },
+  "diplom-web-api": {
+    stack: ".NET 8 · Postgres",
+    order: 2,
+  },
+  "ai-chat": {
+    stack: "C# · Python · Next.js",
+    featured: "secondary",
+    order: 3,
+  },
+  "diplom-website": {
+    stack: "Next.js · TS",
+    order: 4,
+  },
+  "quote-craft": {
+    stack: "Next.js · HeroUI",
+    order: 5,
+  },
+  "web-api-for-hikka": {
+    title: "Hikka-to Web API",
+    stack: ".NET 8 · Web API",
+    order: 6,
+  },
+};
+
+function normalizeSlug(text: string): string {
+  return text.toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+function cleanCardTitle(rawTitle: string, slug: string, overrideTitle?: string): string {
+  if (overrideTitle) return overrideTitle;
+
+  const slugNorm = normalizeSlug(slug);
+  let cleaned = rawTitle.trim();
+
+  // Strip redundant trailing parenthetical slug, e.g. "Anytour Web API (DiplomWebApi)"
+  const parenMatch = cleaned.match(/\s*\(([^)]+)\)\s*$/);
+  if (parenMatch && normalizeSlug(parenMatch[1]) === slugNorm) {
+    cleaned = cleaned.slice(0, parenMatch.index).trim();
+  }
+
+  // Strip redundant leading slug prefix, e.g. "lang — Custom Lisp Language..."
+  const prefixMatch = cleaned.match(/^([^\s—–:-]+)\s*[—–:-]\s+(.+)$/);
+  if (prefixMatch && normalizeSlug(prefixMatch[1]) === slugNorm) {
+    cleaned = prefixMatch[2].trim();
+  }
+
+  return cleaned || slug;
+}
+
+function truncateAtWord(text: string, maxChars: number): string {
+  if (text.length <= maxChars) return text;
+  const slice = text.slice(0, maxChars);
+  const lastPeriod = slice.lastIndexOf(". ");
+  if (lastPeriod >= maxChars * 0.55) {
+    return slice.slice(0, lastPeriod + 1);
+  }
+  const lastSpace = slice.lastIndexOf(" ");
+  const cut = lastSpace > maxChars * 0.5 ? slice.slice(0, lastSpace) : slice;
+  return cut.replace(/[\s,;:\-—–(]+$/, "") + "…";
 }
 
 function stripInlineMarkdown(text: string): string {
@@ -16,16 +96,22 @@ function stripInlineMarkdown(text: string): string {
     .trim();
 }
 
-function extractCardMeta(markdown: string | undefined, fallback: string): CardMeta {
+function extractCardMeta(
+  markdown: string | undefined,
+  fallback: string,
+  maxSummaryChars: number,
+  overrideTitle?: string
+): CardMeta {
   if (!markdown) {
-    return { title: fallback, summary: "Open directory to explore." };
+    return { title: overrideTitle ?? fallback, summary: "Open directory to explore.", lines: 0 };
   }
 
+  const rawLines = markdown.split(/\r?\n/);
   let title = fallback;
   let summary = "";
   let inCodeFence = false;
 
-  for (const rawLine of markdown.split(/\r?\n/)) {
+  for (const rawLine of rawLines) {
     const line = rawLine.trim();
     if (line.startsWith("```")) {
       inCodeFence = !inCodeFence;
@@ -59,8 +145,12 @@ function extractCardMeta(markdown: string | undefined, fallback: string): CardMe
   }
 
   return {
-    title,
-    summary: summary || "View project documentation and architecture.",
+    title: cleanCardTitle(title, fallback, overrideTitle),
+    summary: truncateAtWord(
+      summary || "View project documentation and architecture.",
+      maxSummaryChars
+    ),
+    lines: rawLines.length,
   };
 }
 
@@ -130,21 +220,45 @@ export default class NormalView implements View {
 
   private childCards(dir: string): { grid: HTMLElement; count: number } | null {
     const { fs } = this._app;
+    const isProjectsDir = dir === "/projects";
     const entries = fs.list(dir).filter((name) => name !== "read.md");
     if (entries.length === 0) return null;
+
+    const orderedEntries = isProjectsDir
+      ? [...entries].sort((a, b) => {
+          const cleanA = a.endsWith("/") ? a.slice(0, -1) : a;
+          const cleanB = b.endsWith("/") ? b.slice(0, -1) : b;
+          const orderA = PROJECT_OVERRIDES[cleanA]?.order ?? 999;
+          const orderB = PROJECT_OVERRIDES[cleanB]?.order ?? 999;
+          return orderA !== orderB ? orderA - orderB : cleanA.localeCompare(cleanB);
+        })
+      : entries;
 
     const grid = document.createElement("div");
     grid.className = "tui-card-grid";
 
-    for (const name of entries) {
+    for (const name of orderedEntries) {
       const isDir = name.endsWith("/");
       const clean = isDir ? name.slice(0, -1) : name;
       const targetPath = fs.join(dir, clean);
       const mdCandidate = isDir ? fs.join(targetPath, "read.md") : targetPath;
-      const meta = extractCardMeta(fs.read(mdCandidate), clean);
+      const override = isProjectsDir ? PROJECT_OVERRIDES[clean] : undefined;
+      const maxSummaryChars = override?.featured ? 220 : 115;
+      const meta = extractCardMeta(
+        fs.read(mdCandidate),
+        clean,
+        maxSummaryChars,
+        override?.title
+      );
 
       const card = document.createElement("a");
       card.className = "tui-card";
+      if (override?.featured) {
+        card.classList.add("tui-card--featured");
+        if (override.featured === "primary") {
+          card.classList.add("tui-card--featured-primary");
+        }
+      }
       card.href = "#" + encodeURI(targetPath);
 
       const header = document.createElement("div");
@@ -156,7 +270,7 @@ export default class NormalView implements View {
 
       const tag = document.createElement("span");
       tag.className = "tui-card-tag";
-      tag.textContent = isDir ? "DIR" : "FILE";
+      tag.textContent = override?.stack ?? (isDir ? "DIR" : "FILE");
 
       header.append(pathSpan, tag);
 
@@ -172,11 +286,28 @@ export default class NormalView implements View {
       summary.textContent = meta.summary;
 
       body.append(title, summary);
-      card.append(header, body);
+
+      const footer = document.createElement("div");
+      footer.className = "tui-card-footer";
+
+      const fileInfo = document.createElement("span");
+      fileInfo.className = "tui-card-fileinfo";
+      const docName = isDir ? "read.md" : clean;
+      fileInfo.textContent =
+        meta.lines > 0 ? `${docName} · ${meta.lines} lines` : docName;
+
+      const arrow = document.createElement("span");
+      arrow.className = "tui-card-arrow";
+      arrow.setAttribute("aria-hidden", "true");
+      arrow.textContent = "→";
+
+      footer.append(fileInfo, arrow);
+
+      card.append(header, body, footer);
       grid.append(card);
     }
 
-    return { grid, count: entries.length };
+    return { grid, count: orderedEntries.length };
   }
 
   private statusBar(path: string, detail: string): HTMLElement {
@@ -246,10 +377,16 @@ export default class NormalView implements View {
     const meta = document.createElement("span");
     meta.className = "tui-panel-meta";
     const lineCount = rawMd ? rawMd.split(/\r?\n/).length : 0;
+    const isProjectsDir = dir === "/projects";
+    const noun = isProjectsDir
+      ? cards?.count === 1
+        ? "project"
+        : "projects"
+      : cards?.count === 1
+        ? "item"
+        : "items";
     const detail =
-      cards && !markdownEl
-        ? `${cards.count} ${cards.count === 1 ? "item" : "items"}`
-        : `${lineCount} lines`;
+      cards && !markdownEl ? `${cards.count} ${noun}` : `${lineCount} lines`;
     meta.textContent =
       cards && !markdownEl
         ? `DIR · ${detail}`
@@ -262,6 +399,11 @@ export default class NormalView implements View {
 
     if (cards && !markdownEl) {
       body.append(cards.grid);
+      const dirFooter = document.createElement("div");
+      dirFooter.className = "tui-panel-footer";
+      const displayDir = dir === "/" ? "~" : `~${dir}`;
+      dirFooter.textContent = `-- ${cards.count} ${noun} in ${displayDir} --`;
+      body.append(dirFooter);
     }
     if (markdownEl) {
       body.append(markdownEl);

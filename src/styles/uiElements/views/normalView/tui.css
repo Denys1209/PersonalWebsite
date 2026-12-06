@@ -9,7 +9,6 @@
 }
 
 .tui-panel {
-  flex: 1;
   display: flex;
   flex-direction: column;
   background: var(--bg-panel);
@@ -47,8 +46,28 @@
 
 .tui-card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.9rem;
+}
+
+@media (min-width: 600px) {
+  .tui-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tui-card--featured-primary {
+    grid-column: span 2;
+  }
+}
+
+@media (min-width: 860px) {
+  .tui-card-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .tui-card--featured {
+    grid-column: span 2;
+  }
 }
 
 .tui-card {
@@ -58,13 +77,22 @@
   color: var(--text-primary);
   background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
-  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
   min-width: 0;
+}
+
+.tui-card--featured {
+  border-color: var(--border-strong);
 }
 
 .tui-card:hover,
 .tui-card:focus-visible {
   border-color: var(--border-accent);
+  box-shadow: inset 3px 0 0 var(--border-accent);
   background: var(--bg-hover);
   transform: translateY(-1px);
 }
@@ -101,10 +129,17 @@
 
 .tui-card-tag {
   flex: none;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   color: var(--text-secondary);
   border: 1px solid var(--border-subtle);
-  padding: 0.05rem 0.35rem;
+  background: rgba(255, 255, 255, 0.02);
+  padding: 0.06rem 0.4rem;
+  white-space: nowrap;
+}
+
+.tui-card--featured .tui-card-tag {
+  color: var(--term-green);
+  border-color: rgba(63, 185, 80, 0.35);
 }
 
 .tui-card-body {
@@ -128,10 +163,44 @@
   font-size: 0.84rem;
   color: var(--text-secondary);
   line-height: 1.5;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
+}
+
+.tui-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.38rem 0.8rem;
+  border-top: 1px dashed var(--border-subtle);
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.tui-card-fileinfo {
   overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tui-card-arrow {
+  flex: none;
+  color: var(--text-secondary);
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.tui-card:hover .tui-card-arrow,
+.tui-card:focus-visible .tui-card-arrow {
+  color: var(--term-green);
+  transform: translateX(2px);
+}
+
+.tui-panel-footer {
+  padding-top: 0.85rem;
+  border-top: 1px dashed var(--border-subtle);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  text-align: center;
+  letter-spacing: 0.03em;
 }
 
 /* ---- Console-Styled Markdown Content ------------------------------- */
@@ -395,12 +464,15 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tui-card,
+  .tui-card-arrow,
   .navbar a,
   .toggle button {
     transition: none;
   }
 
-  .tui-card:hover {
+  .tui-card:hover,
+  .tui-card:hover .tui-card-arrow,
+  .tui-card:focus-visible .tui-card-arrow {
     transform: none;
   }
 }
