@@ -11,6 +11,7 @@ export default class App {
   private view: View = new NormalView(this);
   private mode: Mode = "normal";
   private content = document.createElement("main");
+  private toggleButton?: HTMLButtonElement;
   private _root: HTMLElement;
 
   constructor(root: HTMLElement) {
@@ -36,7 +37,14 @@ export default class App {
   public setMode(mode: Mode) {
     this.mode = mode;
     localStorage.setItem("view", mode);
+    this.updateToggleLabel();
     this.mountView();
+  }
+
+  private updateToggleLabel() {
+    if (!this.toggleButton) return;
+    this.toggleButton.textContent =
+      this.mode === "normal" ? ">_ terminal view" : "normal view";
   }
 
   private syncFromUrl() {
@@ -61,24 +69,15 @@ export default class App {
   private buildToggle() {
     const toggle = document.createElement("div");
     const button = document.createElement("button");
+    this.toggleButton = button;
 
     toggle.className = "toggle";
-
-    if (this.mode === "normal") {
-      button.textContent = ">_ terminal view";
-    } else {
-      button.textContent = "normal view";
-    }
+    this.updateToggleLabel();
 
     toggle.append(button);
 
     button.addEventListener("click", () => {
       this.setMode(this.mode === "normal" ? "terminal" : "normal");
-      if (this.mode === "normal") {
-        button.textContent = ">_ terminal view";
-      } else {
-        button.textContent = "normal view";
-      }
     });
 
     return toggle;
