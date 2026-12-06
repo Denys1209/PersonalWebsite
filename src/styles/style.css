@@ -30,6 +30,7 @@
 
 html {
   overflow-x: hidden;
+  scrollbar-gutter: stable;
   background: var(--bg-canvas);
 }
 
@@ -54,15 +55,12 @@ body[data-view="normal"] {
 }
 
 #app {
+  max-width: var(--container-max);
+  margin: 0 auto;
   min-height: calc(100dvh - 2rem);
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
-}
-
-body[data-view="normal"] #app {
-  max-width: var(--container-max);
-  margin: 0 auto;
 }
 
 #app > main {
@@ -70,11 +68,6 @@ body[data-view="normal"] #app {
   display: flex;
   flex-direction: column;
   min-width: 0;
-}
-
-.terminal {
-  flex: 1;
-  min-height: 0;
 }
 
 a {

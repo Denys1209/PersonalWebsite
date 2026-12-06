@@ -1,9 +1,29 @@
 .terminal {
-  min-height: 100dvh;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1rem 1.15rem;
   box-sizing: border-box;
   background: var(--term-bg);
   color: var(--term-fg);
-  font: 16px var(--font-mono);
+  font: 0.95rem/1.6 var(--font-mono);
+}
+
+.terminal-header-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.86rem;
+  min-width: 0;
+}
+
+.terminal-header-subtitle {
+  color: var(--text-secondary);
+}
+
+.tui-mode-pill--terminal {
+  background: var(--term-blue);
 }
 
 .terminal-line {
@@ -28,8 +48,6 @@
   color: inherit;
   font: inherit;
   caret-color: var(--term-green);
-  
-  
 }
 
 .terminal-echo { display: flex; gap: 1ch; white-space: pre-wrap; }
@@ -37,4 +55,99 @@
 .terminal a { color: var(--term-blue); }
 .terminal ::selection { background: #264f78; }
 .terminal-error { color: #f85149; }
-.terminal-welcome { color: #8b949e; margin-bottom: 0.5rem; }
+.terminal-welcome { color: var(--text-secondary); margin-bottom: 0.65rem; }
+
+/* ---- ls output grid ------------------------------------------------ */
+
+.terminal-ls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.4rem;
+  margin: 0.35rem 0 0.65rem;
+}
+
+.terminal-ls-item {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  padding: 0.1rem 0.25rem;
+  margin: -0.1rem -0.25rem;
+  font: inherit;
+  cursor: pointer;
+  border-radius: 2px;
+  text-align: left;
+  transition: background 0.12s ease;
+}
+
+.terminal-ls-item:hover,
+.terminal-ls-item:focus-visible {
+  background: var(--bg-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.terminal-ls-dir {
+  color: var(--term-blue);
+  font-weight: 700;
+}
+
+.terminal-ls-file {
+  color: var(--text-primary);
+}
+
+/* ---- help output columns ------------------------------------------- */
+
+.terminal-help {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin: 0.35rem 0 0.65rem;
+}
+
+.terminal-help-row {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: 0.75rem;
+  align-items: baseline;
+}
+
+.terminal-help-cmd {
+  color: var(--term-green);
+  font-weight: 600;
+}
+
+.terminal-help-desc {
+  color: var(--text-secondary);
+}
+
+/* ---- cat markdown prose inside terminal ---------------------------- */
+
+.terminal .markdown {
+  margin: 0.65rem 0 1rem;
+}
+
+.terminal .markdown p {
+  margin: 0.75rem 0;
+  white-space: normal;
+  max-width: 72ch;
+}
+
+.terminal .markdown li {
+  max-width: 72ch;
+}
+
+@media (max-width: 600px) {
+  .terminal {
+    padding: 0.8rem 0.85rem;
+  }
+
+  .terminal-help-row {
+    grid-template-columns: 5.5rem 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .terminal-ls-item {
+    transition: none;
+  }
+}

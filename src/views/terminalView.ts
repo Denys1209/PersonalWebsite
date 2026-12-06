@@ -49,6 +49,11 @@ export default class TerminalView implements View {
   private _historyIndex = 0;
   private _draft = "";
 
+  // Outer TUI shell (.tui-shell > .tui-panel + .tui-statusbar).
+  private _shellEl = document.createElement("div");
+  private _headerPathEl = document.createElement("span");
+  private _statusPathEl = document.createElement("span");
+
   // The .terminal box: output lines first, the input line always last.
   private _livingDiv = document.createElement("div");
   // The input line itself (a <label>, so clicking the prompt focuses the input).
@@ -100,12 +105,12 @@ export default class TerminalView implements View {
   // ---- View interface -------------------------------------------------
 
   public mount(root: HTMLElement): void {
-    root.append(this._livingDiv);
+    root.append(this._shellEl);
     this._input.focus(); // must happen after the element is on the page
   }
 
   public unmount(): void {
-    this._livingDiv.remove();
+    this._shellEl.remove();
   }
 
   // Called by App when the URL changed (back button, pasted link, view switch).
@@ -146,13 +151,36 @@ export default class TerminalView implements View {
     this._app.setMode("normal");
   }
 
+  public async runCommand(text: string): Promise<void> {
+    if (text.trim()) {
+      this._history.push(text);
+    }
+    this._historyIndex = this._history.length;
+    this._draft = "";
+
+    this.echo(text);
+
+    try {
+      await this.parseCommand(text);
+    } catch (error) {
+      console.error(error);
+      this.leaveError("Something went wrong running that command.");
+    }
+
+    this._terminalDiv.scrollIntoView({ block: "end" });
+    this._input.focus();
+  }
+
   // ---- Internals ------------------------------------------------------
 
   private showDirectory(dir: string) {
     this._cwd = dir;
+    const formatted = dir === "/" ? "~" : `~${dir}`;
     const next = buildPrompt(dir);
     this._promptEl.replaceWith(next);
     this._promptEl = next;
+    this._headerPathEl.textContent = formatted;
+    this._statusPathEl.textContent = formatted;
   }
 
   private echo(text: string) {
@@ -298,22 +326,7 @@ export default class TerminalView implements View {
 
       const text = input.value;
       input.value = "";
-      if (text.trim()) {
-        this._history.push(text);
-      }
-      this._historyIndex = this._history.length;
-      this._draft = "";
-
-      this.echo(text);
-
-      try {
-        await this.parseCommand(text);
-      } catch (error) {
-        console.error(error);
-        this.leaveError("Something went wrong running that command.");
-      }
-
-      this._terminalDiv.scrollIntoView({ block: "end" });
+      await this.runCommand(text);
     });
 
     // Clicking anywhere focuses the input, unless the user is selecting text to copy.
@@ -328,5 +341,79 @@ export default class TerminalView implements View {
     welcome.className = "terminal-welcome";
     welcome.textContent = "Welcome! Type 'help' to see available commands.";
     this.leaveMessageInTerminal(welcome);
+
+    // Frame terminal inside .tui-shell > .tui-panel + .tui-statusbar
+    this._shellEl.className = "tui-shell";
+
+    const panel = document.createElement("section");
+    panel.className = "tui-panel";
+
+    const header = document.createElement("div");
+    header.className = "tui-panel-header";
+
+    const titleWrap = document.createElement("div");
+    titleWrap.className = "terminal-header-title";
+
+    const titleUser = document.createElement("span");
+    titleUser.className = "terminal-user";
+    titleUser.textContent = "guest@denys";
+
+    const titleDash = document.createElement("span");
+    titleDash.className = "tui-status-sep";
+    titleDash.textContent = "—";
+
+    const titleSub = document.createElement("span");
+    titleSub.className = "terminal-header-subtitle";
+    titleSub.textContent = "interactive shell";
+
+    const titleSep = document.createElement("span");
+    titleSep.className = "tui-status-sep";
+    titleSep.textContent = "│";
+
+    this._headerPathEl.className = "terminal-path";
+    this._headerPathEl.textContent = "~";
+
+    titleWrap.append(titleUser, titleDash, titleSub, titleSep, this._headerPathEl);
+
+    const meta = document.createElement("span");
+    meta.className = "tui-panel-meta";
+    meta.textContent = "TTY · bash-like";
+
+    header.append(titleWrap, meta);
+    panel.append(header, this._livingDiv);
+
+    const statusBar = document.createElement("footer");
+    statusBar.className = "tui-statusbar";
+
+    const statusLeft = document.createElement("div");
+    statusLeft.className = "tui-status-left";
+
+    const pill = document.createElement("span");
+    pill.className = "tui-mode-pill tui-mode-pill--terminal";
+    pill.textContent = "TERMINAL";
+
+    this._statusPathEl.className = "tui-status-path";
+    this._statusPathEl.textContent = "~";
+
+    statusLeft.append(pill, this._statusPathEl);
+
+    const statusRight = document.createElement("div");
+    statusRight.className = "tui-status-right";
+
+    const hint = document.createElement("span");
+    hint.className = "tui-status-hint";
+
+    const tabKbd = document.createElement("kbd");
+    tabKbd.textContent = "Tab";
+    const histKbd = document.createElement("kbd");
+    histKbd.textContent = "↑↓";
+    const exitKbd = document.createElement("kbd");
+    exitKbd.textContent = "exit";
+
+    hint.append(tabKbd, " autocomplete · ", histKbd, " history · ", exitKbd);
+    statusRight.append(hint);
+
+    statusBar.append(statusLeft, statusRight);
+    this._shellEl.append(panel, statusBar);
   }
 }
