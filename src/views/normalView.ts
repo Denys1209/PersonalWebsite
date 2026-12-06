@@ -68,6 +68,8 @@ export default class NormalView implements View {
   private el = document.createElement("div");
   private _app: App;
   private renderSeq = 0;
+  private scrollPctEl: HTMLSpanElement | null = null;
+  private handleScroll = () => this.updateScrollPercent();
 
   public constructor(app: App) {
     this._app = app;
@@ -76,9 +78,14 @@ export default class NormalView implements View {
 
   public mount(root: HTMLElement): void {
     root.append(this.el);
+    window.addEventListener("scroll", this.handleScroll, { passive: true });
+    window.addEventListener("resize", this.handleScroll, { passive: true });
   }
 
   public unmount(): void {
+    window.removeEventListener("scroll", this.handleScroll);
+    window.removeEventListener("resize", this.handleScroll);
+    this.scrollPctEl = null;
     this.el.remove();
   }
 
@@ -209,15 +216,50 @@ export default class NormalView implements View {
     const enc = document.createElement("span");
     enc.textContent = "UTF-8";
 
+    const scrollPct = document.createElement("span");
+    scrollPct.className = "tui-status-scroll";
+    scrollPct.textContent = "0%";
+    scrollPct.setAttribute("aria-label", "Scroll position");
+    this.scrollPctEl = scrollPct;
+
+    const topBtn = document.createElement("button");
+    topBtn.type = "button";
+    topBtn.className = "tui-status-top";
+    topBtn.textContent = "[↑ top]";
+    topBtn.setAttribute("aria-label", "Scroll to top");
+    topBtn.addEventListener("click", () => {
+      const prefersReduced = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      window.scrollTo({
+        top: 0,
+        behavior: prefersReduced ? "auto" : "smooth",
+      });
+    });
+
     const hint = document.createElement("span");
     hint.className = "tui-status-hint";
     const kbd = document.createElement("kbd");
     kbd.textContent = "`";
     hint.append("press ", kbd, " for terminal");
 
-    right.append(enc, hint);
+    right.append(enc, scrollPct, topBtn, hint);
     bar.append(left, right);
     return bar;
+  }
+
+  private updateScrollPercent(): void {
+    if (!this.scrollPctEl) return;
+    const maxScroll =
+      document.documentElement.scrollHeight - window.innerHeight;
+    const pct =
+      maxScroll <= 0
+        ? 100
+        : Math.min(
+            100,
+            Math.max(0, Math.round((window.scrollY / maxScroll) * 100)),
+          );
+    this.scrollPctEl.textContent = `${pct}%`;
   }
 
   private async render(path: string) {
@@ -272,9 +314,13 @@ export default class NormalView implements View {
 
     panel.append(header, body);
     this.el.replaceChildren(panel, this.statusBar(path, detail));
+    this.updateScrollPercent();
 
     if (markdownEl) {
       await renderMermaid(markdownEl);
+      if (seq === this.renderSeq) {
+        this.updateScrollPercent();
+      }
     }
   }
 }
