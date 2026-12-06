@@ -126,6 +126,48 @@ body[data-view="terminal"] .tui-panel {
   color: var(--text-secondary);
 }
 
+/* ---- whoami profile summary card ----------------------------------- */
+
+.terminal-whoami {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin: 0.45rem 0 0.75rem;
+  padding: 0.55rem 0.85rem;
+  border-left: 2px solid var(--term-green);
+  background: color-mix(in srgb, var(--term-green) 5%, transparent);
+}
+
+.terminal-whoami-header {
+  margin-bottom: 0.25rem;
+}
+
+.terminal-whoami-name {
+  color: var(--term-green);
+  font-weight: 700;
+}
+
+.terminal-whoami-role {
+  color: var(--text-primary);
+}
+
+.terminal-whoami-row {
+  display: grid;
+  grid-template-columns: 6.2rem 1fr;
+  gap: 0.5rem;
+  align-items: baseline;
+}
+
+.terminal-whoami-label {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.terminal-whoami-value {
+  color: var(--term-fg);
+  word-break: break-word;
+}
+
 /* ---- cat markdown prose inside terminal ---------------------------- */
 
 .terminal .markdown {
@@ -148,6 +190,10 @@ body[data-view="terminal"] .tui-panel {
   }
 
   .terminal-help-row {
+    grid-template-columns: 5.5rem 1fr;
+  }
+
+  .terminal-whoami-row {
     grid-template-columns: 5.5rem 1fr;
   }
 }

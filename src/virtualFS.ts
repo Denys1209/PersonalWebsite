@@ -23,11 +23,14 @@ export class VirtualFS {
   }
 
   public resolve(cwd: string, input: string): string {
-    const parts = input.startsWith("/")
+    const normalized =
+      input === "~" ? "/" : input.startsWith("~/") ? input.slice(1) : input;
+
+    const parts = normalized.startsWith("/")
       ? []
       : cwd.split("/").filter((s) => s !== "");
 
-    for (const seg of input.split("/")) {
+    for (const seg of normalized.split("/")) {
       if (seg === "" || seg === ".") continue;
       if (seg === "..") parts.pop();
       else parts.push(seg);

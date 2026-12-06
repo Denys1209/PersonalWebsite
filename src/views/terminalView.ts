@@ -7,6 +7,7 @@ import ExitCommand from "../commands/exitCommand";
 import HelpCommand from "../commands/helpCommand";
 import LsCommand from "../commands/lsCommand";
 import PwdCommand from "../commands/pwdCommand";
+import WhoamiCommand from "../commands/whoamiCommand";
 import { VirtualFS } from "../virtualFS";
 import type { View } from "./view";
 
@@ -89,6 +90,7 @@ export default class TerminalView implements View {
     const cat = new CatCommand(this);
     const ls = new LsCommand(this);
     const pwd = new PwdCommand(this);
+    const whoami = new WhoamiCommand(this);
     const exit = new ExitCommand(this);
 
     this.listOfAvailableCommand.set(cd.name, cd);
@@ -97,6 +99,7 @@ export default class TerminalView implements View {
     this.listOfAvailableCommand.set(cat.name, cat);
     this.listOfAvailableCommand.set(ls.name, ls);
     this.listOfAvailableCommand.set(pwd.name, pwd);
+    this.listOfAvailableCommand.set(whoami.name, whoami);
     this.listOfAvailableCommand.set(exit.name, exit);
 
     this.build();
