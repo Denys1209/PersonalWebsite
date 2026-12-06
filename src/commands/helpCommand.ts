@@ -10,13 +10,13 @@ export default class HelpCommand extends Command
 
     public constructor(terminal: TerminalView, listOfAllCommands: Map<string, Command>)
     {
-        super("help", "list all commands with thier description", terminal);
+        super("help", "list all commands with their description", terminal);
         this.listOfAllCommands = listOfAllCommands;
     }
 
 
 
-    public execute(args: string[]): void {
+    public execute(_args: string[]): void {
         let contentDiv = document.createElement("div");
 
         this.listOfAllCommands.forEach((value : Command) => 

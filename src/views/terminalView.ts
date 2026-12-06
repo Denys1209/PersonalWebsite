@@ -1,12 +1,12 @@
 import type App from "../app";
-import CatCommand from "../commads/catCommand";
-import CdCommand from "../commads/cdCommand";
-import ClearCommand from "../commads/clearCommand";
-import type Command from "../commads/command";
-import ExitCommand from "../commads/exitCommand";
-import HelpCommand from "../commads/helpCommand";
-import LsCommand from "../commads/lsCommand";
-import PwdCommand from "../commads/pwdCommand";
+import CatCommand from "../commands/catCommand";
+import CdCommand from "../commands/cdCommand";
+import ClearCommand from "../commands/clearCommand";
+import type Command from "../commands/command";
+import ExitCommand from "../commands/exitCommand";
+import HelpCommand from "../commands/helpCommand";
+import LsCommand from "../commands/lsCommand";
+import PwdCommand from "../commands/pwdCommand";
 import { VirtualFS } from "../virtualFS";
 import type { View } from "./view";
 

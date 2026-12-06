@@ -10,6 +10,13 @@ import App from "./app";
 
 let mermaidPromise: Promise<typeof import("mermaid")["default"]> | null = null;
 
+function getMermaid(): Promise<typeof import("mermaid")["default"]> {
+  if (!mermaidPromise) {
+    mermaidPromise = import("mermaid").then((m) => m.default);
+  }
+  return mermaidPromise;
+}
+
 function escapeHtml(str: string): string {
   return str
     .replace(/&/g, "&amp;")
@@ -45,6 +52,7 @@ export async function renderMermaid(container: HTMLElement): Promise<void> {
   const nodes = container.querySelectorAll<HTMLElement>(".mermaid");
   if (nodes.length === 0) return;
 
+  const mermaid = await getMermaid();
   const theme =
     document.body.dataset.view === "terminal" ? "dark" : "default";
 
