@@ -12,7 +12,7 @@ export default class ClearCommand extends Command
 
 
 
-    public execute(args: string[]): void {
+    public execute(_args: string[]): void {
         this.terminal.clearAllText();
     }
 

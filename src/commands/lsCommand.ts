@@ -11,7 +11,7 @@ export default class LsCommand extends Command
         super("ls", "tree", terminal);
     }
 
-    public execute(args: string[]): void {
+    public execute(_args: string[]): void {
         
         const contentDiv = document.createElement("div");
 

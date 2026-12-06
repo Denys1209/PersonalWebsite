@@ -19,10 +19,7 @@ export default abstract class Command
 
 
 
-    public execute(args: string[]): void 
-    {
-        throw Error(`This execute is no implement ${this.name}`);
-    }
+    public abstract execute(args: string[]): void | Promise<void>;
 
 }
 
