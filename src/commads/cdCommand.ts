@@ -1,6 +1,4 @@
-import { marked } from "marked";
 import Command from "./command";
-import mermaid from "mermaid";
 import type TerminalView from "../views/terminalView";
 
 export default class CdCommand extends Command {
