@@ -2,6 +2,7 @@ import NormalView from "./views/normalView";
 import TerminalView from "./views/terminalView";
 import type { View } from "./views/view";
 import { VirtualFS } from "./virtualFS";
+import cvUrl from "./content/cv.pdf?url";
 
 type Mode = "normal" | "terminal";
 
@@ -12,6 +13,8 @@ export default class App {
   private mode: Mode = "normal";
   private content = document.createElement("main");
   private toggleButton?: HTMLButtonElement;
+  private homeLinkEl?: HTMLAnchorElement;
+  private projectsLinkEl?: HTMLAnchorElement;
   private _root: HTMLElement;
 
   constructor(root: HTMLElement) {
@@ -24,8 +27,45 @@ export default class App {
         localStorage.getItem("view") === "terminal" ? "terminal" : "normal";
     } catch {}
 
-    this._root.append(this.buildToggle(), this.content);
+    const navbar = document.createElement("nav");
+    navbar.className = "navbar";
+    navbar.setAttribute("aria-label", "Primary");
+
+    this.homeLinkEl = this.buildNavLink("1", "~/home", "#/");
+    this.projectsLinkEl = this.buildNavLink("2", "projects", "#/projects");
+
+    navbar.append(
+      this.brandLink(),
+      this.homeLinkEl,
+      this.projectsLinkEl,
+      this.cvLink(),
+      this.buildToggle(),
+    );
+
+    this._root.append(navbar, this.content);
     window.addEventListener("hashchange", () => this.syncFromUrl());
+    window.addEventListener("keydown", (event) => {
+      if (
+        event.key !== "`" ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey
+      ) {
+        return;
+      }
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      event.preventDefault();
+      this.setMode(this.mode === "normal" ? "terminal" : "normal");
+    });
+
     this.syncFromUrl();
     this.mountView();
   }
@@ -36,7 +76,9 @@ export default class App {
 
   public setMode(mode: Mode) {
     this.mode = mode;
-    localStorage.setItem("view", mode);
+    try {
+      localStorage.setItem("view", mode);
+    } catch {}
     this.updateToggleLabel();
     this.mountView();
   }
@@ -44,7 +86,19 @@ export default class App {
   private updateToggleLabel() {
     if (!this.toggleButton) return;
     this.toggleButton.textContent =
-      this.mode === "normal" ? ">_ terminal view" : "normal view";
+      this.mode === "normal" ? ">_ terminal" : "[] normal";
+  }
+
+  private updateActiveNav() {
+    const isProjects = this.path.startsWith("/projects");
+    if (this.homeLinkEl) {
+      if (!isProjects) this.homeLinkEl.setAttribute("aria-current", "page");
+      else this.homeLinkEl.removeAttribute("aria-current");
+    }
+    if (this.projectsLinkEl) {
+      if (isProjects) this.projectsLinkEl.setAttribute("aria-current", "page");
+      else this.projectsLinkEl.removeAttribute("aria-current");
+    }
   }
 
   private syncFromUrl() {
@@ -57,6 +111,7 @@ export default class App {
     const path = this.fs.resolve("/", rawHash);
     this.path = this.fs.isDir(path) || this.fs.isFile(path) ? path : "/";
 
+    this.updateActiveNav();
     this.view?.onNavigate(this.path);
   }
 
@@ -84,5 +139,35 @@ export default class App {
     });
 
     return toggle;
+  }
+
+  private brandLink(): HTMLAnchorElement {
+    const a = document.createElement("a");
+    a.href = "#/";
+    a.className = "nav-brand";
+    a.textContent = "guest@denys";
+    return a;
+  }
+
+  private buildNavLink(
+    key: string,
+    label: string,
+    href: string,
+  ): HTMLAnchorElement {
+    const a = document.createElement("a");
+    a.href = href;
+
+    const k = document.createElement("span");
+    k.className = "nav-key";
+    k.textContent = `[${key}]`;
+
+    a.append(k, label);
+    return a;
+  }
+
+  private cvLink(): HTMLAnchorElement {
+    const link = this.buildNavLink("3", "cv.pdf", cvUrl);
+    link.download = "cv.pdf";
+    return link;
   }
 }

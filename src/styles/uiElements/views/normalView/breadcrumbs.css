@@ -1,11 +1,29 @@
 .breadcrumbs {
-    color: var(--term-green);
-    font: var(--font-mono);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
 }
 
-
 .breadcrumbs a {
-    text-decoration: none;
-    color: var(--term-green);
-    font: var(--font-mono);
+  text-decoration: none;
+  color: var(--term-blue);
+  font-family: var(--font-mono);
+}
+
+.breadcrumbs a:hover {
+  text-decoration: underline;
+}
+
+.breadcrumbs-sep {
+  color: var(--text-secondary);
+  opacity: 0.6;
+}
+
+.breadcrumbs-label {
+  color: var(--term-green);
+  font-weight: 600;
 }

@@ -1,0 +1,54 @@
+.navbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.9rem;
+  padding: 0.55rem 0.85rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+}
+
+.navbar a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  padding: 0.2rem 0.45rem;
+  border: 1px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.navbar a:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+  border-color: var(--border-subtle);
+}
+
+.navbar a.nav-brand {
+  color: var(--term-green);
+  font-weight: 600;
+  padding-left: 0;
+}
+
+.navbar a.nav-brand:hover {
+  background: transparent;
+  border-color: transparent;
+  color: #56d364;
+}
+
+.navbar a[aria-current="page"] {
+  color: var(--term-green);
+  background: rgba(63, 185, 80, 0.1);
+  border-color: rgba(63, 185, 80, 0.35);
+}
+
+.navbar .nav-key {
+  color: var(--text-secondary);
+  opacity: 0.75;
+  margin-right: 0.25rem;
+}
+
+.navbar a[aria-current="page"] .nav-key {
+  color: var(--term-green);
+  opacity: 1;
+}

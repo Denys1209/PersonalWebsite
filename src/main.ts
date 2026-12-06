@@ -1,12 +1,12 @@
-import "./styles/uiElements/toggle.css";
 import "./styles/style.css";
-import "./styles/uiElements/views/terminalView/terminal.css";
+import "./styles/uiElements/navbar.css";
+import "./styles/uiElements/toggle.css";
 import "./styles/uiElements/views/normalView/breadcrumbs.css";
-
+import "./styles/uiElements/views/normalView/tui.css";
+import "./styles/uiElements/views/terminalView/terminal.css";
 
 import { marked } from "marked";
 import App from "./app";
-
 
 let mermaidPromise: Promise<typeof import("mermaid")["default"]> | null = null;
 
@@ -24,27 +24,32 @@ function escapeHtml(str: string): string {
     .replace(/>/g, "&gt;");
 }
 
-// 2. Configure marked to intercept mermaid code blocks and turn them into <div class="mermaid">
 const renderer = new marked.Renderer();
 
 renderer.code = ({ text, lang }) => {
   const escaped = escapeHtml(text);
   if (lang === "mermaid") {
-    // Mermaid requires the raw source text inside a container with class="mermaid"
     return `<div class="mermaid">${escaped}</div>`;
   }
-  // Fallback for regular code blocks
   const langClass = lang ? ` class="language-${escapeHtml(lang)}"` : "";
   return `<pre><code${langClass}>${escaped}</code></pre>`;
 };
 
 marked.use({ renderer });
 
-
 export async function renderMarkdown(markdown: string): Promise<HTMLElement> {
   const el = document.createElement("div");
   el.className = "markdown";
   el.innerHTML = await marked.parse(markdown);
+
+  // Wrap tables so wide multi-column tables scroll cleanly inside TUI panels.
+  for (const table of Array.from(el.querySelectorAll("table"))) {
+    const wrap = document.createElement("div");
+    wrap.className = "markdown-table-wrap";
+    table.before(wrap);
+    wrap.append(table);
+  }
+
   return el;
 }
 
@@ -53,12 +58,10 @@ export async function renderMermaid(container: HTMLElement): Promise<void> {
   if (nodes.length === 0) return;
 
   const mermaid = await getMermaid();
-  const theme =
-    document.body.dataset.view === "terminal" ? "dark" : "default";
 
   mermaid.initialize({
     startOnLoad: false,
-    theme,
+    theme: "dark",
     securityLevel: "loose",
   });
 
@@ -69,10 +72,6 @@ export async function renderMermaid(container: HTMLElement): Promise<void> {
   }
 }
 
-
 const body = document.getElementById("app");
-
 const app = new App(body!);
-
 app.start();
-

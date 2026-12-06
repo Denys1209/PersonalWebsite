@@ -2,6 +2,68 @@ import type App from "../app";
 import { renderMarkdown, renderMermaid } from "../main";
 import type { View } from "./view";
 
+interface CardMeta {
+  title: string;
+  summary: string;
+}
+
+function stripInlineMarkdown(text: string): string {
+  return text
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/[`*_~]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function extractCardMeta(markdown: string | undefined, fallback: string): CardMeta {
+  if (!markdown) {
+    return { title: fallback, summary: "Open directory to explore." };
+  }
+
+  let title = fallback;
+  let summary = "";
+  let inCodeFence = false;
+
+  for (const rawLine of markdown.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (line.startsWith("```")) {
+      inCodeFence = !inCodeFence;
+      continue;
+    }
+    if (inCodeFence || !line) continue;
+    if (line.startsWith("<!--") || line.startsWith("---")) continue;
+
+    if (title === fallback && line.startsWith("# ")) {
+      const parsed = stripInlineMarkdown(line.slice(2));
+      if (parsed) title = parsed;
+      continue;
+    }
+
+    if (
+      !summary &&
+      !line.startsWith("#") &&
+      !line.startsWith("!") &&
+      !line.startsWith("[!") &&
+      !line.startsWith("|") &&
+      !line.startsWith(">") &&
+      !line.startsWith("<")
+    ) {
+      const parsed = stripInlineMarkdown(line);
+      if (parsed.length > 20) {
+        summary = parsed;
+      }
+    }
+
+    if (title !== fallback && summary) break;
+  }
+
+  return {
+    title,
+    summary: summary || "View project documentation and architecture.",
+  };
+}
+
 export default class NormalView implements View {
   private el = document.createElement("div");
   private _app: App;
@@ -9,6 +71,7 @@ export default class NormalView implements View {
 
   public constructor(app: App) {
     this._app = app;
+    this.el.className = "tui-shell";
   }
 
   public mount(root: HTMLElement): void {
@@ -38,18 +101,20 @@ export default class NormalView implements View {
     const crumbs = [{ label: "~/home", path: "/" }];
 
     let acc = "";
-
     for (const part of path.split("/").filter(Boolean)) {
       acc += "/" + part;
       crumbs.push({ label: part, path: acc });
     }
 
     crumbs.forEach((c, i) => {
-      if (i > 0) nav.append("/");
-      
-      
+      if (i > 0) {
+        const sep = document.createElement("span");
+        sep.className = "breadcrumbs-sep";
+        sep.textContent = "/";
+        nav.append(sep);
+      }
+
       if (i === crumbs.length - 1) {
-        // current page: plain text, not a link
         const here = document.createElement("span");
         here.className = "breadcrumbs-label";
         here.textContent = c.label;
@@ -59,28 +124,100 @@ export default class NormalView implements View {
         nav.append(this.link(c.label, c.path));
       }
     });
+
     return nav;
   }
 
-  private childLinks(dir: string): HTMLElement | null
-  {
+  private childCards(dir: string): { grid: HTMLElement; count: number } | null {
     const { fs } = this._app;
+    const entries = fs.list(dir).filter((name) => name !== "read.md");
+    if (entries.length === 0) return null;
 
-    const ul = document.createElement("ul");
+    const grid = document.createElement("div");
+    grid.className = "tui-card-grid";
 
-    for (const name of fs.list(dir))
-    {
-        if (name === "read.md") continue;
+    for (const name of entries) {
+      const isDir = name.endsWith("/");
+      const clean = isDir ? name.slice(0, -1) : name;
+      const targetPath = fs.join(dir, clean);
+      const mdCandidate = isDir ? fs.join(targetPath, "read.md") : targetPath;
+      const meta = extractCardMeta(fs.read(mdCandidate), clean);
 
-        const isDir = name.endsWith("/");
+      const card = document.createElement("a");
+      card.className = "tui-card";
+      card.href = "#" + encodeURI(targetPath);
 
-        const clean = isDir ? name.slice(0, -1) : name;
-        const li = document.createElement("li");
-        li.append(this.link(isDir ? clean + "/" : clean, fs.join(dir, clean)));
-        ul.append(li); 
+      const header = document.createElement("div");
+      header.className = "tui-card-header";
+
+      const pathSpan = document.createElement("span");
+      pathSpan.className = "tui-card-path";
+      pathSpan.textContent = isDir ? `${clean}/` : clean;
+
+      const tag = document.createElement("span");
+      tag.className = "tui-card-tag";
+      tag.textContent = isDir ? "DIR" : "FILE";
+
+      header.append(pathSpan, tag);
+
+      const body = document.createElement("div");
+      body.className = "tui-card-body";
+
+      const title = document.createElement("h3");
+      title.className = "tui-card-title";
+      title.textContent = meta.title;
+
+      const summary = document.createElement("p");
+      summary.className = "tui-card-summary";
+      summary.textContent = meta.summary;
+
+      body.append(title, summary);
+      card.append(header, body);
+      grid.append(card);
     }
 
-    return ul.childElementCount > 0 ? ul : null;
+    return { grid, count: entries.length };
+  }
+
+  private statusBar(path: string, detail: string): HTMLElement {
+    const bar = document.createElement("footer");
+    bar.className = "tui-statusbar";
+
+    const left = document.createElement("div");
+    left.className = "tui-status-left";
+
+    const pill = document.createElement("span");
+    pill.className = "tui-mode-pill";
+    pill.textContent = "NORMAL";
+
+    const pathEl = document.createElement("span");
+    pathEl.className = "tui-status-path";
+    pathEl.textContent = path === "/" ? "~" : `~${path}`;
+
+    const sep = document.createElement("span");
+    sep.className = "tui-status-sep";
+    sep.textContent = "│";
+
+    const detailEl = document.createElement("span");
+    detailEl.textContent = detail;
+
+    left.append(pill, pathEl, sep, detailEl);
+
+    const right = document.createElement("div");
+    right.className = "tui-status-right";
+
+    const enc = document.createElement("span");
+    enc.textContent = "UTF-8";
+
+    const hint = document.createElement("span");
+    hint.className = "tui-status-hint";
+    const kbd = document.createElement("kbd");
+    kbd.textContent = "`";
+    hint.append("press ", kbd, " for terminal");
+
+    right.append(enc, hint);
+    bar.append(left, right);
+    return bar;
   }
 
   private async render(path: string) {
@@ -91,20 +228,50 @@ export default class NormalView implements View {
       ? path
       : (dir === "/" ? "" : dir) + "/read.md";
 
-    const nodes: HTMLElement[] = [this.breadcrumbs(path)];
-    const links = this.childLinks(dir);
-    if (links) {
-      nodes.push(links);
-    }
+    const rawMd = fs.isFile(mdPath) ? fs.read(mdPath) : undefined;
+    const cards = this.childCards(dir);
 
     let markdownEl: HTMLElement | null = null;
-    if (fs.isFile(mdPath)) {
-      markdownEl = await renderMarkdown(fs.read(mdPath)!);
+    if (rawMd !== undefined) {
+      markdownEl = await renderMarkdown(rawMd);
       if (seq !== this.renderSeq) return;
-      nodes.push(markdownEl);
     }
 
-    this.el.replaceChildren(...nodes);
+    const panel = document.createElement("section");
+    panel.className = "tui-panel";
+
+    const header = document.createElement("div");
+    header.className = "tui-panel-header";
+
+    const meta = document.createElement("span");
+    meta.className = "tui-panel-meta";
+    const lineCount = rawMd ? rawMd.split(/\r?\n/).length : 0;
+    const detail =
+      cards && !markdownEl
+        ? `${cards.count} ${cards.count === 1 ? "item" : "items"}`
+        : `${lineCount} lines`;
+    meta.textContent =
+      cards && !markdownEl
+        ? `DIR · ${detail}`
+        : `FILE · ${mdPath.split("/").pop() ?? "read.md"}`;
+
+    header.append(this.breadcrumbs(path), meta);
+
+    const body = document.createElement("div");
+    body.className = "tui-panel-body";
+
+    if (cards && !markdownEl) {
+      body.append(cards.grid);
+    }
+    if (markdownEl) {
+      body.append(markdownEl);
+    }
+    if (cards && markdownEl && dir !== "/") {
+      body.append(cards.grid);
+    }
+
+    panel.append(header, body);
+    this.el.replaceChildren(panel, this.statusBar(path, detail));
 
     if (markdownEl) {
       await renderMermaid(markdownEl);
