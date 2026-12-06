@@ -601,6 +601,11 @@
   border-bottom-style: solid;
 }
 
+.markdown a:has(> img),
+.markdown a:has(> img):hover {
+  border-bottom: none;
+}
+
 .markdown ul,
 .markdown ol {
   padding-left: 1.4rem;
@@ -752,6 +757,21 @@
   vertical-align: middle;
 }
 
+.markdown img.tui-zoomable {
+  cursor: zoom-in;
+  transition: border-color 0.15s ease;
+}
+
+.markdown img.tui-zoomable:hover {
+  border-color: var(--border-accent);
+}
+
+.markdown img.tui-zoomable:focus-visible {
+  border-color: var(--border-accent);
+  outline: 2px solid var(--term-green);
+  outline-offset: 2px;
+}
+
 /* Responsive tables */
 .markdown-table-wrap {
   width: 100%;
@@ -777,13 +797,108 @@
   background: var(--bg-elevated);
   color: var(--term-green);
   font-weight: 600;
+}
+
+.markdown th:not([align]) {
   text-align: left;
 }
 
 .markdown td img {
-  margin: 0 auto;
+  display: block;
+  margin: 0.25rem auto;
   max-width: 100%;
   height: auto;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+}
+
+/* Native <dialog> Screenshot Lightbox */
+dialog.tui-lightbox {
+  max-width: min(94vw, 1280px);
+  max-height: 92dvh;
+  padding: 0;
+  margin: auto;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-panel);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+}
+
+dialog.tui-lightbox[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.tui-lightbox:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.tui-lightbox::backdrop {
+  background: rgba(6, 9, 13, 0.82);
+  backdrop-filter: blur(3px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.tui-lightbox-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0.85rem;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.82rem;
+}
+
+.tui-lightbox-caption {
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.tui-lightbox-close {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--term-green);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-strong);
+  padding: 0.15rem 0.5rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.tui-lightbox-close:hover,
+.tui-lightbox-close:focus-visible {
+  border-color: var(--border-accent);
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.tui-lightbox-stage {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0.85rem;
+  background: var(--bg-canvas);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tui-lightbox-img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(92dvh - 4.5rem);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border: 1px solid var(--border-subtle);
 }
 
 /* Mermaid diagrams */
@@ -812,6 +927,9 @@
 /* ---- Bottom Neovim / Tmux Statusline ------------------------------- */
 
 .tui-statusbar {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -820,6 +938,7 @@
   padding: 0.38rem 0.75rem;
   background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
+  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.45);
   font-size: 0.8rem;
   color: var(--text-secondary);
 }
@@ -846,6 +965,32 @@
 
 .tui-status-sep {
   opacity: 0.4;
+}
+
+.tui-status-scroll {
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  min-width: 3ch;
+  text-align: right;
+}
+
+.tui-status-top {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--term-green);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-strong);
+  padding: 0.04rem 0.4rem;
+  cursor: pointer;
+  line-height: 1.4;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.tui-status-top:hover,
+.tui-status-top:focus-visible {
+  border-color: var(--border-accent);
+  background: var(--bg-hover);
+  color: var(--text-primary);
 }
 
 .tui-status-hint kbd {
@@ -896,7 +1041,10 @@
   .tui-card-arrow,
   .navbar a,
   .toggle button,
-  .markdown .code-copy-btn {
+  .markdown .code-copy-btn,
+  .markdown img.tui-zoomable,
+  .tui-lightbox-close,
+  .tui-status-top {
     transition: none;
   }
 
