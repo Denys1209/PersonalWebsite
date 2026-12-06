@@ -1,5 +1,9 @@
 # QuoteCraft
 
+> **Overview:** Web study platform helping Irish Leaving Certificate English students search literature quotes by speaker or theme, attach study notes, and bookmark favorites.<br>
+> **Role:** Solo Full-Stack Engineer (Next.js App Router frontend, HeroUI components, NextAuth JWT integration & .NET 9 REST API).<br>
+> **Stack:** Next.js, React, TypeScript, HeroUI v2, Tailwind CSS, NextAuth, Zod, .NET 9 / PostgreSQL.
+
 A **Next.js + HeroUI** study platform built for **Irish Leaving Certificate English** students to quickly search literature quotes by speaker, text, or theme tags, attach personal study notes, and save favorites.
 
 > **Live Frontend:** [quote-craft-omega.vercel.app](https://quote-craft-omega.vercel.app) · **Backend API (.NET 9 + PostgreSQL):** [Denys1209/projectQuotesWebApi](https://github.com/Denys1209/projectQuotesWebApi)

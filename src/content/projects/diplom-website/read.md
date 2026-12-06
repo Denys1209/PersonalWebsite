@@ -1,5 +1,9 @@
 # Anytour Travel Agency — Customer Website (`diplom-website`)
 
+> **Overview:** Customer-facing Next.js 14 travel agency storefront for searching tours, browsing country hotels and reviews, managing bookings, and saving favorites.<br>
+> **Role:** Team Lead & Full-Stack Engineer (led 5-person team, built Next.js App Router UI, NextAuth JWT flows & typed API integration).<br>
+> **Stack:** Next.js 14, React, TypeScript, NextUI v2, Tailwind CSS, NextAuth, Axios, Zod, Framer Motion.
+
 The customer-facing **Next.js 14 + TypeScript** web application for our full-stack travel & tour agency platform, built as the final cross-functional capstone project at **Step Academy**.
 
 Users can search and filter tours by destination, dates, and traveler count, explore hotels and activities by country, leave reviews, save favorites, and manage bookings in their personal profile — all backed by our ASP.NET Core 8 REST API and shared TypeScript DTOs.
