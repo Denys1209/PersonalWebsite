@@ -55,7 +55,7 @@ const PROJECT_OVERRIDES: Record<string, ProjectOverride> = {
   },
   "web-api-for-hikka": {
     title: "Hikka-to Web API",
-    stack: ".NET 8 · Web API",
+    stack: ".NET 8",
     order: 6,
   },
 };
@@ -343,10 +343,11 @@ export default class NormalView implements View {
     pathEl.textContent = path === "/" ? "~" : `~${path}`;
 
     const sep = document.createElement("span");
-    sep.className = "tui-status-sep";
+    sep.className = "tui-status-sep tui-status-detail-sep";
     sep.textContent = "│";
 
     const detailEl = document.createElement("span");
+    detailEl.className = "tui-status-detail";
     detailEl.textContent = detail;
 
     left.append(pill, pathEl, sep, detailEl);
@@ -355,6 +356,7 @@ export default class NormalView implements View {
     right.className = "tui-status-right";
 
     const enc = document.createElement("span");
+    enc.className = "tui-status-enc";
     enc.textContent = "UTF-8";
 
     const scrollPct = document.createElement("span");

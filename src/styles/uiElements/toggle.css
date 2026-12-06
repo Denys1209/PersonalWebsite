@@ -25,7 +25,11 @@
 
 @media (max-width: 600px) {
   .toggle button {
-    padding: 0.22rem 0.5rem;
+    padding: 0.2rem 0.45rem;
     font-size: 0.76rem;
+  }
+
+  .toggle .toggle-label {
+    display: none;
   }
 }
