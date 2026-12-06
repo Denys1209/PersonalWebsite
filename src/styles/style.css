@@ -18,7 +18,7 @@
   --text-secondary: #8b949e;
   --accent-amber: #d29922;
 
-  --font-mono: ui-monospace, "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, Menlo, Consolas, monospace;
   --container-max: 980px;
 }
 
