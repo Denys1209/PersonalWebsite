@@ -66,11 +66,11 @@ export class VirtualFS {
     return [...names].sort();
   }
 
-  parent(path: string): string {
+  public parent(path: string): string {
     return path.slice(0, path.lastIndexOf("/")) || "/";
   }
 
-  join(dir: string, name: string): string {
+  public join(dir: string, name: string): string {
     return dir === "/" ? "/" + name : dir + "/" + name;
   }
 }

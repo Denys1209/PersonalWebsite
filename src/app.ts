@@ -9,13 +9,14 @@ type Mode = "normal" | "terminal";
 export default class App {
   public fs = new VirtualFS();
   public path = "/";
-  private view: View = new NormalView(this);
+  private view: View | null = null;
   private mode: Mode = "normal";
   private content = document.createElement("main");
   private toggleButton?: HTMLButtonElement;
   private homeLinkEl?: HTMLAnchorElement;
   private projectsLinkEl?: HTMLAnchorElement;
   private cvLinkEl?: HTMLAnchorElement;
+  private abortController?: AbortController;
   private _root: HTMLElement;
 
   constructor(root: HTMLElement) {
@@ -45,44 +46,63 @@ export default class App {
     );
 
     this._root.append(navbar, this.content);
-    window.addEventListener("hashchange", () => this.syncFromUrl());
-    window.addEventListener("keydown", (event) => {
-      if (
-        event.ctrlKey ||
-        event.metaKey ||
-        event.altKey ||
-        event.isComposing
-      ) {
-        return;
-      }
-      const target = event.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.tagName === "SELECT" ||
-          target.isContentEditable)
-      ) {
-        return;
-      }
+    this.abortController?.abort();
+    this.abortController = new AbortController();
+    const { signal } = this.abortController;
 
-      if (event.key === "`") {
-        event.preventDefault();
-        this.setMode(this.mode === "normal" ? "terminal" : "normal");
-      } else if (event.key === "1") {
-        event.preventDefault();
-        this.navigate("#/");
-      } else if (event.key === "2") {
-        event.preventDefault();
-        this.navigate("#/projects");
-      } else if (event.key === "3") {
-        event.preventDefault();
-        this.cvLinkEl?.click();
-      }
-    });
+    window.addEventListener("hashchange", () => this.syncFromUrl(), { signal });
+    window.addEventListener(
+      "keydown",
+      (event) => {
+        if (
+          event.ctrlKey ||
+          event.metaKey ||
+          event.altKey ||
+          event.isComposing
+        ) {
+          return;
+        }
+        if (document.querySelector("dialog[open]")) {
+          return;
+        }
+        const target = event.target;
+        if (
+          target instanceof HTMLElement &&
+          (target.tagName === "INPUT" ||
+            target.tagName === "TEXTAREA" ||
+            target.tagName === "SELECT" ||
+            target.isContentEditable)
+        ) {
+          return;
+        }
+
+        if (event.key === "`") {
+          event.preventDefault();
+          this.setMode(this.mode === "normal" ? "terminal" : "normal");
+        } else if (event.key === "1") {
+          event.preventDefault();
+          this.navigate("#/");
+        } else if (event.key === "2") {
+          event.preventDefault();
+          this.navigate("#/projects");
+        } else if (event.key === "3") {
+          event.preventDefault();
+          this.cvLinkEl?.click();
+        }
+      },
+      { signal },
+    );
 
     this.syncFromUrl();
     this.mountView();
+  }
+
+  public destroy() {
+    this.abortController?.abort();
+    this.abortController = undefined;
+    this.closeOpenLightbox();
+    this.view?.unmount();
+    this.view = null;
   }
 
   public navigate(path: string) {
@@ -90,6 +110,7 @@ export default class App {
   }
 
   public setMode(mode: Mode) {
+    this.closeOpenLightbox();
     this.mode = mode;
     try {
       localStorage.setItem("view", mode);
@@ -127,7 +148,36 @@ export default class App {
     }
   }
 
+  private closeOpenLightbox() {
+    document
+      .querySelector<HTMLDialogElement>("dialog.tui-lightbox[open]")
+      ?.close();
+  }
+
+  private updateDocumentTitle() {
+    if (this.path === "/") {
+      document.title = "Denys Ilchenko — Software Developer";
+    } else if (this.path === "/projects") {
+      document.title = "Projects — Denys Ilchenko";
+    } else if (this.path.startsWith("/projects/")) {
+      const slug = this.path
+        .slice("/projects/".length)
+        .replace(/\.md$/i, "")
+        .split("/")[0];
+      document.title = slug
+        ? `${slug} — Denys Ilchenko`
+        : "Projects — Denys Ilchenko";
+    } else {
+      const label = this.path.slice(1).replace(/\.md$/i, "");
+      document.title = label
+        ? `${label} — Denys Ilchenko`
+        : "Denys Ilchenko — Software Developer";
+    }
+  }
+
   private syncFromUrl() {
+    this.closeOpenLightbox();
+
     let rawHash = location.hash.slice(1);
     try {
       rawHash = decodeURIComponent(rawHash);
@@ -139,6 +189,7 @@ export default class App {
     this.path = this.fs.isDir(path) || this.fs.isFile(path) ? path : "/";
 
     this.updateActiveNav();
+    this.updateDocumentTitle();
     this.view?.onNavigate(this.path);
     if (prevPath !== this.path) {
       window.scrollTo(0, 0);
@@ -146,7 +197,7 @@ export default class App {
   }
 
   private mountView() {
-    this.view.unmount();
+    this.view?.unmount();
     this.view =
       this.mode === "terminal" ? new TerminalView(this) : new NormalView(this);
     document.body.dataset.view = this.mode;

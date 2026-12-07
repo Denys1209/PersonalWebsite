@@ -37,7 +37,7 @@ export default class LsCommand extends Command {
       const contentDiv = document.createElement("div");
       contentDiv.className = "terminal-ls";
       const display = input ?? target;
-      contentDiv.append(this.createEntryButton(display, false, display));
+      contentDiv.append(this.createEntryButton(display, false, target));
       this.terminal.leaveMessageInTerminal(contentDiv);
       return;
     }
@@ -51,14 +51,11 @@ export default class LsCommand extends Command {
     contentDiv.className = "terminal-ls";
 
     const content: string[] = this.terminal.fileSystem.list(target);
-    const isCurrentDir = target === this.terminal.cwd;
 
     content.forEach((value: string) => {
       const isDir = value.endsWith("/");
       const clean = isDir ? value.slice(0, -1) : value;
-      const commandTarget = isCurrentDir
-        ? clean
-        : this.terminal.fileSystem.join(target, clean);
+      const commandTarget = this.terminal.fileSystem.join(target, clean);
 
       contentDiv.append(this.createEntryButton(value, isDir, commandTarget));
     });
