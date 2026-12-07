@@ -1,201 +1,203 @@
-body[data-view="terminal"] .tui-shell,
-body[data-view="terminal"] .tui-panel {
-  flex: 1;
-  min-height: 0;
-}
+@layer views {
+  body[data-view="terminal"] .tui-shell,
+  body[data-view="terminal"] .tui-panel {
+    flex: 1;
+    min-height: 0;
+  }
 
-.terminal {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  scrollbar-color: var(--border-strong) var(--bg-canvas);
-  scrollbar-width: thin;
-  padding: 1rem 1.15rem 2.5rem;
-  box-sizing: border-box;
-  background: var(--term-bg);
-  color: var(--term-fg);
-  font: 0.95rem/1.6 var(--font-mono);
-}
-
-.terminal-header-title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.45rem;
-  font-size: 0.86rem;
-  min-width: 0;
-}
-
-.terminal-header-subtitle {
-  color: var(--text-secondary);
-}
-
-.tui-mode-pill--terminal {
-  background: var(--term-blue);
-}
-
-.terminal-line {
-  display: flex;
-  align-items: baseline;
-  gap: 1ch;
-  cursor: text;
-}
-
-.terminal-prompt { flex: none; white-space: pre; }
-.terminal-user   { color: var(--term-green); }
-.terminal-path   { color: var(--term-blue); }
-
-.terminal-input {
-  flex: 1;
-  min-width: 0;            /* lets it shrink instead of overflowing on narrow screens */
-  margin: 0;
-  padding: 0;
-  border: 0;
-  outline: 0;              /* safe here: the blinking caret is the focus indicator */
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  caret-color: var(--term-green);
-}
-
-.terminal-echo { display: flex; gap: 1ch; white-space: pre-wrap; }
-.terminal p { margin: 0; white-space: pre-wrap; }
-.terminal a { color: var(--term-blue); }
-.terminal ::selection { background: var(--term-selection); }
-.terminal-error { color: var(--accent-red); }
-.terminal-welcome { color: var(--text-secondary); margin-bottom: 0.65rem; }
-
-/* ---- ls output grid ------------------------------------------------ */
-
-.terminal-ls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 1.4rem;
-  margin: 0.35rem 0 0.65rem;
-}
-
-.terminal-ls-item {
-  appearance: none;
-  background: transparent;
-  border: 0;
-  padding: 0.1rem 0.25rem;
-  margin: -0.1rem -0.25rem;
-  font: inherit;
-  cursor: pointer;
-  border-radius: 2px;
-  text-align: left;
-  transition: background 0.12s ease;
-}
-
-.terminal-ls-item:hover,
-.terminal-ls-item:focus-visible {
-  background: var(--bg-hover);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.terminal-ls-dir {
-  color: var(--term-blue);
-  font-weight: 700;
-}
-
-.terminal-ls-file {
-  color: var(--text-primary);
-}
-
-/* ---- help output columns ------------------------------------------- */
-
-.terminal-help {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  margin: 0.35rem 0 0.65rem;
-}
-
-.terminal-help-row {
-  display: grid;
-  grid-template-columns: 7rem 1fr;
-  gap: 0.75rem;
-  align-items: baseline;
-}
-
-.terminal-help-cmd {
-  color: var(--term-green);
-  font-weight: 600;
-}
-
-.terminal-help-desc {
-  color: var(--text-secondary);
-}
-
-/* ---- whoami profile summary card ----------------------------------- */
-
-.terminal-whoami {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  margin: 0.45rem 0 0.75rem;
-  padding: 0.55rem 0.85rem;
-  border-left: 2px solid var(--term-green);
-  background: color-mix(in srgb, var(--term-green) 5%, transparent);
-}
-
-.terminal-whoami-header {
-  margin-bottom: 0.25rem;
-}
-
-.terminal-whoami-name {
-  color: var(--term-green);
-  font-weight: 700;
-}
-
-.terminal-whoami-role {
-  color: var(--text-primary);
-}
-
-.terminal-whoami-row {
-  display: grid;
-  grid-template-columns: 6.2rem 1fr;
-  gap: 0.5rem;
-  align-items: baseline;
-}
-
-.terminal-whoami-label {
-  color: var(--text-secondary);
-  font-weight: 600;
-}
-
-.terminal-whoami-value {
-  color: var(--term-fg);
-  word-break: break-word;
-}
-
-/* ---- cat markdown prose inside terminal ---------------------------- */
-
-.terminal .markdown {
-  margin: 0.65rem 0 1rem;
-}
-
-.terminal .markdown p {
-  margin: 0.75rem 0;
-  white-space: normal;
-  max-width: 72ch;
-}
-
-.terminal .markdown li {
-  max-width: 72ch;
-}
-
-@media (max-width: 600px) {
   .terminal {
-    padding: 0.8rem 0.85rem 2.5rem;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-color: var(--border-strong) var(--bg-canvas);
+    scrollbar-width: thin;
+    padding: 1rem 1.15rem 2.5rem;
+    box-sizing: border-box;
+    background: var(--term-bg);
+    color: var(--term-fg);
+    font: 0.95rem/1.6 var(--font-mono);
+  }
+
+  .terminal-header-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.86rem;
+    min-width: 0;
+  }
+
+  .terminal-header-subtitle {
+    color: var(--text-secondary);
+  }
+
+  .tui-mode-pill--terminal {
+    background: var(--term-blue);
+  }
+
+  .terminal-line {
+    display: flex;
+    align-items: baseline;
+    gap: 1ch;
+    cursor: text;
+  }
+
+  .terminal-prompt { flex: none; white-space: pre; }
+  .terminal-user   { color: var(--term-green); }
+  .terminal-path   { color: var(--term-blue); }
+
+  .terminal-input {
+    flex: 1;
+    min-width: 0;            /* lets it shrink instead of overflowing on narrow screens */
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;              /* safe here: the blinking caret is the focus indicator */
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    caret-color: var(--term-green);
+  }
+
+  .terminal-echo { display: flex; gap: 1ch; white-space: pre-wrap; }
+  .terminal p { margin: 0; white-space: pre-wrap; }
+  .terminal a { color: var(--term-blue); }
+  .terminal ::selection { background: var(--term-selection); }
+  .terminal-error { color: var(--accent-red); }
+  .terminal-welcome { color: var(--text-secondary); margin-bottom: 0.65rem; }
+
+  /* ---- ls output grid ---------------------------------------------- */
+
+  .terminal-ls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.4rem;
+    margin: 0.35rem 0 0.65rem;
+  }
+
+  .terminal-ls-item {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    padding: 0.1rem 0.25rem;
+    margin: -0.1rem -0.25rem;
+    font: inherit;
+    cursor: pointer;
+    border-radius: 2px;
+    text-align: left;
+    transition: background 0.12s ease;
+  }
+
+  .terminal-ls-item:hover,
+  .terminal-ls-item:focus-visible {
+    background: var(--bg-hover);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .terminal-ls-dir {
+    color: var(--term-blue);
+    font-weight: 700;
+  }
+
+  .terminal-ls-file {
+    color: var(--text-primary);
+  }
+
+  /* ---- help output columns ----------------------------------------- */
+
+  .terminal-help {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    margin: 0.35rem 0 0.65rem;
   }
 
   .terminal-help-row {
-    grid-template-columns: 5.5rem 1fr;
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: 0.75rem;
+    align-items: baseline;
+  }
+
+  .terminal-help-cmd {
+    color: var(--term-green);
+    font-weight: 600;
+  }
+
+  .terminal-help-desc {
+    color: var(--text-secondary);
+  }
+
+  /* ---- whoami profile summary card --------------------------------- */
+
+  .terminal-whoami {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    margin: 0.45rem 0 0.75rem;
+    padding: 0.55rem 0.85rem;
+    border-left: 2px solid var(--term-green);
+    background: color-mix(in srgb, var(--term-green) 5%, transparent);
+  }
+
+  .terminal-whoami-header {
+    margin-bottom: 0.25rem;
+  }
+
+  .terminal-whoami-name {
+    color: var(--term-green);
+    font-weight: 700;
+  }
+
+  .terminal-whoami-role {
+    color: var(--text-primary);
   }
 
   .terminal-whoami-row {
-    grid-template-columns: 5.5rem 1fr;
+    display: grid;
+    grid-template-columns: 6.2rem 1fr;
+    gap: 0.5rem;
+    align-items: baseline;
+  }
+
+  .terminal-whoami-label {
+    color: var(--text-secondary);
+    font-weight: 600;
+  }
+
+  .terminal-whoami-value {
+    color: var(--term-fg);
+    word-break: break-word;
+  }
+
+  /* ---- cat markdown prose inside terminal -------------------------- */
+
+  .terminal .markdown {
+    margin: 0.65rem 0 1rem;
+  }
+
+  .terminal .markdown p {
+    margin: 0.75rem 0;
+    white-space: normal;
+    max-width: 72ch;
+  }
+
+  .terminal .markdown li {
+    max-width: 72ch;
+  }
+
+  @media (max-width: 600px) {
+    .terminal {
+      padding: 0.8rem 0.85rem 2.5rem;
+    }
+
+    .terminal-help-row {
+      grid-template-columns: 5.5rem 1fr;
+    }
+
+    .terminal-whoami-row {
+      grid-template-columns: 5.5rem 1fr;
+    }
   }
 }
