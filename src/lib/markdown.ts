@@ -30,8 +30,9 @@ export function sanitizeHtml(html: string): DocumentFragment {
         continue;
       }
       if (URL_ATTRIBUTES.has(name)) {
-        const normalized = attr.value
-          .replace(/[\u0000-\u0020]+/g, "")
+        const normalized = Array.from(attr.value)
+          .filter((ch) => ch.charCodeAt(0) > 0x20)
+          .join("")
           .toLowerCase();
         if (
           normalized.startsWith("javascript:") ||
