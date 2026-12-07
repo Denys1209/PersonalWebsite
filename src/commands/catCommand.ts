@@ -1,6 +1,7 @@
 import type TerminalView from "../views/terminalView";
 import Command from "./command";
-import { renderMarkdown, renderMermaid } from "../main";
+import { renderMarkdown } from "../lib/markdown";
+import { renderMermaid } from "../lib/mermaid";
 
 export default class CatCommand extends Command {
   constructor(terminal: TerminalView) {

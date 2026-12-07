@@ -2,7 +2,8 @@ import type App from "../app";
 import cvUrl from "../content/cv.pdf?url";
 import { PROFILE, PROJECT_OVERRIDES, PROJECT_REPOS } from "../data/profile";
 import { extractCardMeta } from "../lib/cardMeta";
-import { renderMarkdown, renderMermaid } from "../main";
+import { renderMarkdown } from "../lib/markdown";
+import { renderMermaid } from "../lib/mermaid";
 import type { View } from "./view";
 
 export default class NormalView implements View {
