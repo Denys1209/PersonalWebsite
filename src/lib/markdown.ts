@@ -1,49 +1,139 @@
-import { marked } from "marked";
+import { Marked, Renderer } from "marked";
 import { escapeHtml, highlightCode } from "./highlight";
 import { wireZoomableImage } from "./lightbox";
 
-const DANGEROUS_ELEMENTS = "script, iframe, object, embed";
-const URL_ATTRIBUTES = new Set([
+const ALLOWED_TAGS = new Set([
+  "a",
+  "blockquote",
+  "br",
+  "code",
+  "dd",
+  "del",
+  "details",
+  "div",
+  "dl",
+  "dt",
+  "em",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "hr",
+  "img",
+  "kbd",
+  "li",
+  "ol",
+  "p",
+  "pre",
+  "span",
+  "strong",
+  "sub",
+  "summary",
+  "sup",
+  "table",
+  "tbody",
+  "td",
+  "th",
+  "thead",
+  "tr",
+  "ul",
+]);
+
+const ALLOWED_ATTRS = new Set([
   "href",
   "src",
-  "xlink:href",
-  "action",
-  "formaction",
-  "poster",
+  "alt",
+  "title",
+  "class",
+  "align",
+  "colspan",
+  "rowspan",
+  "target",
+  "rel",
+  "width",
+  "height",
+  "open",
+  "start",
+  "type",
+  "role",
+  "aria-label",
+  "aria-live",
+  "aria-atomic",
+  "data-lang",
+  "data-state",
 ]);
+
+const URL_ATTRS = new Set(["href", "src"]);
+const SAFE_URL_SCHEMES = new Set(["http:", "https:", "mailto:"]);
+
+function isSafeUrl(rawValue: string): boolean {
+  const normalized = Array.from(rawValue)
+    .filter((ch) => ch.charCodeAt(0) > 0x20)
+    .join("")
+    .toLowerCase();
+
+  if (!normalized) return false;
+  if (
+    normalized.startsWith("#") ||
+    normalized.startsWith("./") ||
+    normalized.startsWith("../") ||
+    (normalized.startsWith("/") && !normalized.startsWith("//"))
+  ) {
+    return true;
+  }
+
+  const schemeMatch = normalized.match(/^([a-z][a-z0-9+.-]*:)/);
+  if (!schemeMatch) {
+    return !normalized.startsWith("//");
+  }
+
+  return SAFE_URL_SCHEMES.has(schemeMatch[1]);
+}
+
+function sanitizeNode(node: Node): void {
+  for (const child of Array.from(node.childNodes)) {
+    if (child.nodeType === Node.COMMENT_NODE) {
+      child.remove();
+      continue;
+    }
+    if (child.nodeType !== Node.ELEMENT_NODE) {
+      continue;
+    }
+
+    const el = child as Element;
+    const tag = el.tagName.toLowerCase();
+    if (!ALLOWED_TAGS.has(tag)) {
+      el.remove();
+      continue;
+    }
+
+    for (const attr of Array.from(el.attributes)) {
+      const name = attr.name.toLowerCase();
+      if (
+        !ALLOWED_ATTRS.has(name) ||
+        name.startsWith("on") ||
+        name === "style" ||
+        name === "srcset" ||
+        name === "srcdoc"
+      ) {
+        el.removeAttribute(attr.name);
+        continue;
+      }
+      if (URL_ATTRS.has(name) && !isSafeUrl(attr.value)) {
+        el.removeAttribute(attr.name);
+      }
+    }
+
+    sanitizeNode(el);
+  }
+}
 
 export function sanitizeHtml(html: string): DocumentFragment {
   const template = document.createElement("template");
   template.innerHTML = html;
-
-  for (const dangerous of Array.from(
-    template.content.querySelectorAll(DANGEROUS_ELEMENTS),
-  )) {
-    dangerous.remove();
-  }
-
-  for (const el of Array.from(template.content.querySelectorAll("*"))) {
-    for (const attr of Array.from(el.attributes)) {
-      const name = attr.name.toLowerCase();
-      if (name.startsWith("on") || name === "srcdoc") {
-        el.removeAttribute(attr.name);
-        continue;
-      }
-      if (URL_ATTRIBUTES.has(name)) {
-        const normalized = Array.from(attr.value)
-          .filter((ch) => ch.charCodeAt(0) > 0x20)
-          .join("")
-          .toLowerCase();
-        if (
-          normalized.startsWith("javascript:") ||
-          normalized.startsWith("vbscript:")
-        ) {
-          el.removeAttribute(attr.name);
-        }
-      }
-    }
-  }
-
+  sanitizeNode(template.content);
   return template.content;
 }
 
@@ -82,36 +172,35 @@ async function copyTextToClipboard(text: string): Promise<boolean> {
 const copyTimers = new WeakMap<HTMLButtonElement, number>();
 let lastCopyAnnouncement = "";
 
-const renderer = new marked.Renderer();
+const renderer = new Renderer();
 
 renderer.code = ({ text, lang }) => {
   const escaped = escapeHtml(text);
-  if (lang === "mermaid") {
+  const lowerLang = (lang ?? "").trim().split(/\s+/)[0].toLowerCase();
+  if (lowerLang === "mermaid") {
     return `<div class="mermaid">${escaped}</div>`;
   }
-  const rawLang = lang?.trim().split(/\s+/)[0] ?? "";
-  const lowerLang = rawLang.toLowerCase();
-  const langLabel = rawLang ? escapeHtml(lowerLang) : "text";
-  const langClass = rawLang ? ` class="language-${escapeHtml(rawLang)}"` : "";
+  const langLabel = lowerLang ? escapeHtml(lowerLang) : "text";
+  const langClass = lowerLang
+    ? ` class="language-${escapeHtml(lowerLang)}"`
+    : "";
   const highlighted = highlightCode(escaped, lowerLang);
   return (
-    `<div class="code-block">` +
+    `<div class="code-block" data-lang="${langLabel}">` +
     `<div class="code-block-header">` +
     `<span class="code-block-lang">${langLabel}</span>` +
-    `<button type="button" class="code-copy-btn" aria-label="Copy ${langLabel} code">[copy]</button>` +
-    `<span class="sr-only" role="status"></span>` +
     `</div>` +
     `<pre><code${langClass}>${highlighted}</code></pre>` +
     `</div>`
   );
 };
 
-marked.use({ renderer });
+const markdownParser = new Marked({ renderer });
 
 export async function renderMarkdown(markdown: string): Promise<HTMLElement> {
   const el = document.createElement("div");
   el.className = "markdown";
-  const rawHtml = await marked.parse(markdown);
+  const rawHtml = await markdownParser.parse(markdown);
   el.append(sanitizeHtml(rawHtml));
 
   // Wrap tables so wide multi-column tables scroll cleanly inside TUI panels.
@@ -126,10 +215,22 @@ export async function renderMarkdown(markdown: string): Promise<HTMLElement> {
   for (const block of Array.from(
     el.querySelectorAll<HTMLElement>(".code-block"),
   )) {
-    const btn = block.querySelector<HTMLButtonElement>(".code-copy-btn");
+    const header = block.querySelector<HTMLElement>(".code-block-header");
     const codeEl = block.querySelector<HTMLElement>("pre code");
-    const statusEl = block.querySelector<HTMLElement>('[role="status"]');
-    if (!btn || !codeEl) continue;
+    if (!header || !codeEl) continue;
+
+    const langLabel = block.dataset.lang || "text";
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "code-copy-btn";
+    btn.setAttribute("aria-label", `Copy ${langLabel} code`);
+    btn.textContent = "[copy]";
+
+    const statusEl = document.createElement("span");
+    statusEl.className = "sr-only";
+    statusEl.setAttribute("role", "status");
+
+    header.append(btn, statusEl);
 
     btn.addEventListener("click", async () => {
       const code = codeEl.textContent ?? "";

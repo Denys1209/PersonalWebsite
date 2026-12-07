@@ -27,7 +27,7 @@ const SHELL_LANGS = new Set([
   "cmd",
 ]);
 const JSON_LANGS = new Set(["json", "jsonc"]);
-const PLAIN_LANGS = new Set(["text", "plaintext", "txt", "ascii"]);
+const PLAIN_LANGS = new Set(["", "text", "plaintext", "txt", "ascii"]);
 
 const CODE_TOKEN_RE = new RegExp(
   [

@@ -78,6 +78,9 @@ function getLightbox(): {
 
 export function openLightbox(source: HTMLImageElement): void {
   const { dialog, img, caption } = getLightbox();
+  if (!dialog.isConnected) {
+    document.body.append(dialog);
+  }
   img.src = source.currentSrc || source.src;
   img.alt = source.alt;
   caption.textContent = source.alt.trim() || "Image preview";
@@ -89,6 +92,18 @@ export function openLightbox(source: HTMLImageElement): void {
 export function closeLightbox(): void {
   if (lightboxDialog?.open) {
     lightboxDialog.close();
+  }
+}
+
+export function destroyLightbox(): void {
+  if (lightboxDialog) {
+    if (lightboxDialog.open) {
+      lightboxDialog.close();
+    }
+    lightboxDialog.remove();
+    lightboxDialog = null;
+    lightboxImg = null;
+    lightboxCaption = null;
   }
 }
 
