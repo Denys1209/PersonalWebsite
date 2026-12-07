@@ -18,6 +18,12 @@ describe("stripInlineMarkdown()", () => {
       "Clean summary text.",
     );
   });
+
+  it("preserves snake_case identifiers while stripping standalone _emphasis_", () => {
+    expect(
+      stripInlineMarkdown("improves train_loss and api_key with _emphasis_"),
+    ).toBe("improves train_loss and api_key with emphasis");
+  });
 });
 
 describe("cleanCardTitle()", () => {
