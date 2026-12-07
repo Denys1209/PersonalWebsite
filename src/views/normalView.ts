@@ -1,6 +1,7 @@
 import type App from "../app";
 import cvUrl from "../content/cv.pdf?url";
-import { renderMarkdown, renderMermaid } from "../main";
+import { renderMarkdown } from "../lib/markdown";
+import { renderMermaid } from "../lib/mermaid";
 import type { View } from "./view";
 
 const ASCII_BANNER = [
