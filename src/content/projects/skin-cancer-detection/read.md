@@ -4,9 +4,9 @@
 > **Role:** Solo Researcher & Mobile/ML Engineer (dataset curation, CNN training, TFLite export & Flutter app; 2nd Place National AI Research Competition).<br>
 > **Stack:** Flutter, Dart, TensorFlow Lite, Python, TensorFlow / Keras, Kaggle.
 
-> 🏆 **Award:** **2nd Place — All-Ukrainian Research Paper Competition, Stage III (National), Section of Artificial Intelligence** *(Junior Academy of Sciences of Ukraine, 2024)*
+> ★ **Award:** **2nd Place — All-Ukrainian Research Paper Competition, Stage III (National), Section of Artificial Intelligence** *(Junior Academy of Sciences of Ukraine, 2024)*
 >
-> 📊 **Published Dataset:** [Skin Images Dataset (6,000 non-cancerous skin images) on Kaggle](https://www.kaggle.com/datasets/dentef/skinimages)
+> ▸ **Published Dataset:** [Skin Images Dataset (6,000 non-cancerous skin images) on Kaggle](https://www.kaggle.com/datasets/dentef/skinimages)
 
 A cross-platform **Flutter + TensorFlow Lite** mobile application designed to classify skin lesions from photographs directly on-device using an ensemble of **8 specialized binary CNN vision models** — one trained per skin cancer category.
 
