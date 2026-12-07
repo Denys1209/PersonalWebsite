@@ -83,17 +83,26 @@ flowchart LR
 
 ```text
 PersonalWebsite/
-├── .github/workflows/deploy.yml   # GitHub Pages CI/CD
+├── .github/workflows/
+│   ├── ci.yml                     # Pull request & main branch lint, test, and build checks
+│   └── deploy.yml                 # Lint/test-gated GitHub Pages CI/CD
 ├── docs/screenshots/              # README showcase screenshots
 ├── public/projects/               # Static screenshots referenced by project READMEs
+├── tests/                         # Vitest unit tests (VirtualFS, highlighter, card metadata)
 └── src/
     ├── app.ts                     # Router, tmux navbar, hotkeys (1/2/3/`), view switcher
-    ├── main.ts                    # Markdown renderer, syntax highlighter, lazy Mermaid, lightbox
+    ├── main.ts                    # App entry point & bootstrap
     ├── virtualFS.ts               # Compile-time virtual filesystem over src/content/**/*.md
     ├── commands/                  # Terminal commands (cat, cd, clear, exit, help, ls, pwd, whoami)
-    ├── views/                     # View interface, NormalView (TUI), TerminalView
     ├── content/                   # Bio (read.md), CV (cv.pdf), and projects/<slug>/read.md
-    └── styles/                    # Design tokens, navbar, toggle, breadcrumbs, TUI, and terminal CSS
+    ├── data/                      # Structured profile & portfolio metadata (profile.ts)
+    ├── lib/                       # Markdown renderer, syntax highlighter, card metadata, Mermaid, lightbox
+    ├── styles/                    # Design tokens, layout, component, and UI element stylesheets
+    │   ├── tokens.css             # Color, typography, spacing, and z-index tokens
+    │   ├── layout/                # App shell and page frame styles
+    │   ├── components/            # Hero, cards, markdown prose, and lightbox styles
+    │   └── uiElements/            # Navbar, view toggle, and view-specific styles
+    └── views/                     # View interface, NormalView (TUI), TerminalView
 ```
 
 ---

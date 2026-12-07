@@ -7,18 +7,48 @@ const modules = import.meta.glob("./content/**/*.md", {
 export class VirtualFS {
   private files = new Map<string, string>();
   private dirs = new Set<string>(["/"]);
+  private dirIndex = new Map<string, string[]>();
 
-  constructor() {
-    for (const [key, text] of Object.entries(modules)) {
-      const path = key.replace("./content", "");
+  constructor(entries: Record<string, string> = modules) {
+    const indexSets = new Map<string, Set<string>>([["/", new Set()]]);
+
+    const addEntry = (dir: string, entry: string) => {
+      let set = indexSets.get(dir);
+      if (!set) {
+        set = new Set();
+        indexSets.set(dir, set);
+      }
+      set.add(entry);
+    };
+
+    for (const [key, text] of Object.entries(entries)) {
+      const stripped = key.startsWith("./content")
+        ? key.slice("./content".length)
+        : key;
+      const path = stripped.startsWith("/") ? stripped : "/" + stripped;
       this.files.set(path, text);
 
-      let dir = "";
+      const segments = path.split("/").filter(Boolean);
+      let currentDir = "/";
 
-      for (const part of path.split("/").slice(1, -1)) {
-        dir += "/" + part;
-        this.dirs.add(dir);
+      for (let i = 0; i < segments.length - 1; i++) {
+        const seg = segments[i];
+        addEntry(currentDir, seg + "/");
+        currentDir = currentDir === "/" ? "/" + seg : currentDir + "/" + seg;
+        this.dirs.add(currentDir);
+        if (!indexSets.has(currentDir)) {
+          indexSets.set(currentDir, new Set());
+        }
       }
+
+      const fileName = segments[segments.length - 1];
+      if (fileName) {
+        addEntry(currentDir, fileName);
+      }
+    }
+
+    for (const [dir, names] of indexSets) {
+      this.dirIndex.set(dir, [...names].sort());
     }
   }
 
@@ -50,20 +80,10 @@ export class VirtualFS {
   }
 
   public list(path: string): string[] {
-    const prefix = path === "/" ? "/" : path + "/";
-    const names = new Set<string>();
-
-    for (const p of [...this.dirs, ...this.files.keys()]) {
-      if (p !== path && p.startsWith(prefix)) {
-        const rest = p.slice(prefix.length);
-        names.add(
-          rest.split("/")[0] +
-            (rest.includes("/") || this.dirs.has(p) ? "/" : ""),
-        );
-      }
-    }
-
-    return [...names].sort();
+    const normalized =
+      path.length > 1 ? path.replace(/\/+$/, "") || "/" : path;
+    const entries = this.dirIndex.get(normalized);
+    return entries ? [...entries] : [];
   }
 
   public parent(path: string): string {
