@@ -1,191 +1,17 @@
 import type App from "../app";
 import cvUrl from "../content/cv.pdf?url";
+import { PROFILE, PROJECT_OVERRIDES, PROJECT_REPOS } from "../data/profile";
+import { extractCardMeta } from "../lib/cardMeta";
 import { renderMarkdown, renderMermaid } from "../main";
 import type { View } from "./view";
-
-const ASCII_BANNER = [
-  "██████╗ ███████╗███╗   ██╗██╗   ██╗███████╗",
-  "██╔══██╗██╔════╝████╗  ██║╚██╗ ██╔╝██╔════╝",
-  "██║  ██║█████╗  ██╔██╗ ██║ ╚████╔╝ ███████╗",
-  "██║  ██║██╔══╝  ██║╚██╗██║  ╚██╔╝  ╚════██║",
-  "██████╔╝███████╗██║ ╚████║   ██║   ███████║",
-  "╚═════╝ ╚══════╝╚═╝  ╚═══╝   ╚═╝   ╚══════╝",
-].join("\n");
-
-interface CardMeta {
-  title: string;
-  summary: string;
-  lines: number;
-}
-
-interface ProjectOverride {
-  title?: string;
-  stack: string;
-  featured?: "primary" | "secondary";
-  order: number;
-}
-
-const PROJECT_REPOS: Record<string, string> = {
-  "ai-chat": "https://github.com/Denys1209/AI-web-chat",
-  "skin-cancer-detection": "https://github.com/Denys1209/Cancer-Detection",
-  "eco-instagram": "https://github.com/Denys1209/EcoInstagram",
-  "ai-agent": "https://github.com/Denys1209/ai-agent",
-  "diplom-web-api": "https://github.com/Diplom-2024-step/DiplomWebApi",
-  "diplom-website": "https://github.com/Diplom-2024-step/diplom-website",
-  "quote-craft": "https://github.com/Denys1209/QuoteCraft",
-  "web-api-for-hikka": "https://github.com/Hikka-to/WebApiForHikka",
-};
-
-const PROJECT_OVERRIDES: Record<string, ProjectOverride> = {
-  "ai-chat": {
-    stack: "C# · Python · Next.js",
-    featured: "secondary",
-    order: 0,
-  },
-  "skin-cancer-detection": {
-    title: "AI-Powered Skin Cancer Detection",
-    stack: "Flutter · AI/ML",
-    order: 1,
-  },
-  "eco-instagram": {
-    title: "EcoInstagram — Pollution Mapping",
-    stack: "Flutter · Firebase",
-    order: 2,
-  },
-  "ai-agent": {
-    title: "Local AI Code Agent",
-    stack: "Python · gRPC",
-    order: 3,
-  },
-  "diplom-web-api": {
-    stack: ".NET 8",
-    order: 4,
-  },
-  "diplom-website": {
-    stack: "Next.js · TS",
-    order: 5,
-  },
-  "quote-craft": {
-    stack: "Next.js · HeroUI",
-    order: 6,
-  },
-  "web-api-for-hikka": {
-    title: "Hikka-to Web API",
-    stack: ".NET 8",
-    order: 7,
-  },
-};
-
-function normalizeSlug(text: string): string {
-  return text.toLowerCase().replace(/[^a-z0-9]/g, "");
-}
-
-function cleanCardTitle(rawTitle: string, slug: string, overrideTitle?: string): string {
-  if (overrideTitle) return overrideTitle;
-
-  const slugNorm = normalizeSlug(slug);
-  let cleaned = rawTitle.trim();
-
-  // Strip redundant trailing parenthetical slug, e.g. "Anytour Web API (DiplomWebApi)"
-  const parenMatch = cleaned.match(/\s*\(([^)]+)\)\s*$/);
-  if (parenMatch && normalizeSlug(parenMatch[1]) === slugNorm) {
-    cleaned = cleaned.slice(0, parenMatch.index).trim();
-  }
-
-  // Strip redundant leading slug prefix, e.g. "lang — Custom Lisp Language..."
-  const prefixMatch = cleaned.match(/^([^\s—–:-]+)\s*[—–:-]\s+(.+)$/);
-  if (prefixMatch && normalizeSlug(prefixMatch[1]) === slugNorm) {
-    cleaned = prefixMatch[2].trim();
-  }
-
-  return cleaned || slug;
-}
-
-function truncateAtWord(text: string, maxChars: number): string {
-  if (text.length <= maxChars) return text;
-  const slice = text.slice(0, maxChars);
-  const lastPeriod = slice.lastIndexOf(". ");
-  if (lastPeriod >= maxChars * 0.55) {
-    return slice.slice(0, lastPeriod + 1);
-  }
-  const lastSpace = slice.lastIndexOf(" ");
-  const cut = lastSpace > maxChars * 0.5 ? slice.slice(0, lastSpace) : slice;
-  return cut.replace(/[\s,;:\-—–(]+$/, "") + "…";
-}
-
-function stripInlineMarkdown(text: string): string {
-  return text
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-    .replace(/[`*_~]/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function extractCardMeta(
-  markdown: string | undefined,
-  fallback: string,
-  maxSummaryChars: number,
-  overrideTitle?: string
-): CardMeta {
-  if (!markdown) {
-    return { title: overrideTitle ?? fallback, summary: "Open directory to explore.", lines: 0 };
-  }
-
-  const rawLines = markdown.split(/\r?\n/);
-  let title = fallback;
-  let summary = "";
-  let inCodeFence = false;
-
-  for (const rawLine of rawLines) {
-    const line = rawLine.trim();
-    if (line.startsWith("```")) {
-      inCodeFence = !inCodeFence;
-      continue;
-    }
-    if (inCodeFence || !line) continue;
-    if (line.startsWith("<!--") || line.startsWith("---")) continue;
-
-    if (title === fallback && line.startsWith("# ")) {
-      const parsed = stripInlineMarkdown(line.slice(2));
-      if (parsed) title = parsed;
-      continue;
-    }
-
-    if (
-      !summary &&
-      !line.startsWith("#") &&
-      !line.startsWith("!") &&
-      !line.startsWith("[!") &&
-      !line.startsWith("|") &&
-      !line.startsWith(">") &&
-      !line.startsWith("<")
-    ) {
-      const parsed = stripInlineMarkdown(line);
-      if (parsed.length > 20) {
-        summary = parsed;
-      }
-    }
-
-    if (title !== fallback && summary) break;
-  }
-
-  return {
-    title: cleanCardTitle(title, fallback, overrideTitle),
-    summary: truncateAtWord(
-      summary || "View project documentation and architecture.",
-      maxSummaryChars
-    ),
-    lines: rawLines.length,
-  };
-}
 
 export default class NormalView implements View {
   private el = document.createElement("div");
   private _app: App;
   private renderSeq = 0;
   private scrollPctEl: HTMLSpanElement | null = null;
-  private handleScroll = () => this.updateScrollPercent();
+  private scrollRafId: number | null = null;
+  private handleScroll = () => this.scheduleScrollUpdate();
 
   public constructor(app: App) {
     this._app = app;
@@ -199,6 +25,11 @@ export default class NormalView implements View {
   }
 
   public unmount(): void {
+    this.renderSeq++;
+    if (this.scrollRafId !== null) {
+      cancelAnimationFrame(this.scrollRafId);
+      this.scrollRafId = null;
+    }
     window.removeEventListener("scroll", this.handleScroll);
     window.removeEventListener("resize", this.handleScroll);
     this.scrollPctEl = null;
@@ -251,6 +82,25 @@ export default class NormalView implements View {
     return nav;
   }
 
+  private computeFeaturedModes(
+    count: number,
+  ): Map<number, "primary" | "secondary"> {
+    const modes = new Map<number, "primary" | "secondary">();
+    const remainder = count % 3;
+    const isOdd = count % 2 === 1;
+
+    if (remainder === 2 && count >= 2) {
+      // 1 flagship card spans 2 cols on 3-col desktop -> (count + 1) % 3 === 0
+      modes.set(0, isOdd ? "primary" : "secondary");
+    } else if (remainder === 1 && count >= 4) {
+      // 2 non-adjacent flagship cards span 2 cols on 3-col desktop -> (count + 2) % 3 === 0
+      modes.set(0, isOdd ? "primary" : "secondary");
+      modes.set(2, "secondary");
+    }
+
+    return modes;
+  }
+
   private childCards(dir: string): { grid: HTMLElement; count: number } | null {
     const { fs } = this._app;
     const isProjectsDir = dir === "/projects";
@@ -270,16 +120,17 @@ export default class NormalView implements View {
     const grid = document.createElement("div");
     grid.className = "tui-card-grid";
 
-    const useFeaturedLayout =
-      isProjectsDir && (orderedEntries.length === 7 || orderedEntries.length === 8);
+    const featuredModes = isProjectsDir
+      ? this.computeFeaturedModes(orderedEntries.length)
+      : null;
 
-    for (const name of orderedEntries) {
+    for (const [index, name] of orderedEntries.entries()) {
       const isDir = name.endsWith("/");
       const clean = isDir ? name.slice(0, -1) : name;
       const targetPath = fs.join(dir, clean);
       const mdCandidate = isDir ? fs.join(targetPath, "read.md") : targetPath;
       const override = isProjectsDir ? PROJECT_OVERRIDES[clean] : undefined;
-      const featuredMode = useFeaturedLayout ? override?.featured : undefined;
+      const featuredMode = featuredModes?.get(index);
       const maxSummaryChars = featuredMode ? 220 : 115;
       const meta = extractCardMeta(
         fs.read(mdCandidate),
@@ -446,16 +297,15 @@ export default class NormalView implements View {
     const ascii = document.createElement("pre");
     ascii.className = "tui-ascii";
     ascii.setAttribute("aria-hidden", "true");
-    ascii.textContent = ASCII_BANNER;
+    ascii.textContent = PROFILE.asciiBanner;
 
     const heading = document.createElement("h1");
     heading.className = "tui-hero-name";
-    heading.textContent = "Denys Ilchenko";
+    heading.textContent = PROFILE.name;
 
     const tagline = document.createElement("p");
     tagline.className = "tui-hero-tagline";
-    tagline.textContent =
-      "Full-stack, mobile & cloud software developer — C#, Python, TypeScript, Next.js.";
+    tagline.textContent = PROFILE.tagline;
 
     const ctaBar = document.createElement("div");
     ctaBar.className = "tui-cta-bar";
@@ -499,9 +349,9 @@ export default class NormalView implements View {
     ctaBar.append(
       makeCtaLink("→", "projects", "#/projects", { primary: true }),
       makeCtaLink("↓", "cv.pdf", cvUrl, { download: "cv.pdf" }),
-      makeCtaLink("✉", "email", "mailto:dentef767@gmail.com"),
+      makeCtaLink("✉", "email", `mailto:${PROFILE.email}`),
       termBtn,
-      makeCtaLink("↗", "github", "https://github.com/Denys1209", {
+      makeCtaLink("↗", "github", PROFILE.githubUrl, {
         external: true,
       }),
     );
@@ -559,30 +409,20 @@ export default class NormalView implements View {
     projectsLink.className = "tui-spec-link";
     projectsLink.textContent = "~/projects";
 
-    addSpecRow("role", "Software Developer (Full-Stack & Cloud)");
-    addSpecRow("location", "Co. Mayo, Ireland (Remote / Relocation)");
-    addSpecRow("focus", "Cloud Computing & Software Architecture");
-    addSpecRow("core", "C#, Python, TypeScript, Next.js, Flutter");
+    addSpecRow("role", PROFILE.role);
+    addSpecRow("location", PROFILE.location);
+    addSpecRow("focus", PROFILE.focus);
+    addSpecRow("core", PROFILE.coreStack);
     addSpecRow("projects", [
       document.createTextNode(`${projectCount} documented in `),
       projectsLink,
     ]);
-    addSpecRow("status", "open to work & internships");
+    addSpecRow("status", PROFILE.status.toLowerCase());
 
     const swatches = document.createElement("div");
     swatches.className = "tui-spec-swatches";
     swatches.setAttribute("aria-hidden", "true");
-    const palette = [
-      "#262c36",
-      "#f85149",
-      "#3fb950",
-      "#d29922",
-      "#58a6ff",
-      "#bc8cff",
-      "#39c5cf",
-      "#e6edf3",
-    ];
-    for (const color of palette) {
+    for (const color of PROFILE.swatches) {
       const block = document.createElement("span");
       block.className = "tui-swatch";
       block.style.backgroundColor = color;
@@ -637,6 +477,14 @@ export default class NormalView implements View {
 
       li.replaceChildren(category, tags);
     }
+  }
+
+  private scheduleScrollUpdate(): void {
+    if (this.scrollRafId !== null) return;
+    this.scrollRafId = requestAnimationFrame(() => {
+      this.scrollRafId = null;
+      this.updateScrollPercent();
+    });
   }
 
   private updateScrollPercent(): void {
