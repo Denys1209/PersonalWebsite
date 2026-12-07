@@ -17,11 +17,11 @@ Designed with **Clean Architecture**, **PostgreSQL + Entity Framework Core**, **
 
 ## API Preview (Swagger / OpenAPI 3.0)
 
-![Swagger UI Overview](projects/diplom-web-api/swagger-overview.png)
+![Swagger UI Overview](projects/diplom-web-api/swagger-overview.webp)
 
 _Interactive Swagger UI exposing 32 REST controller groups with standardized CRUD and relation endpoints._
 
-![Dynamic Filtering and Pagination](projects/diplom-web-api/swagger-tour-filter.png)
+![Dynamic Filtering and Pagination](projects/diplom-web-api/swagger-tour-filter.webp)
 
 _Dynamic `POST /api/v1/{Resource}/GetAll` endpoint supporting pagination, multi-column filtering, negation, and sorting._
 

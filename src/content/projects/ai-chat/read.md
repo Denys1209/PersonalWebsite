@@ -10,7 +10,7 @@ Built as a YouTube series on **[@blackFoxiCode](https://www.youtube.com/@blackFo
 
 > **Frontend Repository:** [Denys1209/ai-web-chat-webPart](https://github.com/Denys1209/ai-web-chat-webPart)
 
-<img width="2559" height="1405" alt="Screenshot 2026-10-26 140942" src="https://github.com/user-attachments/assets/6506e108-3bd5-4cdc-aa2e-2a8dc02896ac" />
+<img src="projects/ai-chat/chat-ui.webp" alt="AI Web Chat UI" width="1400" height="769" />
 
 ## Features
 
