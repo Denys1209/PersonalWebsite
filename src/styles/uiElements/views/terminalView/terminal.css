@@ -61,8 +61,8 @@ body[data-view="terminal"] .tui-panel {
 .terminal-echo { display: flex; gap: 1ch; white-space: pre-wrap; }
 .terminal p { margin: 0; white-space: pre-wrap; }
 .terminal a { color: var(--term-blue); }
-.terminal ::selection { background: #264f78; }
-.terminal-error { color: #f85149; }
+.terminal ::selection { background: var(--term-selection); }
+.terminal-error { color: var(--accent-red); }
 .terminal-welcome { color: var(--text-secondary); margin-bottom: 0.65rem; }
 
 /* ---- ls output grid ------------------------------------------------ */
@@ -197,11 +197,5 @@ body[data-view="terminal"] .tui-panel {
 
   .terminal-whoami-row {
     grid-template-columns: 5.5rem 1fr;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .terminal-ls-item {
-    transition: none;
   }
 }

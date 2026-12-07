@@ -1,0 +1,54 @@
+:root {
+  color-scheme: dark;
+
+  /* Base terminal palette */
+  --term-bg: #0d1117;
+  --term-fg: #c9d1d9;
+  --term-green: #3fb950;
+  --term-green-bright: #56d364;
+  --term-blue: #58a6ff;
+  --term-selection: #264f78;
+
+  /* Surface & border tokens */
+  --bg-canvas: #0d1117;
+  --bg-panel: #12171f;
+  --bg-elevated: #161b22;
+  --bg-hover: #1c222d;
+  --border-subtle: #262c36;
+  --border-strong: #384150;
+  --border-accent: #3fb950;
+
+  /* Typography & accent tokens */
+  --text-primary: #e6edf3;
+  --text-secondary: #8b949e;
+  --text-muted: #9da7b3;
+  --text-code: #f0f6fc;
+  --accent-amber: #d29922;
+  --accent-red: #f85149;
+  --accent-purple: #bc8cff;
+  --accent-cyan: #39c5cf;
+
+  /* Syntax highlighting tokens */
+  --tok-comment: var(--text-secondary);
+  --tok-string: #a5d6ff;
+  --tok-keyword: #ff7b72;
+  --tok-cmd: #d2a8ff;
+  --tok-key: #79c0ff;
+  --tok-json-string: #7ee787;
+  --tok-number: var(--accent-amber);
+
+  /* Layout & font tokens */
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, Menlo, Consolas, monospace;
+  --container-max: 980px;
+}
+
+@keyframes tui-cursor-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}

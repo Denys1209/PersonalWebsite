@@ -1,0 +1,151 @@
+/* ---- TUI Project Cards Grid ---------------------------------------- */
+
+.tui-card-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+}
+
+@media (min-width: 600px) {
+  .tui-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tui-card--featured-primary {
+    grid-column: span 2;
+  }
+}
+
+@media (min-width: 860px) {
+  .tui-card-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .tui-card--featured {
+    grid-column: span 2;
+  }
+}
+
+.tui-card {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+  min-width: 0;
+}
+
+.tui-card--featured {
+  border-color: var(--border-strong);
+}
+
+.tui-card:hover,
+.tui-card:focus-visible {
+  border-color: var(--border-accent);
+  box-shadow: inset 3px 0 0 var(--border-accent);
+  background: var(--bg-hover);
+  transform: translateY(-1px);
+}
+
+.tui-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  padding: 0.42rem 0.6rem;
+  border-bottom: 1px solid var(--border-subtle);
+  background: rgba(13, 17, 23, 0.55);
+  font-size: 0.72rem;
+}
+
+.tui-card-path {
+  color: var(--term-green);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tui-card-path::before {
+  content: "> ";
+  color: var(--text-secondary);
+  transition: color 0.15s ease;
+}
+
+.tui-card:hover .tui-card-path::before,
+.tui-card:focus-visible .tui-card-path::before {
+  color: var(--term-green);
+}
+
+.tui-card-tag {
+  flex: none;
+  font-size: 0.64rem;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.02);
+  padding: 0.05rem 0.32rem;
+  white-space: nowrap;
+}
+
+.tui-card--featured .tui-card-tag {
+  color: var(--term-green);
+  border-color: rgba(63, 185, 80, 0.35);
+}
+
+.tui-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.75rem 0.8rem 0.85rem;
+}
+
+.tui-card-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.35;
+}
+
+.tui-card-summary {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.tui-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.38rem 0.8rem;
+  border-top: 1px dashed var(--border-subtle);
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.tui-card-fileinfo {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tui-card-arrow {
+  flex: none;
+  color: var(--text-secondary);
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.tui-card:hover .tui-card-arrow,
+.tui-card:focus-visible .tui-card-arrow {
+  color: var(--term-green);
+  transform: translateX(2px);
+}

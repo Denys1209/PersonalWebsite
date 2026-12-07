@@ -1,26 +1,4 @@
-:root {
-  color-scheme: dark;
-
-  --term-bg: #0d1117;
-  --term-fg: #c9d1d9;
-  --term-green: #3fb950;
-  --term-blue: #58a6ff;
-
-  --bg-canvas: #0d1117;
-  --bg-panel: #12171f;
-  --bg-elevated: #161b22;
-  --bg-hover: #1c222d;
-  --border-subtle: #262c36;
-  --border-strong: #384150;
-  --border-accent: #3fb950;
-
-  --text-primary: #e6edf3;
-  --text-secondary: #8b949e;
-  --accent-amber: #d29922;
-
-  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, Menlo, Consolas, monospace;
-  --container-max: 980px;
-}
+@import "./tokens.css";
 
 *,
 *::before,

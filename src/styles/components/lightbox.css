@@ -1,0 +1,89 @@
+/* ---- Native <dialog> Screenshot Lightbox --------------------------- */
+
+dialog.tui-lightbox {
+  max-width: min(94vw, 1280px);
+  max-height: 92dvh;
+  padding: 0;
+  margin: auto;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-panel);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+}
+
+dialog.tui-lightbox[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.tui-lightbox:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.tui-lightbox::backdrop {
+  background: rgba(6, 9, 13, 0.82);
+  backdrop-filter: blur(3px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.tui-lightbox-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0.85rem;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.82rem;
+}
+
+.tui-lightbox-caption {
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.tui-lightbox-close {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--term-green);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-strong);
+  padding: 0.15rem 0.5rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.tui-lightbox-close:hover,
+.tui-lightbox-close:focus-visible {
+  border-color: var(--border-accent);
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.tui-lightbox-stage {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0.85rem;
+  background: var(--bg-canvas);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tui-lightbox-img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(92dvh - 4.5rem);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border: 1px solid var(--border-subtle);
+}
