@@ -1,3 +1,4 @@
+import { PROFILE } from "../data/profile";
 import type TerminalView from "../views/terminalView";
 import Command from "./command";
 
@@ -9,15 +10,15 @@ interface ProfileField {
 const PROFILE_FIELDS: ProfileField[] = [
   {
     label: "Location:",
-    value: "Co. Mayo, Ireland (Open to Remote / Relocation)",
+    value: PROFILE.location,
   },
   {
     label: "Status:",
-    value: "Open to work & internships",
+    value: PROFILE.status,
   },
   {
     label: "Stack:",
-    value: "C# / .NET · TypeScript · Python · Flutter · PostgreSQL · Azure",
+    value: PROFILE.terminalStack,
   },
 ];
 
@@ -35,11 +36,11 @@ export default class WhoamiCommand extends Command {
 
     const name = document.createElement("span");
     name.className = "terminal-whoami-name";
-    name.textContent = "Denys Ilchenko";
+    name.textContent = PROFILE.name;
 
     const role = document.createElement("span");
     role.className = "terminal-whoami-role";
-    role.textContent = " — Software Developer (Full-Stack, Mobile & Cloud)";
+    role.textContent = ` — ${PROFILE.role}`;
 
     header.append(name, role);
     card.append(header);
@@ -71,16 +72,16 @@ export default class WhoamiCommand extends Command {
     contactValue.className = "terminal-whoami-value";
 
     const emailLink = document.createElement("a");
-    emailLink.href = "mailto:dentef767@gmail.com";
-    emailLink.textContent = "dentef767@gmail.com";
+    emailLink.href = `mailto:${PROFILE.email}`;
+    emailLink.textContent = PROFILE.email;
 
     const sep = document.createTextNode(" | ");
 
     const githubLink = document.createElement("a");
-    githubLink.href = "https://github.com/Denys1209";
+    githubLink.href = PROFILE.githubUrl;
     githubLink.target = "_blank";
     githubLink.rel = "noopener noreferrer";
-    githubLink.textContent = "github.com/Denys1209";
+    githubLink.textContent = PROFILE.githubDisplay;
 
     contactValue.append(emailLink, sep, githubLink);
     contactRow.append(contactLabel, contactValue);
