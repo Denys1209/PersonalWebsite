@@ -1,25 +1,32 @@
-import type TerminalView from "../views/terminalView";
+import type { VirtualFS } from "../virtualFS";
 
-export default abstract class Command 
-{
-    public name: string;
+export interface TerminalContext {
+  readonly fileSystem: VirtualFS;
+  cwd: string;
+  leaveError(text: string): void;
+  print(text: string): void;
+  leaveMessageInTerminal(node: HTMLElement): void;
+  clearAllText(): void;
+  exitToNormalView(): void;
+  runCommand(text: string): Promise<void>;
+  announce?(message: string): void;
+}
 
-    public description: string;
+export default abstract class Command {
+  public name: string;
 
-    protected terminal: TerminalView;
+  public description: string;
 
-    constructor(name: string, description: string,   terminal: TerminalView)
-    {
-        this.name = name;
+  protected terminal: TerminalContext;
 
-        this.description = description;
+  constructor(name: string, description: string, terminal: TerminalContext) {
+    this.name = name;
 
-        this.terminal = terminal
-    }
+    this.description = description;
 
+    this.terminal = terminal;
+  }
 
-
-    public abstract execute(args: string[]): void | Promise<void>;
-
+  public abstract execute(args: string[]): void | Promise<void>;
 }
 

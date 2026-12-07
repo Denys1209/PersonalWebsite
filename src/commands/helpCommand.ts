@@ -1,11 +1,10 @@
-import type TerminalView from "../views/terminalView";
-import Command from "./command";
+import Command, { type TerminalContext } from "./command";
 
 export default class HelpCommand extends Command {
   private listOfAllCommands: Map<string, Command>;
 
   public constructor(
-    terminal: TerminalView,
+    terminal: TerminalContext,
     listOfAllCommands: Map<string, Command>,
   ) {
     super("help", "list all commands with their description", terminal);
@@ -33,5 +32,6 @@ export default class HelpCommand extends Command {
     });
 
     this.terminal.leaveMessageInTerminal(contentDiv);
+    this.terminal.announce?.(`Listed ${this.listOfAllCommands.size} commands`);
   }
 }

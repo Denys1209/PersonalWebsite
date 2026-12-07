@@ -1,8 +1,7 @@
-import type TerminalView from "../views/terminalView";
-import Command from "./command";
+import Command, { type TerminalContext } from "./command";
 
 export default class LsCommand extends Command {
-  constructor(terminal: TerminalView) {
+  constructor(terminal: TerminalContext) {
     super("ls", "list directory contents", terminal);
   }
 
@@ -28,7 +27,8 @@ export default class LsCommand extends Command {
   }
 
   public execute(args: string[]): void {
-    const input = args[0];
+    const pathArgs = args.filter((arg) => !arg.startsWith("-"));
+    const input = pathArgs[0];
     const target = input
       ? this.terminal.fileSystem.resolve(this.terminal.cwd, input)
       : this.terminal.cwd;
@@ -39,6 +39,7 @@ export default class LsCommand extends Command {
       const display = input ?? target;
       contentDiv.append(this.createEntryButton(display, false, target));
       this.terminal.leaveMessageInTerminal(contentDiv);
+      this.terminal.announce?.(`Listed ${target}`);
       return;
     }
 
@@ -61,5 +62,6 @@ export default class LsCommand extends Command {
     });
 
     this.terminal.leaveMessageInTerminal(contentDiv);
+    this.terminal.announce?.(`Listed ${content.length} items in ${target}`);
   }
 }

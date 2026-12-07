@@ -2,14 +2,27 @@ import type App from "../app";
 import CatCommand from "../commands/catCommand";
 import CdCommand from "../commands/cdCommand";
 import ClearCommand from "../commands/clearCommand";
-import type Command from "../commands/command";
+import type { default as Command, TerminalContext } from "../commands/command";
 import ExitCommand from "../commands/exitCommand";
 import HelpCommand from "../commands/helpCommand";
 import LsCommand from "../commands/lsCommand";
 import PwdCommand from "../commands/pwdCommand";
 import WhoamiCommand from "../commands/whoamiCommand";
-import { VirtualFS } from "../virtualFS";
+import type { VirtualFS } from "../virtualFS";
 import type { View } from "./view";
+
+function applySrOnly(el: HTMLElement): void {
+  el.style.position = "absolute";
+  el.style.width = "1px";
+  el.style.height = "1px";
+  el.style.padding = "0";
+  el.style.margin = "-1px";
+  el.style.overflow = "hidden";
+  el.style.clip = "rect(0, 0, 0, 0)";
+  el.style.clipPath = "inset(50%)";
+  el.style.whiteSpace = "nowrap";
+  el.style.border = "0";
+}
 
 function longestCommonPrefix(items: string[]): string {
   if (items.length === 0) return "";
@@ -40,7 +53,7 @@ function buildPrompt(path: string): HTMLSpanElement {
   return wrap;
 }
 
-export default class TerminalView implements View {
+export default class TerminalView implements View, TerminalContext {
   private listOfAvailableCommand: Map<string, Command>;
 
   private _app: App;
@@ -53,6 +66,7 @@ export default class TerminalView implements View {
 
   // Outer TUI shell (.tui-shell > .tui-panel + .tui-statusbar).
   private _shellEl = document.createElement("div");
+  private _liveRegion = document.createElement("div");
   private _headerPathEl = document.createElement("span");
   private _statusPathEl = document.createElement("span");
 
@@ -73,10 +87,7 @@ export default class TerminalView implements View {
   public set cwd(value: string) {
     this.showDirectory(value);
     this._app.navigate(value);
-  }
-
-  public get livingDiv() {
-    return this._livingDiv;
+    this.announce(`Moved to ${value}`);
   }
 
   constructor(app: App) {
@@ -126,11 +137,17 @@ export default class TerminalView implements View {
 
   // ---- Output helpers (used by commands) ------------------------------
 
+  public announce(message: string): void {
+    this._liveRegion.textContent = "";
+    this._liveRegion.textContent = message;
+  }
+
   public leaveError(text: string) {
     const p = document.createElement("p");
     p.className = "terminal-error";
     p.textContent = text;
     this.leaveMessageInTerminal(p);
+    this.announce(`Command failed: ${text}`);
   }
 
   public print(text: string) {
@@ -149,6 +166,7 @@ export default class TerminalView implements View {
         child.remove();
       }
     }
+    this.announce("Terminal cleared");
   }
 
   public exitToNormalView(): void {
@@ -177,6 +195,7 @@ export default class TerminalView implements View {
       this.leaveError("Something went wrong running that command.");
     }
 
+    if (!this._shellEl.isConnected) return;
     this._terminalDiv.scrollIntoView({ block: "end" });
     this._input.focus();
   }
@@ -211,7 +230,10 @@ export default class TerminalView implements View {
 
     const command = this.listOfAvailableCommand.get(name.toLowerCase());
 
-    if (!command) return this.leaveError(`${name}: command not found`);
+    if (!command) {
+      this.leaveError(`${name}: command not found`);
+      return;
+    }
 
     await command.execute(args);
   }
@@ -262,7 +284,9 @@ export default class TerminalView implements View {
         } else {
           this.echo(value);
           this.print(candidates.join("  "));
-          this._terminalDiv.scrollIntoView({ block: "end" });
+          if (this._shellEl.isConnected) {
+            this._terminalDiv.scrollIntoView({ block: "end" });
+          }
         }
       }
       return;
@@ -295,16 +319,21 @@ export default class TerminalView implements View {
       } else {
         this.echo(value);
         this.print(candidates.join("  "));
-        this._terminalDiv.scrollIntoView({ block: "end" });
+        if (this._shellEl.isConnected) {
+          this._terminalDiv.scrollIntoView({ block: "end" });
+        }
       }
     }
   }
 
   private build() {
     this._livingDiv.className = "terminal";
-    this._livingDiv.setAttribute("aria-live", "polite");
-    this._livingDiv.setAttribute("aria-relevant", "additions");
     this._terminalDiv.className = "terminal-line";
+
+    this._liveRegion.setAttribute("role", "status");
+    this._liveRegion.setAttribute("aria-live", "polite");
+    this._liveRegion.setAttribute("aria-atomic", "true");
+    applySrOnly(this._liveRegion);
 
     const input = this._input;
     input.className = "terminal-input";
@@ -316,6 +345,12 @@ export default class TerminalView implements View {
     input.setAttribute("aria-label", "Terminal command");
 
     input.addEventListener("keydown", async (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        input.blur();
+        return;
+      }
+
       if (event.key === "ArrowUp") {
         event.preventDefault();
         this.handleHistoryNavigation("up");
@@ -328,7 +363,13 @@ export default class TerminalView implements View {
         return;
       }
 
-      if (event.key === "Tab") {
+      if (
+        event.key === "Tab" &&
+        !event.shiftKey &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey
+      ) {
         event.preventDefault();
         this.handleTabComplete();
         return;
@@ -341,8 +382,15 @@ export default class TerminalView implements View {
       await this.runCommand(text);
     });
 
-    // Clicking anywhere focuses the input, unless the user is selecting text to copy.
-    this._livingDiv.addEventListener("click", () => {
+    // Clicking anywhere focuses the input, unless clicking an interactive element or selecting text.
+    this._livingDiv.addEventListener("click", (event) => {
+      const target = event.target;
+      if (
+        target instanceof Element &&
+        target.closest("a, button, dialog, summary, input, textarea")
+      ) {
+        return;
+      }
       if (!window.getSelection()?.toString()) input.focus();
     });
 
@@ -356,6 +404,10 @@ export default class TerminalView implements View {
 
     // Frame terminal inside .tui-shell > .tui-panel + .tui-statusbar
     this._shellEl.className = "tui-shell";
+
+    const srHeading = document.createElement("h1");
+    srHeading.textContent = "Interactive Terminal";
+    applySrOnly(srHeading);
 
     const panel = document.createElement("section");
     panel.className = "tui-panel";
@@ -372,6 +424,7 @@ export default class TerminalView implements View {
 
     const titleDash = document.createElement("span");
     titleDash.className = "tui-status-sep";
+    titleDash.setAttribute("aria-hidden", "true");
     titleDash.textContent = "—";
 
     const titleSub = document.createElement("span");
@@ -380,6 +433,7 @@ export default class TerminalView implements View {
 
     const titleSep = document.createElement("span");
     titleSep.className = "tui-status-sep";
+    titleSep.setAttribute("aria-hidden", "true");
     titleSep.textContent = "│";
 
     this._headerPathEl.className = "terminal-path";
@@ -426,6 +480,6 @@ export default class TerminalView implements View {
     statusRight.append(hint);
 
     statusBar.append(statusLeft, statusRight);
-    this._shellEl.append(panel, statusBar);
+    this._shellEl.append(srHeading, this._liveRegion, panel, statusBar);
   }
 }

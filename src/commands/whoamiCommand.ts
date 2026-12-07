@@ -1,6 +1,5 @@
 import { PROFILE } from "../data/profile";
-import type TerminalView from "../views/terminalView";
-import Command from "./command";
+import Command, { type TerminalContext } from "./command";
 
 interface ProfileField {
   label: string;
@@ -23,7 +22,7 @@ const PROFILE_FIELDS: ProfileField[] = [
 ];
 
 export default class WhoamiCommand extends Command {
-  constructor(terminal: TerminalView) {
+  constructor(terminal: TerminalContext) {
     super("whoami", "display developer profile summary", terminal);
   }
 
@@ -88,5 +87,6 @@ export default class WhoamiCommand extends Command {
     card.append(contactRow);
 
     this.terminal.leaveMessageInTerminal(card);
+    this.terminal.announce?.("Displayed developer profile");
   }
 }

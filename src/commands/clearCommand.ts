@@ -1,19 +1,11 @@
-import type TerminalView from "../views/terminalView";
-import Command from "./command";
+import Command, { type TerminalContext } from "./command";
 
+export default class ClearCommand extends Command {
+  constructor(terminal: TerminalContext) {
+    super("clear", "clear the terminal from previous command", terminal);
+  }
 
-export default class ClearCommand extends Command 
-{
-
-    constructor(terminal: TerminalView)
-    {
-        super("clear", "clear the terminal from previous command", terminal);
-    }
-
-
-
-    public execute(_args: string[]): void {
-        this.terminal.clearAllText();
-    }
-
+  public execute(_args: string[]): void {
+    this.terminal.clearAllText();
+  }
 }

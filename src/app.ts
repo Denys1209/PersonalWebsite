@@ -1,8 +1,9 @@
+import cvUrl from "./content/cv.pdf?url";
+import { closeLightbox } from "./lib/lightbox";
 import NormalView from "./views/normalView";
 import TerminalView from "./views/terminalView";
 import type { View } from "./views/view";
 import { VirtualFS } from "./virtualFS";
-import cvUrl from "./content/cv.pdf?url";
 
 type Mode = "normal" | "terminal";
 
@@ -12,6 +13,7 @@ export default class App {
   private view: View | null = null;
   private mode: Mode = "normal";
   private content = document.createElement("main");
+  private navbar?: HTMLElement;
   private toggleButton?: HTMLButtonElement;
   private homeLinkEl?: HTMLAnchorElement;
   private projectsLinkEl?: HTMLAnchorElement;
@@ -29,9 +31,15 @@ export default class App {
         localStorage.getItem("view") === "terminal" ? "terminal" : "normal";
     } catch {}
 
+    this.abortController?.abort();
+    this.abortController = new AbortController();
+    const { signal } = this.abortController;
+
+    this.navbar?.remove();
     const navbar = document.createElement("nav");
     navbar.className = "navbar";
     navbar.setAttribute("aria-label", "Primary");
+    this.navbar = navbar;
 
     this.homeLinkEl = this.buildNavLink("1", "~/home", "#/");
     this.projectsLinkEl = this.buildNavLink("2", "projects", "#/projects");
@@ -42,13 +50,10 @@ export default class App {
       this.homeLinkEl,
       this.projectsLinkEl,
       this.cvLinkEl,
-      this.buildToggle(),
+      this.buildToggle(signal),
     );
 
     this._root.append(navbar, this.content);
-    this.abortController?.abort();
-    this.abortController = new AbortController();
-    const { signal } = this.abortController;
 
     window.addEventListener("hashchange", () => this.syncFromUrl(), { signal });
     window.addEventListener(
@@ -81,10 +86,10 @@ export default class App {
           this.setMode(this.mode === "normal" ? "terminal" : "normal");
         } else if (event.key === "1") {
           event.preventDefault();
-          this.navigate("#/");
+          this.navigate("/");
         } else if (event.key === "2") {
           event.preventDefault();
-          this.navigate("#/projects");
+          this.navigate("/projects");
         } else if (event.key === "3") {
           event.preventDefault();
           this.cvLinkEl?.click();
@@ -100,17 +105,22 @@ export default class App {
   public destroy() {
     this.abortController?.abort();
     this.abortController = undefined;
-    this.closeOpenLightbox();
+    closeLightbox();
     this.view?.unmount();
     this.view = null;
+    this.navbar?.remove();
+    this.navbar = undefined;
+    this.content.remove();
   }
 
-  public navigate(path: string) {
-    location.hash = path;
+  public navigate(vfsPath: string) {
+    const clean = vfsPath.startsWith("#") ? vfsPath.slice(1) : vfsPath;
+    const normalized = clean.startsWith("/") ? clean : `/${clean}`;
+    location.hash = `#${encodeURI(normalized)}`;
   }
 
   public setMode(mode: Mode) {
-    this.closeOpenLightbox();
+    closeLightbox();
     this.mode = mode;
     try {
       localStorage.setItem("view", mode);
@@ -148,12 +158,6 @@ export default class App {
     }
   }
 
-  private closeOpenLightbox() {
-    document
-      .querySelector<HTMLDialogElement>("dialog.tui-lightbox[open]")
-      ?.close();
-  }
-
   private updateDocumentTitle() {
     if (this.path === "/") {
       document.title = "Denys Ilchenko — Software Developer";
@@ -176,7 +180,7 @@ export default class App {
   }
 
   private syncFromUrl() {
-    this.closeOpenLightbox();
+    closeLightbox();
 
     let rawHash = location.hash.slice(1);
     try {
@@ -205,7 +209,7 @@ export default class App {
     this.view.onNavigate(this.path);
   }
 
-  private buildToggle() {
+  private buildToggle(signal: AbortSignal) {
     const toggle = document.createElement("div");
     const button = document.createElement("button");
     this.toggleButton = button;
@@ -215,9 +219,13 @@ export default class App {
 
     toggle.append(button);
 
-    button.addEventListener("click", () => {
-      this.setMode(this.mode === "normal" ? "terminal" : "normal");
-    });
+    button.addEventListener(
+      "click",
+      () => {
+        this.setMode(this.mode === "normal" ? "terminal" : "normal");
+      },
+      { signal },
+    );
 
     return toggle;
   }
@@ -240,6 +248,7 @@ export default class App {
 
     const k = document.createElement("span");
     k.className = "nav-key";
+    k.setAttribute("aria-hidden", "true");
     k.textContent = `[${key}]`;
 
     a.append(k, label);

@@ -1,12 +1,12 @@
-import type TerminalView from "../views/terminalView";
-import Command from "./command";
+import Command, { type TerminalContext } from "./command";
 
 export default class PwdCommand extends Command {
-  constructor(terminal: TerminalView) {
+  constructor(terminal: TerminalContext) {
     super("pwd", "print working directory", terminal);
   }
 
   public execute(_args: string[]): void {
     this.terminal.print(this.terminal.cwd);
+    this.terminal.announce?.(this.terminal.cwd);
   }
 }

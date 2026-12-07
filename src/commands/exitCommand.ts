@@ -1,8 +1,7 @@
-import type TerminalView from "../views/terminalView";
-import Command from "./command";
+import Command, { type TerminalContext } from "./command";
 
 export default class ExitCommand extends Command {
-  constructor(terminal: TerminalView) {
+  constructor(terminal: TerminalContext) {
     super("exit", "switch back to normal view", terminal);
   }
 
