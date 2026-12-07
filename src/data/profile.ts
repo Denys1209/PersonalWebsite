@@ -14,11 +14,12 @@ export interface DeveloperProfile {
   swatches: readonly string[];
 }
 
-export interface ProjectOverride {
-  title?: string;
-  stack: string;
-  featured?: "primary" | "secondary";
+export interface ProjectConfig {
+  repo: string;
+  tag: string;
   order: number;
+  title?: string;
+  summary?: string;
 }
 
 export const PROFILE: DeveloperProfile = {
@@ -43,64 +44,60 @@ export const PROFILE: DeveloperProfile = {
     "╚═════╝ ╚══════╝╚═╝  ╚═══╝   ╚═╝   ╚══════╝",
   ].join("\n"),
   swatches: [
-    "#262c36",
-    "#f85149",
-    "#3fb950",
-    "#d29922",
-    "#58a6ff",
-    "#bc8cff",
-    "#39c5cf",
-    "#e6edf3",
+    "var(--border-subtle)",
+    "var(--accent-red)",
+    "var(--term-green)",
+    "var(--accent-amber)",
+    "var(--term-blue)",
+    "var(--accent-purple)",
+    "var(--accent-cyan)",
+    "var(--text-primary)",
   ],
 };
 
-export const PROJECT_REPOS: Record<string, string> = {
-  "ai-chat": "https://github.com/Denys1209/AI-web-chat",
-  "skin-cancer-detection": "https://github.com/Denys1209/Cancer-Detection",
-  "eco-instagram": "https://github.com/Denys1209/EcoInstagram",
-  "ai-agent": "https://github.com/Denys1209/ai-agent",
-  "diplom-web-api": "https://github.com/Diplom-2024-step/DiplomWebApi",
-  "diplom-website": "https://github.com/Diplom-2024-step/diplom-website",
-  "quote-craft": "https://github.com/Denys1209/QuoteCraft",
-  "web-api-for-hikka": "https://github.com/Hikka-to/WebApiForHikka",
-};
-
-export const PROJECT_OVERRIDES: Record<string, ProjectOverride> = {
+export const PROJECTS: Record<string, ProjectConfig> = {
   "ai-chat": {
-    stack: "C# · Python · Next.js",
-    featured: "secondary",
+    repo: "https://github.com/Denys1209/AI-web-chat",
+    tag: "C# · Python · Next.js",
     order: 0,
   },
   "skin-cancer-detection": {
+    repo: "https://github.com/Denys1209/Cancer-Detection",
     title: "AI-Powered Skin Cancer Detection",
-    stack: "Flutter · AI/ML",
+    tag: "Flutter · AI/ML",
     order: 1,
   },
   "eco-instagram": {
+    repo: "https://github.com/Denys1209/EcoInstagram",
     title: "EcoInstagram — Pollution Mapping",
-    stack: "Flutter · Firebase",
+    tag: "Flutter · Firebase",
     order: 2,
   },
   "ai-agent": {
+    repo: "https://github.com/Denys1209/ai-agent",
     title: "Local AI Code Agent",
-    stack: "Python · gRPC",
+    tag: "Python · gRPC",
     order: 3,
   },
   "diplom-web-api": {
-    stack: ".NET 8",
+    repo: "https://github.com/Diplom-2024-step/DiplomWebApi",
+    tag: ".NET 8",
     order: 4,
   },
   "diplom-website": {
-    stack: "Next.js · TS",
+    repo: "https://github.com/Diplom-2024-step/diplom-website",
+    tag: "Next.js · TS",
     order: 5,
   },
   "quote-craft": {
-    stack: "Next.js · HeroUI",
+    repo: "https://github.com/Denys1209/QuoteCraft",
+    tag: "Next.js · HeroUI",
     order: 6,
   },
   "web-api-for-hikka": {
+    repo: "https://github.com/Hikka-to/WebApiForHikka",
     title: "Hikka-to Web API",
-    stack: ".NET 8",
+    tag: ".NET 8",
     order: 7,
   },
 };
