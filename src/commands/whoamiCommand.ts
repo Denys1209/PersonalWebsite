@@ -80,7 +80,7 @@ export default class WhoamiCommand extends Command {
     githubLink.href = "https://github.com/Denys1209";
     githubLink.target = "_blank";
     githubLink.rel = "noopener noreferrer";
-    githubLink.textContent = "https://github.com/Denys1209";
+    githubLink.textContent = "github.com/Denys1209";
 
     contactValue.append(emailLink, sep, githubLink);
     contactRow.append(contactLabel, contactValue);
