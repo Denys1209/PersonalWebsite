@@ -21,46 +21,46 @@ Users can search and filter tours by destination, dates, and traveler count, exp
 
 ### 1. Discovery & Interactive Search
 
-![Homepage and Tour Search](projects/diplom-website/homepage.png)
+![Homepage and Tour Search](projects/diplom-website/homepage.webp)
 
 _Landing page with full-bleed hero slider, country navigation dropdown (`Країни`), and live API-backed tour search widget (departure city, destination, date range, and traveler selector)._
 
 |                        Hot Deals Bento Grid                        |                      Filtered Search Results (`Київ → Барселона`)                       |
 | :----------------------------------------------------------------: | :-------------------------------------------------------------------------------------: |
-|   ![Hot Deals Bento Grid](projects/diplom-website/hot-deals.png)   |         ![Filtered Search Results](projects/diplom-website/search-results.png)          |
+|  ![Hot Deals Bento Grid](projects/diplom-website/hot-deals.webp)   |         ![Filtered Search Results](projects/diplom-website/search-results.webp)         |
 | _Featured destinations & live pricing pulled from `DiplomWebApi`._ | _Dynamic search & filter results on `/tours` with duration badges and filter controls._ |
 
 ### 2. Tours, Country Hotels, Gallery & Reviews
 
 |                            Tours Catalog                             |                       Country Hotels Catalog (`Іспанія`)                        |
 | :------------------------------------------------------------------: | :-----------------------------------------------------------------------------: |
-|     ![Tours Catalog](projects/diplom-website/tours-catalog.png)      |      ![Country Hotels Catalog](projects/diplom-website/country-hotels.png)      |
+|     ![Tours Catalog](projects/diplom-website/tours-catalog.webp)     |     ![Country Hotels Catalog](projects/diplom-website/country-hotels.webp)      |
 | _Tour cards with photography, star ratings, durations, and pricing._ | _Country-scoped hotel recommendations & nightly pricing (`/[country]/hotels`)._ |
 
 |                         Tour Detail & Booking                          |                  Hotel Detail & Custom Pricing                   |
 | :--------------------------------------------------------------------: | :--------------------------------------------------------------: |
-|      ![Tour Detail Page](projects/diplom-website/tour-detail.png)      |  ![Hotel Detail Page](projects/diplom-website/hotel-detail.png)  |
+|     ![Tour Detail Page](projects/diplom-website/tour-detail.webp)      | ![Hotel Detail Page](projects/diplom-website/hotel-detail.webp)  |
 | _`Tour / Hotel / Reviews` tabs, flight schedule, and booking summary._ | _Configurable guest & date pickers with live total calculation._ |
 
-|                        Hotel Photo Gallery                        |                   Guest Reviews Carousel (`Відгуки`)                    |
-| :---------------------------------------------------------------: | :---------------------------------------------------------------------: |
-| ![Hotel Photo Gallery](projects/diplom-website/hotel-gallery.png) |    ![Hotel Guest Reviews](projects/diplom-website/hotel-reviews.png)    |
-|           _Full-size interactive hotel photo carousel._           | _Verified traveler reviews with avatars, star ratings, and timestamps._ |
+|                        Hotel Photo Gallery                         |                   Guest Reviews Carousel (`Відгуки`)                    |
+| :----------------------------------------------------------------: | :---------------------------------------------------------------------: |
+| ![Hotel Photo Gallery](projects/diplom-website/hotel-gallery.webp) |   ![Hotel Guest Reviews](projects/diplom-website/hotel-reviews.webp)    |
+|           _Full-size interactive hotel photo carousel._            | _Verified traveler reviews with avatars, star ratings, and timestamps._ |
 
 ### 3. Authentication, Bookmarks & User Cabinet
 
-![Bookmarked Tours](projects/diplom-website/bookmarked-tours.png)
+![Bookmarked Tours](projects/diplom-website/bookmarked-tours.webp)
 
 _Authenticated `/tours` view with active user avatar and persisted gold bookmark toggles on tour cards._
 
 |                           Sign-In (`NextAuth + JWT`)                           |                              User Cabinet (`/profile`)                               |
 | :----------------------------------------------------------------------------: | :----------------------------------------------------------------------------------: |
-|            ![Sign-In Page](projects/diplom-website/auth-login.png)             |              ![User Profile](projects/diplom-website/user-profile.png)               |
+|            ![Sign-In Page](projects/diplom-website/auth-login.webp)            |              ![User Profile](projects/diplom-website/user-profile.webp)              |
 | _Login flow supporting email/username, password toggle, and account recovery._ | _User cabinet with tabs for Booked Tours, Completed Tours, Favorites, and Comments._ |
 
 |                       Recently Viewed History & Favorites                        |                              About Us                               |
 | :------------------------------------------------------------------------------: | :-----------------------------------------------------------------: |
-|  ![Profile History and Favorites](projects/diplom-website/profile-history.png)   |       ![About Us Page](projects/diplom-website/about-us.png)        |
+|  ![Profile History and Favorites](projects/diplom-website/profile-history.webp)  |       ![About Us Page](projects/diplom-website/about-us.webp)       |
 | _Browsing history (`Історія переглядів`) and saved favorites inside `/profile`._ | _Custom geometric brand grid highlighting agency metrics and team._ |
 
 ---
