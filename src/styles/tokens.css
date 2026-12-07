@@ -25,6 +25,8 @@
   --text-code: #f0f6fc;
   --accent-amber: #d29922;
   --accent-red: #f85149;
+  --accent-purple: #a371f7;
+  --accent-cyan: #39c5cf;
 
   /* Syntax highlighting tokens */
   --tok-comment: var(--text-secondary);
@@ -36,7 +38,8 @@
   --tok-number: var(--accent-amber);
 
   /* Layout & font tokens */
-  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, Menlo, Consolas, monospace;
+  --font-mono:
+    "JetBrains Mono", "Fira Code", ui-monospace, Menlo, Consolas, monospace;
   --container-max: 980px;
 }
 

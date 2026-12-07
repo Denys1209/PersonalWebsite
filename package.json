@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "biome check src tests",
+    "lint": "biome check --error-on-warnings src tests",
     "format": "biome format --write src tests"
   },
   "devDependencies": {

@@ -48,17 +48,17 @@ flowchart LR
 
 ## Solution Structure
 
-| Project | Responsibility |
-| :--- | :--- |
-| `WebApiForHikka` | ASP.NET Core 8 Web API entry point, 59 controllers (with and without SEO additions), JWT auth, Swagger, and Prometheus endpoint. |
-| `WebApiForHikka.Domain` | Core domain models, relations, and Identity user definitions. |
-| `WebApiForHikka.Application` | Application services, repositories, and business logic. |
-| `WebApiForHikka.EfPersistence` | `AppDbContext`, EF Core configurations, and PostgreSQL migrations. |
-| `WebApiForHikka.Dtos` | API request/response DTOs configured with **TypeGen**. |
-| `WebApiForHikka.SharedFunction` & `SharedModels` | Shared utilities (JWT, SkiaSharp image helpers) and common models. |
-| `WebApiForHikka.Constants` | Shared constants and validation/controller strings. |
-| `WebApiForHikka.AppHost` & `ServiceDefaults` | **.NET Aspire** orchestration and OpenTelemetry service defaults. |
-| `WebApiForHikka.WebApiTest` | Automated test suite (157 test files using xUnit & FluentAssertions). |
+| Project                                          | Responsibility                                                                                                                   |
+| :----------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------- |
+| `WebApiForHikka`                                 | ASP.NET Core 8 Web API entry point, 59 controllers (with and without SEO additions), JWT auth, Swagger, and Prometheus endpoint. |
+| `WebApiForHikka.Domain`                          | Core domain models, relations, and Identity user definitions.                                                                    |
+| `WebApiForHikka.Application`                     | Application services, repositories, and business logic.                                                                          |
+| `WebApiForHikka.EfPersistence`                   | `AppDbContext`, EF Core configurations, and PostgreSQL migrations.                                                               |
+| `WebApiForHikka.Dtos`                            | API request/response DTOs configured with **TypeGen**.                                                                           |
+| `WebApiForHikka.SharedFunction` & `SharedModels` | Shared utilities (JWT, SkiaSharp image helpers) and common models.                                                               |
+| `WebApiForHikka.Constants`                       | Shared constants and validation/controller strings.                                                                              |
+| `WebApiForHikka.AppHost` & `ServiceDefaults`     | **.NET Aspire** orchestration and OpenTelemetry service defaults.                                                                |
+| `WebApiForHikka.WebApiTest`                      | Automated test suite (157 test files using xUnit & FluentAssertions).                                                            |
 
 ---
 
@@ -77,7 +77,7 @@ flowchart LR
 ### Prerequisites
 
 - [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
-- [Docker & Docker Compose](https://www.docker.com/) *(or a local PostgreSQL instance)*
+- [Docker & Docker Compose](https://www.docker.com/) _(or a local PostgreSQL instance)_
 
 ### Run with Docker Compose
 

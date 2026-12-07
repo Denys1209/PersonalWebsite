@@ -141,7 +141,9 @@
 .tui-card-arrow {
   flex: none;
   color: var(--text-secondary);
-  transition: color 0.15s ease, transform 0.15s ease;
+  transition:
+    color 0.15s ease,
+    transform 0.15s ease;
 }
 
 .tui-card:hover .tui-card-arrow,

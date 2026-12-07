@@ -32,12 +32,12 @@ flowchart LR
     E --> F["Gemma 4 (GGUF)<br/>+ vision projector"]
 ```
 
-| Part | Folder | Role |
-|---|---|---|
-| Web interface | _[webPart](https://github.com/Denys1209/ai-web-chat-webPart)_ | Login, register, chat UI, image upload |
-| Web API | `LLM-Test/` | Accounts, JWT, threads, messages, image storage, talks to the model over gRPC |
-| Inference server | `GrpcPythonServer/` | Loads the model and serves it over gRPC (unary and streaming) |
-| Contract | `LLM-Test/proto/chat.proto` | Shared gRPC definition used by both servers |
+| Part             | Folder                                                        | Role                                                                          |
+| ---------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Web interface    | _[webPart](https://github.com/Denys1209/ai-web-chat-webPart)_ | Login, register, chat UI, image upload                                        |
+| Web API          | `LLM-Test/`                                                   | Accounts, JWT, threads, messages, image storage, talks to the model over gRPC |
+| Inference server | `GrpcPythonServer/`                                           | Loads the model and serves it over gRPC (unary and streaming)                 |
+| Contract         | `LLM-Test/proto/chat.proto`                                   | Shared gRPC definition used by both servers                                   |
 
 **Why Python for the model and C# for the API?** The community fork of `llama-cpp-python` supports Gemma 4's vision handler, while the .NET wrappers I tried did not. gRPC lets each language do what it is best at, with a typed contract between them.
 
@@ -130,17 +130,17 @@ Open <http://localhost:3000>, register an account, and start chatting.
 
 ## API overview
 
-| Method | Endpoint | Auth | Description |
-|---|---|---|---|
-| POST | `/api/auth/register` | no | Create an account, returns a JWT |
-| POST | `/api/auth/login` | no | Log in, returns a JWT |
-| GET | `/api/threads` | yes | List your conversations |
-| POST | `/api/threads` | yes | Create a conversation |
-| GET | `/api/threads/{id}` | yes | Get all messages of a conversation |
-| DELETE | `/api/threads/{id}` | yes | Delete a conversation |
-| POST | `/api/threads/{id}/messages` | yes | Send a message, get the full reply |
-| POST | `/api/threads/{id}/messages/stream` | yes | Send a message, receive the reply as a Server-Sent Events stream |
-| GET | `/api/image/{id}` | no | Fetch an attached image |
+| Method | Endpoint                            | Auth | Description                                                      |
+| ------ | ----------------------------------- | ---- | ---------------------------------------------------------------- |
+| POST   | `/api/auth/register`                | no   | Create an account, returns a JWT                                 |
+| POST   | `/api/auth/login`                   | no   | Log in, returns a JWT                                            |
+| GET    | `/api/threads`                      | yes  | List your conversations                                          |
+| POST   | `/api/threads`                      | yes  | Create a conversation                                            |
+| GET    | `/api/threads/{id}`                 | yes  | Get all messages of a conversation                               |
+| DELETE | `/api/threads/{id}`                 | yes  | Delete a conversation                                            |
+| POST   | `/api/threads/{id}/messages`        | yes  | Send a message, get the full reply                               |
+| POST   | `/api/threads/{id}/messages/stream` | yes  | Send a message, receive the reply as a Server-Sent Events stream |
+| GET    | `/api/image/{id}`                   | no   | Fetch an attached image                                          |
 
 Send the token as `Authorization: Bearer <token>`.
 

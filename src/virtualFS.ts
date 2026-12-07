@@ -1,7 +1,7 @@
 const modules = import.meta.glob("./content/**/*.md", {
-    query: "?raw",
-    import: "default",
-    eager: true
+  query: "?raw",
+  import: "default",
+  eager: true,
 }) as Record<string, string>;
 
 export class VirtualFS {
@@ -80,8 +80,7 @@ export class VirtualFS {
   }
 
   public list(path: string): string[] {
-    const normalized =
-      path.length > 1 ? path.replace(/\/+$/, "") || "/" : path;
+    const normalized = path.length > 1 ? path.replace(/\/+$/, "") || "/" : path;
     const entries = this.dirIndex.get(normalized);
     return entries ? [...entries] : [];
   }

@@ -15,7 +15,7 @@
     box-sizing: border-box;
     background: var(--term-bg);
     color: var(--term-fg);
-    font: 0.95rem/1.6 var(--font-mono);
+    font: 0.95rem / 1.6 var(--font-mono);
   }
 
   .terminal-header-title {
@@ -42,29 +42,52 @@
     cursor: text;
   }
 
-  .terminal-prompt { flex: none; white-space: pre; }
-  .terminal-user   { color: var(--term-green); }
-  .terminal-path   { color: var(--term-blue); }
+  .terminal-prompt {
+    flex: none;
+    white-space: pre;
+  }
+  .terminal-user {
+    color: var(--term-green);
+  }
+  .terminal-path {
+    color: var(--term-blue);
+  }
 
   .terminal-input {
     flex: 1;
-    min-width: 0;            /* lets it shrink instead of overflowing on narrow screens */
+    min-width: 0; /* lets it shrink instead of overflowing on narrow screens */
     margin: 0;
     padding: 0;
     border: 0;
-    outline: 0;              /* safe here: the blinking caret is the focus indicator */
+    outline: 0; /* safe here: the blinking caret is the focus indicator */
     background: transparent;
     color: inherit;
     font: inherit;
     caret-color: var(--term-green);
   }
 
-  .terminal-echo { display: flex; gap: 1ch; white-space: pre-wrap; }
-  .terminal p { margin: 0; white-space: pre-wrap; }
-  .terminal a { color: var(--term-blue); }
-  .terminal ::selection { background: var(--term-selection); }
-  .terminal-error { color: var(--accent-red); }
-  .terminal-welcome { color: var(--text-secondary); margin-bottom: 0.65rem; }
+  .terminal-echo {
+    display: flex;
+    gap: 1ch;
+    white-space: pre-wrap;
+  }
+  .terminal p {
+    margin: 0;
+    white-space: pre-wrap;
+  }
+  .terminal a {
+    color: var(--term-blue);
+  }
+  .terminal ::selection {
+    background: var(--term-selection);
+  }
+  .terminal-error {
+    color: var(--accent-red);
+  }
+  .terminal-welcome {
+    color: var(--text-secondary);
+    margin-bottom: 0.65rem;
+  }
 
   /* ---- ls output grid ---------------------------------------------- */
 

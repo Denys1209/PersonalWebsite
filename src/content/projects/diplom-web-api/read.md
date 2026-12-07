@@ -19,11 +19,11 @@ Designed with **Clean Architecture**, **PostgreSQL + Entity Framework Core**, **
 
 ![Swagger UI Overview](projects/diplom-web-api/swagger-overview.png)
 
-*Interactive Swagger UI exposing 32 REST controller groups with standardized CRUD and relation endpoints.*
+_Interactive Swagger UI exposing 32 REST controller groups with standardized CRUD and relation endpoints._
 
 ![Dynamic Filtering and Pagination](projects/diplom-web-api/swagger-tour-filter.png)
 
-*Dynamic `POST /api/v1/{Resource}/GetAll` endpoint supporting pagination, multi-column filtering, negation, and sorting.*
+_Dynamic `POST /api/v1/{Resource}/GetAll` endpoint supporting pagination, multi-column filtering, negation, and sorting._
 
 ---
 
@@ -63,19 +63,19 @@ flowchart LR
 
 ## Solution Structure
 
-| Project | Description |
-| :--- | :--- |
-| `WebApi` | ASP.NET Core 8 entry point, 32 versioned (`/api/v1/...`) REST controllers, Swagger/OpenAPI, JWT auth, and logging middleware. |
-| `Domain` | Core entities (`Tour`, `Hotel`, `Order`, `ProcessedOrder`, `Country`, `City`, `Review`, `Photo`, `User`, etc.), many-to-many relation models, and filter/sort abstractions. |
-| `Application` | Application services and AutoMapper profiles implementing business rules. |
-| `Application.Repositories` | Repository interfaces abstracting data access. |
-| `EfPersistence` | `AppDbContext`, EF Core entity configurations, and PostgreSQL migrations (auto-applied at startup). |
-| `Infrastructure` | PostgreSQL (`Npgsql`) wiring, JWT token service, Mailjet email service, and SkiaSharp image processing. |
-| `Dtos` | Request/response DTOs configured with **TypeGen** for TypeScript contract generation. |
-| `Constants` & `SharedModels` | Shared constants, test data helpers (`Faker.Net`), and common models. |
-| `AnytourApi.AppHost` & `ServiceDefaults` | **.NET Aspire** distributed app host, OpenTelemetry instrumentation, health checks, and service discovery. |
-| `UnitTests` | 68 xUnit test files with `FluentAssertions`, `Moq`, and `FakeItEasy`. |
-| `Anytour.IntegrationTests` | 34 end-to-end controller integration test files using `WebApplicationFactory` and `Testcontainers.PostgreSql`. |
+| Project                                  | Description                                                                                                                                                                 |
+| :--------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `WebApi`                                 | ASP.NET Core 8 entry point, 32 versioned (`/api/v1/...`) REST controllers, Swagger/OpenAPI, JWT auth, and logging middleware.                                               |
+| `Domain`                                 | Core entities (`Tour`, `Hotel`, `Order`, `ProcessedOrder`, `Country`, `City`, `Review`, `Photo`, `User`, etc.), many-to-many relation models, and filter/sort abstractions. |
+| `Application`                            | Application services and AutoMapper profiles implementing business rules.                                                                                                   |
+| `Application.Repositories`               | Repository interfaces abstracting data access.                                                                                                                              |
+| `EfPersistence`                          | `AppDbContext`, EF Core entity configurations, and PostgreSQL migrations (auto-applied at startup).                                                                         |
+| `Infrastructure`                         | PostgreSQL (`Npgsql`) wiring, JWT token service, Mailjet email service, and SkiaSharp image processing.                                                                     |
+| `Dtos`                                   | Request/response DTOs configured with **TypeGen** for TypeScript contract generation.                                                                                       |
+| `Constants` & `SharedModels`             | Shared constants, test data helpers (`Faker.Net`), and common models.                                                                                                       |
+| `AnytourApi.AppHost` & `ServiceDefaults` | **.NET Aspire** distributed app host, OpenTelemetry instrumentation, health checks, and service discovery.                                                                  |
+| `UnitTests`                              | 68 xUnit test files with `FluentAssertions`, `Moq`, and `FakeItEasy`.                                                                                                       |
+| `Anytour.IntegrationTests`               | 34 end-to-end controller integration test files using `WebApplicationFactory` and `Testcontainers.PostgreSql`.                                                              |
 
 ---
 
@@ -83,13 +83,13 @@ flowchart LR
 
 All endpoints are versioned under `/api/v1/` and documented interactively at `/swagger`:
 
-| Domain Area | Controllers |
-| :--- | :--- |
-| **Tours & Activities** | `Tour`, `Activity`, `TourActivityRelation`, `FavoriteTourRelation`, `TransportationType` |
+| Domain Area            | Controllers                                                                                                                                                   |
+| :--------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Tours & Activities** | `Tour`, `Activity`, `TourActivityRelation`, `FavoriteTourRelation`, `TransportationType`                                                                      |
 | **Hotels & Amenities** | `Hotel`, `RoomType`, `DietType`, `BeachType`, `ForKids`, `ForSport`, `InHotel`, `InRoom`, plus 8 hotel-amenity relation controllers & `FavoriteHotelRelation` |
-| **Locations** | `Country`, `City` |
-| **Orders & Bookings** | `Order`, `ProcessedOrder`, `OrderStatus`, `OrderActivityRelation` |
-| **Users & Reviews** | `User` (auth, profile, email verification, password reset), `Review`, `ReviewOnCompany`, `Photo`, `Health` |
+| **Locations**          | `Country`, `City`                                                                                                                                             |
+| **Orders & Bookings**  | `Order`, `ProcessedOrder`, `OrderStatus`, `OrderActivityRelation`                                                                                             |
+| **Users & Reviews**    | `User` (auth, profile, email verification, password reset), `Review`, `ReviewOnCompany`, `Photo`, `Health`                                                    |
 
 ---
 
@@ -111,7 +111,7 @@ All endpoints are versioned under `/api/v1/` and documented interactively at `/s
 
 - [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
 - [PostgreSQL 15+](https://www.postgresql.org/download/)
-- [Docker](https://www.docker.com/) *(required to run `Anytour.IntegrationTests` with Testcontainers)*
+- [Docker](https://www.docker.com/) _(required to run `Anytour.IntegrationTests` with Testcontainers)_
 
 ### 1. Clone the repository
 
@@ -149,7 +149,7 @@ AllowedHosts="*" dotnet run --project WebApi --launch-profile http
 
 Once running, open Swagger UI at **`http://localhost:5227/swagger`**.
 
-*(Alternatively, run with .NET Aspire orchestration via `dotnet run --project AnytourApi.AppHost`.)*
+_(Alternatively, run with .NET Aspire orchestration via `dotnet run --project AnytourApi.AppHost`.)_
 
 ### 4. Run Tests
 

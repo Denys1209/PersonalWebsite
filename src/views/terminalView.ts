@@ -439,7 +439,13 @@ export default class TerminalView implements View, TerminalContext {
     this._headerPathEl.className = "terminal-path";
     this._headerPathEl.textContent = "~";
 
-    titleWrap.append(titleUser, titleDash, titleSub, titleSep, this._headerPathEl);
+    titleWrap.append(
+      titleUser,
+      titleDash,
+      titleSub,
+      titleSep,
+      this._headerPathEl,
+    );
 
     const meta = document.createElement("span");
     meta.className = "tui-panel-meta";

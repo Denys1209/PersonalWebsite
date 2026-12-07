@@ -139,7 +139,9 @@ export function sanitizeHtml(html: string): DocumentFragment {
 
 function legacyCopyText(text: string): boolean {
   const previousFocus =
-    document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
   const field = document.createElement("textarea");
   field.value = text;
   field.setAttribute("readonly", "");

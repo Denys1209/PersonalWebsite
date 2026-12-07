@@ -29,4 +29,3 @@ export default abstract class Command {
 
   public abstract execute(args: string[]): void | Promise<void>;
 }
-

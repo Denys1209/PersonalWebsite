@@ -46,7 +46,10 @@
   background: var(--bg-canvas);
   border: 1px solid var(--border-strong);
   text-decoration: none;
-  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 .tui-panel-repo-link:hover,
@@ -139,7 +142,10 @@
   padding: 0.04rem 0.4rem;
   cursor: pointer;
   line-height: 1.4;
-  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 .tui-status-top:hover,

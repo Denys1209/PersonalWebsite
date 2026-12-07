@@ -23,28 +23,28 @@ agents.py  --gRPC-->  server.py  -->  Gemma 4 (llama.cpp)
     +--> tools.py  (file access, git, search, Chroma index)
 ```
 
-| File | Purpose |
-|---|---|
-| `server.py` | Loads the model and serves it over gRPC. A lock serializes model calls, since llama.cpp is not thread-safe. |
-| `chat.proto` | gRPC contract: `Request`, `Response`, `Message`, and two RPCs (`MakeRequest`, `MakeRequestStreamBackTokenByToken`). |
-| `chat_pb2.py`, `chat_pb2_grpc.py` | Generated from `chat.proto`. |
-| `agents.py` | The agent: system prompt, JSON parsing, the tool loop, memory, trimming, and the chat prompt. |
-| `tools.py` | Tool registry, path sandbox, and the semantic index. |
+| File                              | Purpose                                                                                                             |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `server.py`                       | Loads the model and serves it over gRPC. A lock serializes model calls, since llama.cpp is not thread-safe.         |
+| `chat.proto`                      | gRPC contract: `Request`, `Response`, `Message`, and two RPCs (`MakeRequest`, `MakeRequestStreamBackTokenByToken`). |
+| `chat_pb2.py`, `chat_pb2_grpc.py` | Generated from `chat.proto`.                                                                                        |
+| `agents.py`                       | The agent: system prompt, JSON parsing, the tool loop, memory, trimming, and the chat prompt.                       |
+| `tools.py`                        | Tool registry, path sandbox, and the semantic index.                                                                |
 
 The server is stateless: the client sends the full conversation history with every request.
 
 ## Tools
 
-| Tool | Description |
-|---|---|
-| `list_files(path)` | List a directory. |
-| `read_file(path)` | Read a text file. |
-| `search_code(pattern)` | Exact-text search with `git grep`. |
-| `semantic_search(query, n)` | Search by meaning using Chroma embeddings. |
-| `git_log(n)` | Show recent commits. |
-| `write_file(path, content)` | Write or overwrite a file (asks for confirmation). |
+| Tool                         | Description                                                       |
+| ---------------------------- | ----------------------------------------------------------------- |
+| `list_files(path)`           | List a directory.                                                 |
+| `read_file(path)`            | Read a text file.                                                 |
+| `search_code(pattern)`       | Exact-text search with `git grep`.                                |
+| `semantic_search(query, n)`  | Search by meaning using Chroma embeddings.                        |
+| `git_log(n)`                 | Show recent commits.                                              |
+| `write_file(path, content)`  | Write or overwrite a file (asks for confirmation).                |
 | `create_file(path, content)` | Create a new file, refusing to overwrite (asks for confirmation). |
-| `create_folder(path)` | Create a folder (asks for confirmation). |
+| `create_folder(path)`        | Create a folder (asks for confirmation).                          |
 
 ## Requirements
 
@@ -85,11 +85,11 @@ python agents.py C:\path\to\your\repo
 
 Options:
 
-| Argument | Default | Meaning |
-|---|---|---|
-| `directory` | `.` | Project folder the agent may read and write. |
-| `--server` | `localhost:50051` | gRPC server address. |
-| `--max-steps` | `8` | Maximum tool calls per question. |
+| Argument      | Default           | Meaning                                      |
+| ------------- | ----------------- | -------------------------------------------- |
+| `directory`   | `.`               | Project folder the agent may read and write. |
+| `--server`    | `localhost:50051` | gRPC server address.                         |
+| `--max-steps` | `8`               | Maximum tool calls per question.             |
 
 On first run the agent indexes the project, which can take a minute on large folders. Later runs re-embed only changed files. The index is stored in `~/.agent_index/`, so your repositories stay clean.
 
@@ -127,13 +127,13 @@ Nothing else is needed. `describe_tools()` reads the function signature and docs
 
 ## Troubleshooting
 
-| Problem | Fix |
-|---|---|
-| `_ARRAY_API not found` / NumPy import error | `pip install "numpy<2"` |
-| Connection refused | The server is still loading the model. Wait for "Server started". |
-| `search_code` or `git_log` returns nothing | The target folder must be a git repository. |
-| `Gemma4Server` attribute error in `server.py` | Inherit from `chat_pb2_grpc.Gemma4ServerServicer`. |
-| Context overflow on long sessions | Raise `n_ctx` in `server.py` or lower the trim budget in `agents.py`. |
+| Problem                                       | Fix                                                                   |
+| --------------------------------------------- | --------------------------------------------------------------------- |
+| `_ARRAY_API not found` / NumPy import error   | `pip install "numpy<2"`                                               |
+| Connection refused                            | The server is still loading the model. Wait for "Server started".     |
+| `search_code` or `git_log` returns nothing    | The target folder must be a git repository.                           |
+| `Gemma4Server` attribute error in `server.py` | Inherit from `chat_pb2_grpc.Gemma4ServerServicer`.                    |
+| Context overflow on long sessions             | Raise `n_ctx` in `server.py` or lower the trim budget in `agents.py`. |
 
 ## Limitations
 

@@ -19,7 +19,7 @@
     "rules": {
       "preset": "recommended",
       "correctness": {
-        "noVoidTypeReturn": "warn"
+        "noVoidTypeReturn": "error"
       },
       "style": {
         "useTemplate": "off"
@@ -39,16 +39,5 @@
         "organizeImports": "on"
       }
     }
-  },
-  "overrides": [
-    {
-      "includes": ["src/**"],
-      "formatter": {
-        "enabled": false
-      },
-      "assist": {
-        "enabled": false
-      }
-    }
-  ]
+  }
 }

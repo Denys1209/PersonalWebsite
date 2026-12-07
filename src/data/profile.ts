@@ -29,7 +29,8 @@ export const PROFILE: DeveloperProfile = {
   status: "Open to work & internships",
   focus: "Cloud Computing & Software Architecture",
   coreStack: "C#, Python, TypeScript, Next.js, Flutter",
-  terminalStack: "C# / .NET · TypeScript · Python · Flutter · PostgreSQL · Azure",
+  terminalStack:
+    "C# / .NET · TypeScript · Python · Flutter · PostgreSQL · Azure",
   email: "dentef767@gmail.com",
   githubUrl: "https://github.com/Denys1209",
   githubDisplay: "github.com/Denys1209",
