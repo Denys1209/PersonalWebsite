@@ -21,7 +21,14 @@ export default class CatCommand extends Command {
       return this.terminal.leaveError(`cat: ${args[0]}: No such file or directory`);
     }
 
-    const el = await renderMarkdown(this.terminal.fileSystem.read(path)!);
+    const content = this.terminal.fileSystem.read(path);
+    if (content === undefined) {
+      return this.terminal.leaveError(
+        `cat: ${args[0]}: No such file or directory`,
+      );
+    }
+
+    const el = await renderMarkdown(content);
     this.terminal.leaveMessageInTerminal(el);
     await renderMermaid(el);
   }

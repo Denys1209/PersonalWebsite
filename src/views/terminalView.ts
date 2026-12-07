@@ -49,6 +49,7 @@ export default class TerminalView implements View {
   private _history: string[] = [];
   private _historyIndex = 0;
   private _draft = "";
+  private _commandQueue: Promise<void> = Promise.resolve();
 
   // Outer TUI shell (.tui-shell > .tui-panel + .tui-statusbar).
   private _shellEl = document.createElement("div");
@@ -154,7 +155,13 @@ export default class TerminalView implements View {
     this._app.setMode("normal");
   }
 
-  public async runCommand(text: string): Promise<void> {
+  public runCommand(text: string): Promise<void> {
+    const next = this._commandQueue.then(() => this.executeCommand(text));
+    this._commandQueue = next.catch(() => {});
+    return next;
+  }
+
+  private async executeCommand(text: string): Promise<void> {
     if (text.trim()) {
       this._history.push(text);
     }
@@ -295,6 +302,8 @@ export default class TerminalView implements View {
 
   private build() {
     this._livingDiv.className = "terminal";
+    this._livingDiv.setAttribute("aria-live", "polite");
+    this._livingDiv.setAttribute("aria-relevant", "additions");
     this._terminalDiv.className = "terminal-line";
 
     const input = this._input;
