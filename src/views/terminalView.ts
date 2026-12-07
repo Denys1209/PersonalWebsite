@@ -11,19 +11,6 @@ import WhoamiCommand from "../commands/whoamiCommand";
 import type { VirtualFS } from "../virtualFS";
 import type { View } from "./view";
 
-function applySrOnly(el: HTMLElement): void {
-  el.style.position = "absolute";
-  el.style.width = "1px";
-  el.style.height = "1px";
-  el.style.padding = "0";
-  el.style.margin = "-1px";
-  el.style.overflow = "hidden";
-  el.style.clip = "rect(0, 0, 0, 0)";
-  el.style.clipPath = "inset(50%)";
-  el.style.whiteSpace = "nowrap";
-  el.style.border = "0";
-}
-
 function longestCommonPrefix(items: string[]): string {
   if (items.length === 0) return "";
   let prefix = items[0];
@@ -63,6 +50,7 @@ export default class TerminalView implements View, TerminalContext {
   private _historyIndex = 0;
   private _draft = "";
   private _commandQueue: Promise<void> = Promise.resolve();
+  private _announceToggle = false;
 
   // Outer TUI shell (.tui-shell > .tui-panel + .tui-statusbar).
   private _shellEl = document.createElement("div");
@@ -138,8 +126,10 @@ export default class TerminalView implements View, TerminalContext {
   // ---- Output helpers (used by commands) ------------------------------
 
   public announce(message: string): void {
-    this._liveRegion.textContent = "";
-    this._liveRegion.textContent = message;
+    this._announceToggle = !this._announceToggle;
+    this._liveRegion.textContent = this._announceToggle
+      ? message
+      : `${message}\u00A0`;
   }
 
   public leaveError(text: string) {
@@ -333,7 +323,7 @@ export default class TerminalView implements View, TerminalContext {
     this._liveRegion.setAttribute("role", "status");
     this._liveRegion.setAttribute("aria-live", "polite");
     this._liveRegion.setAttribute("aria-atomic", "true");
-    applySrOnly(this._liveRegion);
+    this._liveRegion.classList.add("sr-only");
 
     const input = this._input;
     input.className = "terminal-input";
@@ -407,7 +397,7 @@ export default class TerminalView implements View, TerminalContext {
 
     const srHeading = document.createElement("h1");
     srHeading.textContent = "Interactive Terminal";
-    applySrOnly(srHeading);
+    srHeading.classList.add("sr-only");
 
     const panel = document.createElement("section");
     panel.className = "tui-panel";
