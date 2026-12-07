@@ -1,0 +1,398 @@
+/* ---- Console-Styled Markdown Content ------------------------------- */
+
+.markdown {
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+  line-height: 1.65;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.markdown > :first-child {
+  margin-top: 0;
+}
+
+.markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown h1,
+.markdown h2,
+.markdown h3,
+.markdown h4 {
+  color: var(--text-primary);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  max-width: none;
+  margin-top: 1.85rem;
+  margin-bottom: 0.7rem;
+}
+
+.markdown h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+  margin-top: 2rem;
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px dashed var(--border-strong);
+}
+
+.markdown h1::before {
+  content: "# ";
+  color: var(--term-green);
+}
+
+.markdown h2 {
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin-top: 2.1rem;
+  margin-bottom: 0.75rem;
+  color: var(--term-green);
+}
+
+.markdown h2::before {
+  content: "## ";
+  color: var(--text-secondary);
+  opacity: 0.75;
+}
+
+.markdown h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-top: 1.5rem;
+  margin-bottom: 0.55rem;
+  color: var(--term-blue);
+}
+
+.markdown h3::before {
+  content: "### ";
+  color: var(--text-secondary);
+  opacity: 0.65;
+}
+
+.markdown p,
+.markdown li {
+  max-width: 72ch;
+  text-wrap: pretty;
+}
+
+.markdown p {
+  margin: 0.8rem 0;
+}
+
+.markdown p:has(> img:only-child) {
+  max-width: none;
+}
+
+.markdown hr {
+  border: 0;
+  border-top: 1px dashed var(--border-subtle);
+  margin: 1.5rem 0;
+}
+
+.markdown a {
+  color: var(--term-blue);
+  text-decoration: none;
+  border-bottom: 1px dotted rgba(88, 166, 255, 0.5);
+}
+
+.markdown a:hover {
+  border-bottom-style: solid;
+}
+
+.markdown a:has(> img),
+.markdown a:has(> img):hover {
+  border-bottom: none;
+}
+
+.markdown ul,
+.markdown ol {
+  padding-left: 1.4rem;
+  margin: 0.7rem 0;
+}
+
+.markdown li {
+  margin: 0.4rem 0;
+}
+
+.markdown li > strong:first-child {
+  color: var(--accent-amber);
+  font-weight: 600;
+}
+
+.markdown li::marker {
+  color: var(--term-green);
+}
+
+.markdown blockquote {
+  max-width: none;
+  margin: 1.1rem 0;
+  padding: 0.75rem 1.05rem;
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--term-green);
+  background: var(--bg-elevated);
+  color: var(--term-fg);
+}
+
+.markdown blockquote p {
+  max-width: none;
+  margin: 0.35rem 0;
+}
+
+/* ---- Inline Code & Code Blocks ------------------------------------- */
+
+.markdown code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: rgba(88, 166, 255, 0.09);
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  padding: 0.1rem 0.36rem;
+  color: var(--text-code);
+}
+
+.markdown .code-block {
+  margin: 1rem 0;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+  min-width: 0;
+}
+
+.markdown .code-block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.3rem 0.75rem;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.78rem;
+  line-height: 1.3;
+}
+
+.markdown .code-block-lang {
+  color: var(--text-secondary);
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+}
+
+.markdown .code-copy-btn {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 0;
+  padding: 0.15rem 0.3rem;
+  min-block-size: 24px;
+  min-inline-size: 24px;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.markdown .code-copy-btn:hover,
+.markdown .code-copy-btn:focus-visible {
+  color: var(--term-green);
+}
+
+.markdown .code-copy-btn[data-state="copied"] {
+  color: var(--term-green);
+}
+
+.markdown .code-copy-btn[data-state="failed"] {
+  color: var(--accent-amber);
+}
+
+.markdown .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.markdown pre {
+  width: 100%;
+  margin: 1rem 0;
+  padding: 0.85rem 1rem;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  overflow-x: auto;
+  scrollbar-color: var(--border-strong) var(--bg-canvas);
+  scrollbar-width: thin;
+  line-height: 1.5;
+}
+
+.markdown .code-block pre {
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
+
+.markdown pre code {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  font-size: 0.88rem;
+  color: var(--text-primary);
+}
+
+/* ---- Syntax Highlighting Tokens ------------------------------------ */
+
+.markdown pre code .tok-comment {
+  color: var(--tok-comment);
+  font-style: italic;
+}
+
+.markdown pre code .tok-string {
+  color: var(--tok-string);
+}
+
+.markdown pre code .tok-keyword {
+  color: var(--tok-keyword);
+}
+
+.markdown pre code .tok-cmd {
+  color: var(--tok-cmd);
+}
+
+.markdown pre code .tok-key {
+  color: var(--tok-key);
+}
+
+.markdown pre code.language-json .tok-string {
+  color: var(--tok-json-string);
+}
+
+.markdown pre code .tok-number {
+  color: var(--tok-number);
+}
+
+/* ---- Responsive Images (keep shield badges inline & unframed) ------ */
+
+.markdown img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0.75rem 0;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+}
+
+.markdown img[src*="shields.io"],
+.markdown img[src*="badge"],
+.markdown a > img {
+  display: inline-block;
+  margin: 0.15rem 0.35rem 0.15rem 0;
+  border: 0;
+  background: transparent;
+  vertical-align: middle;
+}
+
+.markdown img.tui-zoomable {
+  cursor: zoom-in;
+  transition: border-color 0.15s ease;
+}
+
+.markdown img.tui-zoomable:hover {
+  border-color: var(--border-accent);
+}
+
+.markdown img.tui-zoomable:focus-visible {
+  border-color: var(--border-accent);
+  outline: 2px solid var(--term-green);
+  outline-offset: 2px;
+}
+
+/* ---- Responsive Tables --------------------------------------------- */
+
+.markdown-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-color: var(--border-strong) var(--bg-canvas);
+  scrollbar-width: thin;
+  margin: 1rem 0;
+  border: 1px solid var(--border-subtle);
+}
+
+.markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.markdown th,
+.markdown td {
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border-subtle);
+  vertical-align: top;
+}
+
+.markdown th {
+  background: var(--bg-elevated);
+  color: var(--term-green);
+  font-weight: 600;
+}
+
+.markdown th:not([align]) {
+  text-align: left;
+}
+
+.markdown td img {
+  display: block;
+  margin: 0.25rem auto;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+}
+
+/* ---- Mermaid Diagrams ---------------------------------------------- */
+
+.markdown .mermaid {
+  margin: 1rem 0;
+  padding: 1rem;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  overflow-x: auto;
+  scrollbar-color: var(--border-strong) var(--bg-canvas);
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.markdown .mermaid .edgeLabel rect,
+.markdown .mermaid .edgeLabel .labelBkg {
+  background-color: var(--bg-canvas) !important;
+  fill: var(--bg-canvas) !important;
+  opacity: 1 !important;
+}
+
+.markdown .mermaid svg {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+  filter: none;
+}
+
+.markdown .mermaid svg .node rect,
+.markdown .mermaid svg .node circle,
+.markdown .mermaid svg .node ellipse,
+.markdown .mermaid svg .node polygon,
+.markdown .mermaid svg .node path,
+.markdown .mermaid svg .cluster rect,
+.markdown .mermaid svg .edgePath path {
+  filter: none;
+  box-shadow: none;
+}
+
+@media (max-width: 600px) {
+  .markdown .mermaid svg {
+    max-width: none;
+  }
+}
