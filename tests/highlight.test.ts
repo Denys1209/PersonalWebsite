@@ -21,6 +21,12 @@ describe("highlightCode()", () => {
     }
   });
 
+  it("returns plain escaped text with zero tok-* spans when lang is empty", () => {
+    const out = highlightCode("in this for while", "");
+    expect(out).toBe("in this for while");
+    expect(out).not.toContain('<span class="tok-');
+  });
+
   it("highlights shell commands, keywords, comments, strings, and numbers", () => {
     const src = escapeHtml(
       '# install deps\ngit clone "https://example.com/repo.git"\nif true; then npm run build; fi\necho 42',
