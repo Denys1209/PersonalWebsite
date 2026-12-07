@@ -12,7 +12,8 @@ export function stripInlineMarkdown(text: string): string {
   return text
     .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-    .replace(/[`*_~]/g, "")
+    .replace(/[`*~]/g, "")
+    .replace(/(^|[^\w])_{1,3}(?=\S)(.+?)(?<=\S)_{1,3}(?=$|[^\w])/g, "$1$2")
     .replace(/\s+/g, " ")
     .trim();
 }
