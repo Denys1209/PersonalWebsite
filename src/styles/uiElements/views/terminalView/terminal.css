@@ -203,11 +203,6 @@
   .terminal .markdown p {
     margin: 0.75rem 0;
     white-space: normal;
-    max-width: 72ch;
-  }
-
-  .terminal .markdown li {
-    max-width: 72ch;
   }
 
   @media (max-width: 600px) {

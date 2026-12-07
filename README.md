@@ -131,7 +131,7 @@ npm run preview
 ### Adding a New Project
 1. Create `src/content/projects/<project-slug>/read.md`.
 2. *(Optional)* Put screenshots in `public/projects/<project-slug>/` and reference them as `projects/<project-slug>/<image>.png`.
-3. *(Optional)* Add its GitHub URL and stack tag to `PROJECT_REPOS` and `PROJECT_OVERRIDES` in `src/views/normalView.ts`.
+3. *(Optional)* Add its GitHub URL and stack tag to `PROJECTS` in `src/data/profile.ts`.
 
 The project automatically appears in both `#/projects` (Normal View) and `ls ~/projects` (Terminal View).
 

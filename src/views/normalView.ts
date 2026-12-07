@@ -11,19 +11,9 @@ import type { View } from "./view";
 function createDirHeading(dir: string): HTMLHeadingElement {
   const heading = document.createElement("h1");
   heading.className = "tui-dir-heading";
+  heading.classList.add("sr-only");
   const segment = dir.split("/").filter(Boolean).pop() ?? "Home";
   heading.textContent = segment.charAt(0).toUpperCase() + segment.slice(1);
-  Object.assign(heading.style, {
-    position: "absolute",
-    width: "1px",
-    height: "1px",
-    padding: "0",
-    margin: "-1px",
-    overflow: "hidden",
-    clipPath: "inset(50%)",
-    whiteSpace: "nowrap",
-    border: "0",
-  });
   return heading;
 }
 

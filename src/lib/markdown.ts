@@ -56,13 +56,8 @@ const ALLOWED_ATTRS = new Set([
   "height",
   "open",
   "start",
-  "type",
-  "role",
   "aria-label",
-  "aria-live",
-  "aria-atomic",
   "data-lang",
-  "data-state",
 ]);
 
 const URL_ATTRS = new Set(["href", "src"]);
@@ -74,19 +69,26 @@ function isSafeUrl(rawValue: string): boolean {
     .join("")
     .toLowerCase();
 
-  if (!normalized) return false;
+  if (
+    !normalized ||
+    normalized.startsWith("//") ||
+    normalized.startsWith("/\\") ||
+    normalized.startsWith("\\")
+  ) {
+    return false;
+  }
   if (
     normalized.startsWith("#") ||
     normalized.startsWith("./") ||
     normalized.startsWith("../") ||
-    (normalized.startsWith("/") && !normalized.startsWith("//"))
+    normalized.startsWith("/")
   ) {
     return true;
   }
 
   const schemeMatch = normalized.match(/^([a-z][a-z0-9+.-]*:)/);
   if (!schemeMatch) {
-    return !normalized.startsWith("//");
+    return true;
   }
 
   return SAFE_URL_SCHEMES.has(schemeMatch[1]);
@@ -124,6 +126,10 @@ function sanitizeNode(node: Node): void {
       if (URL_ATTRS.has(name) && !isSafeUrl(attr.value)) {
         el.removeAttribute(attr.name);
       }
+    }
+
+    if (tag === "a" && el.hasAttribute("target")) {
+      el.setAttribute("rel", "noopener noreferrer");
     }
 
     sanitizeNode(el);
@@ -246,17 +252,15 @@ export async function renderMarkdown(markdown: string): Promise<HTMLElement> {
       btn.textContent = ok ? "[copied ✓]" : "[failed]";
       btn.dataset.state = ok ? "copied" : "failed";
 
-      if (statusEl) {
-        let message = ok ? "Copied" : "Copy failed";
-        if (message === lastCopyAnnouncement) message += "\u00A0";
-        lastCopyAnnouncement = message;
-        statusEl.textContent = message;
-      }
+      let message = ok ? "Copied" : "Copy failed";
+      if (message === lastCopyAnnouncement) message += "\u00A0";
+      lastCopyAnnouncement = message;
+      statusEl.textContent = message;
 
       const timer = window.setTimeout(() => {
         btn.textContent = "[copy]";
         delete btn.dataset.state;
-        if (statusEl) statusEl.textContent = "";
+        statusEl.textContent = "";
         copyTimers.delete(btn);
       }, 1800);
       copyTimers.set(btn, timer);
