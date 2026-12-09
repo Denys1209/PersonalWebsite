@@ -1,16 +1,22 @@
 // @vitest-environment happy-dom
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type App from "../src/app";
+import ArchiveCommand from "../src/commands/archiveCommand";
 import CatCommand from "../src/commands/catCommand";
 import CdCommand from "../src/commands/cdCommand";
 import ClearCommand from "../src/commands/clearCommand";
 import type Command from "../src/commands/command";
 import type { TerminalContext } from "../src/commands/command";
+import CvCommand from "../src/commands/cvCommand";
 import ExitCommand from "../src/commands/exitCommand";
 import HelpCommand from "../src/commands/helpCommand";
 import LsCommand from "../src/commands/lsCommand";
+import ProjectsCommand from "../src/commands/projectsCommand";
 import PwdCommand from "../src/commands/pwdCommand";
+import SkillsCommand from "../src/commands/skillsCommand";
 import WhoamiCommand from "../src/commands/whoamiCommand";
 import { PROFILE } from "../src/data/profile";
+import TerminalView from "../src/views/terminalView";
 import { VirtualFS } from "../src/virtualFS";
 
 const FIXTURE_ENTRIES: Record<string, string> = {
@@ -32,8 +38,10 @@ interface MockTerminal {
   runCommand: ReturnType<typeof vi.fn>;
 }
 
-function createMockTerminal(initialCwd = "/"): MockTerminal {
-  const fileSystem = new VirtualFS(FIXTURE_ENTRIES);
+function createMockTerminal(
+  initialCwd = "/",
+  fileSystem = new VirtualFS(FIXTURE_ENTRIES),
+): MockTerminal {
   const errors: string[] = [];
   const prints: string[] = [];
   const messages: HTMLElement[] = [];
@@ -255,17 +263,56 @@ describe("CatCommand", () => {
     expect(mock.messages).toHaveLength(0);
     expect(mock.errors).toEqual(["cat: nope.md: No such file or directory"]);
   });
+
+  it("renders a clickable Download cv.pdf terminal card for ~/cv.pdf", async () => {
+    const mock = createMockTerminal("/", new VirtualFS());
+    const cat = new CatCommand(mock.ctx);
+
+    await cat.execute(["~/cv.pdf"]);
+
+    expect(mock.errors).toEqual([]);
+    expect(mock.messages).toHaveLength(1);
+    const card = mock.messages[0];
+    expect(card.className).toBe("terminal-cv");
+    const link = card.querySelector<HTMLAnchorElement>("a.terminal-cv-link");
+    expect(link).not.toBeNull();
+    expect(link?.download).toBe("cv.pdf");
+    expect(link?.textContent).toContain("Download cv.pdf");
+    expect(mock.announcements).toEqual(["Displayed cv.pdf download card"]);
+  });
+
+  it("displays ~/README.md from default portfolio content", async () => {
+    const mock = createMockTerminal("/", new VirtualFS());
+    const cat = new CatCommand(mock.ctx);
+
+    await cat.execute(["~/README.md"]);
+
+    expect(mock.errors).toEqual([]);
+    expect(mock.messages).toHaveLength(1);
+    expect(mock.messages[0].className).toBe("markdown");
+    expect(mock.announcements).toEqual(["Displayed /README.md"]);
+  });
 });
 
 describe("PwdCommand", () => {
-  it("prints and announces the current working directory", () => {
+  it("prints and announces ~ at root", () => {
+    const mock = createMockTerminal("/");
+    const pwd = new PwdCommand(mock.ctx);
+
+    pwd.execute([]);
+
+    expect(mock.prints).toEqual(["~"]);
+    expect(mock.announcements).toEqual(["~"]);
+  });
+
+  it("prints and announces ~/<subdir> for subdirectories", () => {
     const mock = createMockTerminal("/projects/beta");
     const pwd = new PwdCommand(mock.ctx);
 
     pwd.execute([]);
 
-    expect(mock.prints).toEqual(["/projects/beta"]);
-    expect(mock.announcements).toEqual(["/projects/beta"]);
+    expect(mock.prints).toEqual(["~/projects/beta"]);
+    expect(mock.announcements).toEqual(["~/projects/beta"]);
   });
 });
 
@@ -347,5 +394,245 @@ describe("ClearCommand and ExitCommand", () => {
     exit.execute([]);
 
     expect(mock.exitToNormalView).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("CvCommand, SkillsCommand, ProjectsCommand, ArchiveCommand", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    document.body.innerHTML = "";
+  });
+
+  it("CvCommand triggers cv.pdf download and renders clickable [↓] cv.pdf link", () => {
+    const clickSpy = vi
+      .spyOn(HTMLAnchorElement.prototype, "click")
+      .mockImplementation(() => {});
+    const mock = createMockTerminal("/");
+    const cv = new CvCommand(mock.ctx);
+
+    cv.execute([]);
+
+    expect(clickSpy).toHaveBeenCalledTimes(1);
+    expect(mock.messages).toHaveLength(1);
+    const card = mock.messages[0];
+    expect(card.className).toBe("terminal-cv");
+    const link = card.querySelector<HTMLAnchorElement>("a.terminal-cv-link");
+    expect(link).not.toBeNull();
+    expect(link?.download).toBe("cv.pdf");
+    expect(link?.textContent).toContain("[↓] cv.pdf");
+    expect(mock.announcements).toEqual(["Downloading cv.pdf"]);
+  });
+
+  it("SkillsCommand outputs the trimmed daily-stack matrix without MS SQL Server", () => {
+    const mock = createMockTerminal("/");
+    const skills = new SkillsCommand(mock.ctx);
+
+    skills.execute([]);
+
+    expect(mock.messages).toHaveLength(1);
+    const card = mock.messages[0];
+    expect(card.className).toBe("terminal-skills");
+    const text = card.textContent ?? "";
+    expect(text).toContain("Backend & Systems");
+    expect(text).toContain("Frontend & Mobile");
+    expect(text).toContain("Cloud, ML & Tooling");
+    expect(text).toContain("Azure App Service");
+    expect(text).toContain("Azure Postgres");
+    expect(text).not.toContain("MS SQL Server");
+    expect(mock.announcements).toEqual(["Displayed technical skills matrix"]);
+  });
+
+  it("ProjectsCommand lists the 5 featured projects with clickable cd, cat, and repo actions", () => {
+    const mock = createMockTerminal("/");
+    const projects = new ProjectsCommand(mock.ctx);
+
+    projects.execute([]);
+
+    expect(mock.messages).toHaveLength(1);
+    const wrap = mock.messages[0];
+    const items = Array.from(wrap.querySelectorAll(".terminal-catalog-item"));
+    expect(items).toHaveLength(5);
+    expect(wrap.textContent).not.toContain("Denys1209/lang");
+
+    const firstButtons = Array.from(
+      items[0].querySelectorAll<HTMLButtonElement>(
+        "button.terminal-action-btn",
+      ),
+    );
+    expect(firstButtons).toHaveLength(2);
+    firstButtons[0].click();
+    firstButtons[1].click();
+    expect(mock.runCommand).toHaveBeenNthCalledWith(1, "cd ~/projects/ai-chat");
+    expect(mock.runCommand).toHaveBeenNthCalledWith(
+      2,
+      "cat ~/projects/ai-chat/read.md",
+    );
+
+    const repoLink = items[0].querySelector<HTMLAnchorElement>(
+      "a.terminal-action-link",
+    );
+    expect(repoLink?.href).toBe("https://github.com/Denys1209/AI-web-chat");
+    expect(repoLink?.target).toBe("_blank");
+    expect(repoLink?.rel).toBe("noopener noreferrer");
+  });
+
+  it("ArchiveCommand lists 6 archived builds and 3 early roots without quote-craft live link", () => {
+    const mock = createMockTerminal("/");
+    const archive = new ArchiveCommand(mock.ctx);
+
+    archive.execute([]);
+
+    expect(mock.messages).toHaveLength(1);
+    const wrap = mock.messages[0];
+    const sections = Array.from(
+      wrap.querySelectorAll(".terminal-catalog-section"),
+    );
+    expect(sections).toHaveLength(2);
+
+    const archivedItems = sections[0].querySelectorAll(
+      ".terminal-catalog-item",
+    );
+    const rootsItems = sections[1].querySelectorAll(".terminal-catalog-item");
+    expect(archivedItems).toHaveLength(6);
+    expect(rootsItems).toHaveLength(3);
+
+    expect(wrap.textContent).not.toContain("quote-craft-omega.vercel.app");
+    expect(wrap.textContent).not.toContain("Denys1209/lang");
+
+    const rootBtn = rootsItems[0].querySelector<HTMLButtonElement>(
+      "button.terminal-action-btn",
+    );
+    rootBtn?.click();
+    expect(mock.runCommand).toHaveBeenCalledWith(
+      "cd ~/archive/early-roots/artificial-life",
+    );
+  });
+});
+
+describe("TerminalView interactions and shortcuts", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    document.body.innerHTML = "";
+  });
+
+  function createMountedTerminalView() {
+    const fs = new VirtualFS();
+    const setMode = vi.fn();
+    const navigate = vi.fn();
+    const app = {
+      fs,
+      setMode,
+      navigate,
+    } as unknown as App;
+
+    const root = document.createElement("div");
+    document.body.append(root);
+    const view = new TerminalView(app);
+    view.mount(root);
+    return { view, root, setMode, navigate };
+  }
+
+  it("exits to normal view when clicking the statusbar exit button", () => {
+    const { root, setMode } = createMountedTerminalView();
+    const exitBtn = root.querySelector<HTMLButtonElement>(
+      "button.tui-status-exit",
+    );
+    expect(exitBtn).not.toBeNull();
+    expect(exitBtn?.getAttribute("aria-label")).toBe("Exit terminal view");
+
+    exitBtn?.click();
+    expect(setMode).toHaveBeenCalledWith("normal");
+  });
+
+  it("exits on Escape or backtick (`) while terminal input is focused, without exiting on ~", () => {
+    const { root, setMode } = createMountedTerminalView();
+    const input = root.querySelector<HTMLInputElement>("input.terminal-input");
+    expect(input).not.toBeNull();
+
+    input?.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "~", shiftKey: true, bubbles: true }),
+    );
+    expect(setMode).not.toHaveBeenCalled();
+
+    input?.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "`",
+        ctrlKey: true,
+        bubbles: true,
+      }),
+    );
+    expect(setMode).not.toHaveBeenCalled();
+
+    input?.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "`",
+        isComposing: true,
+        bubbles: true,
+      }),
+    );
+    expect(setMode).not.toHaveBeenCalled();
+
+    input?.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    );
+    expect(setMode).toHaveBeenCalledTimes(1);
+    expect(setMode).toHaveBeenCalledWith("normal");
+
+    input?.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "`", bubbles: true }),
+    );
+    expect(setMode).toHaveBeenCalledTimes(2);
+  });
+
+  it("exits on document Escape when no modal dialog is open and cleans up on unmount", () => {
+    const { view, setMode } = createMountedTerminalView();
+
+    const dialog = document.createElement("dialog");
+    dialog.setAttribute("open", "");
+    document.body.append(dialog);
+
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    );
+    expect(setMode).not.toHaveBeenCalled();
+
+    dialog.remove();
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    );
+    expect(setMode).toHaveBeenCalledTimes(1);
+    expect(setMode).toHaveBeenCalledWith("normal");
+
+    view.unmount();
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    );
+    expect(setMode).toHaveBeenCalledTimes(1);
+  });
+
+  it("autocompletes new commands and ~/archive paths on Tab", () => {
+    const { root } = createMountedTerminalView();
+    const input = root.querySelector<HTMLInputElement>("input.terminal-input");
+    expect(input).not.toBeNull();
+    if (!input) return;
+
+    for (const [partial, expected] of [
+      ["sk", "skills"],
+      ["pr", "projects"],
+      ["ar", "archive"],
+      ["cv", "cv"],
+      ["cd ~/ar", "cd ~/archive/"],
+      ["cd ~/archive/ear", "cd ~/archive/early-roots/"],
+      [
+        "cd ~/archive/early-roots/tr",
+        "cd ~/archive/early-roots/tropico-console/",
+      ],
+    ]) {
+      input.value = partial;
+      input.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Tab", bubbles: true }),
+      );
+      expect(input.value).toBe(expected);
+    }
   });
 });

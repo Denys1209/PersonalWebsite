@@ -124,6 +124,7 @@ describe("VirtualFS (synthetic fixtures)", () => {
 
       expect(fs.isFile("/")).toBe(false);
       expect(fs.isFile("/projects")).toBe(false);
+      expect(fs.isFile("/cv.pdf")).toBe(false);
       expect(fs.isFile("/does-not-exist.md")).toBe(false);
     });
   });
@@ -191,17 +192,37 @@ describe("VirtualFS (synthetic fixtures)", () => {
 describe("VirtualFS (default portfolio content smoke test)", () => {
   const fs = new VirtualFS();
 
-  it("loads /read.md with non-empty markdown content", () => {
+  it("lists ~/ with README.md, archive/, cv.pdf, and projects/", () => {
+    expect(fs.list("/")).toEqual([
+      "README.md",
+      "archive/",
+      "cv.pdf",
+      "projects/",
+    ]);
+  });
+
+  it("exposes /README.md aliasing /read.md and virtual /cv.pdf", () => {
     expect(fs.isFile("/read.md")).toBe(true);
+    expect(fs.isFile("/README.md")).toBe(true);
     const readme = fs.read("/read.md");
     expect(typeof readme).toBe("string");
     expect(readme?.trim().length).toBeGreaterThan(0);
+    expect(fs.read("/README.md")).toBe(readme);
+
+    expect(fs.isFile("/cv.pdf")).toBe(true);
+    expect(fs.isDir("/cv.pdf")).toBe(false);
   });
 
-  it("discovers at least one project directory under /projects with a non-empty read.md", () => {
+  it("discovers only the 5 featured projects under /projects", () => {
     expect(fs.isDir("/projects")).toBe(true);
     const projects = fs.list("/projects");
-    expect(projects.length).toBeGreaterThanOrEqual(1);
+    expect(projects).toEqual([
+      "ai-agent/",
+      "ai-chat/",
+      "diplom-web-api/",
+      "eco-instagram/",
+      "skin-cancer-detection/",
+    ]);
     expect(fs.list("/projects/")).toEqual(projects);
 
     for (const entry of projects) {
@@ -211,5 +232,52 @@ describe("VirtualFS (default portfolio content smoke test)", () => {
       expect(fs.isFile(readmePath)).toBe(true);
       expect(fs.read(readmePath)?.trim().length).toBeGreaterThan(0);
     }
+
+    expect(fs.read("/projects/ai-agent/read.md")).toMatch(
+      /^# AI-Agent — Local Coding Agent\b/,
+    );
+  });
+
+  it("discovers the 6 archived builds and 3 early roots under /archive", () => {
+    expect(fs.isDir("/archive")).toBe(true);
+    expect(fs.list("/archive")).toEqual([
+      "diplom-website/",
+      "early-roots/",
+      "help-veteranam/",
+      "language-of-programming/",
+      "pd280-manager-studio/",
+      "quote-craft/",
+      "web-api-for-hikka/",
+    ]);
+
+    expect(fs.isDir("/archive/early-roots")).toBe(true);
+    expect(fs.list("/archive/early-roots")).toEqual([
+      "artificial-life/",
+      "country-game/",
+      "tropico-console/",
+    ]);
+
+    for (const slug of [
+      "diplom-website",
+      "help-veteranam",
+      "language-of-programming",
+      "pd280-manager-studio",
+      "quote-craft",
+      "web-api-for-hikka",
+    ]) {
+      const readmePath = `/archive/${slug}/read.md`;
+      expect(fs.isFile(readmePath)).toBe(true);
+      expect(fs.read(readmePath)?.trim().length).toBeGreaterThan(0);
+    }
+
+    for (const slug of ["artificial-life", "country-game", "tropico-console"]) {
+      const readmePath = `/archive/early-roots/${slug}/read.md`;
+      expect(fs.isFile(readmePath)).toBe(true);
+      expect(fs.read(readmePath)?.trim().length).toBeGreaterThan(0);
+    }
+
+    expect(fs.read("/archive/quote-craft/read.md")).not.toContain(
+      "quote-craft-omega.vercel.app",
+    );
   });
 });

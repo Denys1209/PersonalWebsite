@@ -1,4 +1,4 @@
-# ai-agent
+# AI-Agent — Local Coding Agent
 
 > **Overview:** Fully local AI coding assistant that searches, inspects, and edits codebases using semantic embeddings and a ReAct tool loop — zero cloud APIs.<br>
 > **Role:** Solo AI/Backend Engineer (Python ReAct loop, tool registry, Chroma semantic indexing & gRPC LLM server).<br>

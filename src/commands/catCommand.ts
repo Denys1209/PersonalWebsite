@@ -1,6 +1,7 @@
 import { renderMarkdown } from "../lib/markdown";
 import { renderMermaid } from "../lib/mermaid";
 import Command, { type TerminalContext } from "./command";
+import { createCvCard } from "./cvHelper";
 
 export default class CatCommand extends Command {
   constructor(terminal: TerminalContext) {
@@ -22,6 +23,18 @@ export default class CatCommand extends Command {
 
     if (!this.terminal.fileSystem.isFile(path)) {
       this.terminal.leaveError(`cat: ${args[0]}: No such file or directory`);
+      return;
+    }
+
+    if (path === "/cv.pdf") {
+      const card = createCvCard({
+        title: "cv.pdf — Curriculum Vitae (PDF)",
+        detail:
+          "Binary PDF document. Click below to download or run 'cv' to start immediately.",
+        linkLabel: "Download cv.pdf",
+      });
+      this.terminal.leaveMessageInTerminal(card);
+      this.terminal.announce?.("Displayed cv.pdf download card");
       return;
     }
 
