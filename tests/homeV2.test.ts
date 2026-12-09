@@ -121,6 +121,29 @@ describe("Home V2 profile & featured lineup", () => {
     expect(cards[4].textContent).toContain("8 Binary");
     expect(cards[4].textContent).toContain("Offline");
     expect(cards[4].textContent).not.toContain("[Recall %]");
+
+    const expectedSlugs = getFeaturedProjectSlugs();
+    cards.forEach((card, idx) => {
+      const slug = expectedSlugs[idx];
+      const primaryLinks = card.querySelectorAll<HTMLAnchorElement>(
+        "h2.card-title > a.card-link",
+      );
+      expect(primaryLinks).toHaveLength(1);
+      expect(primaryLinks[0].getAttribute("href")).toBe(`#/projects/${slug}`);
+      expect(card.querySelectorAll("a.card-link")).toHaveLength(1);
+
+      const footerLinks = Array.from(
+        card.querySelectorAll<HTMLAnchorElement>(".card-footer a"),
+      );
+      expect(footerLinks.length).toBeGreaterThan(0);
+      for (const link of footerLinks) {
+        expect(link.classList.contains("card-link")).toBe(false);
+        expect(link.textContent).not.toContain("[case study →]");
+        expect(link.getAttribute("target")).toBe("_blank");
+        expect(link.closest("a.card-link")).toBeNull();
+      }
+      expect(card.textContent).not.toContain("[case study →]");
+    });
   });
 });
 
@@ -173,8 +196,9 @@ describe("NormalView ~/home and #/projects routes", () => {
     );
     expect(root.querySelectorAll("article.tui-card")).toHaveLength(5);
     expect(
-      root.querySelectorAll("article.tui-card h2.card-title"),
+      root.querySelectorAll("article.tui-card h2.card-title > a.card-link"),
     ).toHaveLength(5);
+    expect(root.textContent).not.toContain("[case study →]");
   });
 });
 
