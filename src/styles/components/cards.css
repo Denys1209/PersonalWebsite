@@ -21,10 +21,48 @@
     box-shadow 0.15s ease;
 }
 
-.tui-card:hover {
+.tui-card:has(a.card-link) {
+  position: relative;
+  cursor: pointer;
+}
+
+.tui-card a.card-link {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.tui-card a.card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.tui-card a.card-link:focus-visible {
+  outline: none;
+}
+
+.tui-card:has(a.card-link) :is(a:not(.card-link), button, input) {
+  position: relative;
+  z-index: 1;
+}
+
+.tui-card:has(a.card-link:hover) {
   background: var(--bg-hover);
   border-color: var(--border-strong);
   box-shadow: inset 3px 0 0 var(--border-accent);
+}
+
+.tui-card:has(a.card-link:hover) a.card-link {
+  color: var(--term-green-bright);
+}
+
+.tui-card:has(a.card-link:focus-visible) {
+  background: var(--bg-hover);
+  border-color: var(--border-accent);
+  box-shadow: inset 3px 0 0 var(--border-accent);
+  outline: 2px solid var(--term-blue);
+  outline-offset: 2px;
 }
 
 /* Lead flagship spans full width with 2-col content + visual preview */
@@ -391,6 +429,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .tui-card a.card-link,
   .card-links a {
     transition: none;
   }

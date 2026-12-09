@@ -192,7 +192,11 @@ function buildFeaturedCard(
 
   const titleEl = document.createElement(headingTag);
   titleEl.className = "card-title";
-  titleEl.textContent = config.title ?? slug;
+  const titleLink = document.createElement("a");
+  titleLink.className = "card-link";
+  titleLink.href = `#/projects/${encodeURIComponent(slug)}`;
+  titleLink.textContent = config.title ?? slug;
+  titleEl.append(titleLink);
 
   titleWrap.append(prompt, titleEl);
 
@@ -353,7 +357,11 @@ export function buildChildCards(
     prompt.textContent = ">";
     const titleEl = document.createElement(headingTag);
     titleEl.className = "card-title";
-    titleEl.textContent = meta.title;
+    const titleLink = document.createElement("a");
+    titleLink.className = "card-link";
+    titleLink.href = "#" + encodeURI(targetPath);
+    titleLink.textContent = meta.title;
+    titleEl.append(titleLink);
     titleWrap.append(prompt, titleEl);
 
     const tag = document.createElement("span");
@@ -367,17 +375,10 @@ export function buildChildCards(
 
     const footer = document.createElement("div");
     footer.className = "card-footer";
-    const links = document.createElement("div");
-    links.className = "card-links";
-    const openLink = document.createElement("a");
-    openLink.href = "#" + encodeURI(targetPath);
-    openLink.append(document.createTextNode("[open →]"));
-    const sr = document.createElement("span");
-    sr.className = "sr-only";
-    sr.textContent = ` ${clean}`;
-    openLink.append(sr);
-    links.append(openLink);
-    footer.append(links);
+    const pathEl = document.createElement("span");
+    pathEl.className = "card-date card-path-label";
+    pathEl.textContent = `~${targetPath}`;
+    footer.append(pathEl);
 
     card.append(top, summary, footer);
     grid.append(card);

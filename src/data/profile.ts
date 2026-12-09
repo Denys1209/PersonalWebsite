@@ -213,11 +213,6 @@ export const PROJECTS: Record<string, ProjectConfig> = {
     },
     footerLinks: [
       {
-        label: "[case study →]",
-        href: "#/projects/ai-chat",
-        srSuffix: "for ai-chat",
-      },
-      {
         label: "[demo series ↗]",
         href: "https://www.youtube.com/watch?v=ekQtCD5E190&list=PLaiCi9FUe9uI&index=9",
         external: true,
@@ -261,11 +256,6 @@ export const PROJECTS: Record<string, ProjectConfig> = {
       ],
     },
     footerLinks: [
-      {
-        label: "[case study →]",
-        href: "#/projects/eco-instagram",
-        srSuffix: "for eco-instagram",
-      },
       {
         label: "[github ↗]",
         href: "https://github.com/Denys1209/EcoInstagram",
@@ -321,11 +311,6 @@ export const PROJECTS: Record<string, ProjectConfig> = {
     },
     footerLinks: [
       {
-        label: "[case study →]",
-        href: "#/projects/ai-agent",
-        srSuffix: "for ai-agent",
-      },
-      {
         label: "[github ↗]",
         href: "https://github.com/Denys1209/ai-agent",
         external: true,
@@ -366,11 +351,6 @@ export const PROJECTS: Record<string, ProjectConfig> = {
     },
     footerLinks: [
       {
-        label: "[case study →]",
-        href: "#/projects/diplom-web-api",
-        srSuffix: "for diplom-web-api",
-      },
-      {
         label: "[api ↗]",
         href: "https://github.com/Diplom-2024-step/DiplomWebApi",
         external: true,
@@ -408,11 +388,6 @@ export const PROJECTS: Record<string, ProjectConfig> = {
       ],
     },
     footerLinks: [
-      {
-        label: "[case study →]",
-        href: "#/projects/skin-cancer-detection",
-        srSuffix: "for skin-cancer-detection",
-      },
       {
         label: "[github ↗]",
         href: "https://github.com/Denys1209/Cancer-Detection",
