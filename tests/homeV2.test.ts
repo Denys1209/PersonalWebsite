@@ -37,7 +37,7 @@ describe("Home V2 profile & featured lineup", () => {
     expect(HOME_COUNTS.archive).toBe(9);
   });
 
-  it("renders hero with updated tagline, 4 CTA chips, and 6 Neofetch rows", () => {
+  it("renders hero with updated tagline, 5 CTA chips (including LinkedIn), and 6 Neofetch rows", () => {
     const hero = buildHomeHero();
     expect(hero.querySelector(".tui-hero-tagline")?.textContent).toBe(
       PROFILE.tagline,
@@ -46,14 +46,16 @@ describe("Home V2 profile & featured lineup", () => {
     const chips = Array.from(
       hero.querySelectorAll<HTMLAnchorElement>(".tui-cta-bar a.tui-cta-chip"),
     );
-    expect(chips).toHaveLength(4);
+    expect(chips).toHaveLength(5);
     expect(chips.map((c) => c.getAttribute("href"))).toEqual([
       "#/projects",
       expect.stringContaining(".pdf"),
       "https://github.com/Denys1209",
+      "https://www.linkedin.com/in/denys-ilchenko-24637b288/",
       "mailto:dentef767@gmail.com",
     ]);
-    expect(hero.textContent).not.toContain("linkedin");
+    expect(chips[3].target).toBe("_blank");
+    expect(chips[3].rel).toBe("noopener noreferrer");
 
     const specKeys = Array.from(hero.querySelectorAll(".tui-spec-key")).map(
       (el) => el.textContent,

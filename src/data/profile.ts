@@ -17,6 +17,8 @@ export interface DeveloperProfile {
   email: string;
   githubUrl: string;
   githubDisplay: string;
+  linkedinUrl: string;
+  linkedinDisplay: string;
   tagline: string;
   asciiBanner: string;
   swatches: readonly string[];
@@ -110,6 +112,8 @@ export const PROFILE: DeveloperProfile = {
   email: "dentef767@gmail.com",
   githubUrl: "https://github.com/Denys1209",
   githubDisplay: "github.com/Denys1209",
+  linkedinUrl: "https://www.linkedin.com/in/denys-ilchenko-24637b288/",
+  linkedinDisplay: "linkedin.com/in/denys-ilchenko-24637b288",
   tagline:
     "Junior Software Engineer & CS Student — building .NET / TypeScript backends, local AI systems, and developer tooling in Ireland.",
   asciiBanner: [

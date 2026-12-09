@@ -76,6 +76,7 @@ export function buildHomeHero(): HTMLElement {
     makeCtaLink("→", "projects", "#/projects", { primary: true }),
     makeCtaLink("↓", "cv.pdf", cvUrl, { download: "cv.pdf" }),
     makeCtaLink("↗", "github", PROFILE.githubUrl, { external: true }),
+    makeCtaLink("↗", "linkedin", PROFILE.linkedinUrl, { external: true }),
     makeCtaLink("✉", "email", `mailto:${PROFILE.email}`),
   );
 

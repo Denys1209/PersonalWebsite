@@ -334,11 +334,14 @@ describe("WhoamiCommand", () => {
     );
 
     const links = Array.from(card.querySelectorAll("a"));
-    expect(links).toHaveLength(2);
+    expect(links).toHaveLength(3);
     expect(links[0].getAttribute("href")).toBe(`mailto:${PROFILE.email}`);
     expect(links[1].getAttribute("href")).toBe(PROFILE.githubUrl);
     expect(links[1].target).toBe("_blank");
     expect(links[1].rel).toBe("noopener noreferrer");
+    expect(links[2].getAttribute("href")).toBe(PROFILE.linkedinUrl);
+    expect(links[2].target).toBe("_blank");
+    expect(links[2].rel).toBe("noopener noreferrer");
     expect(mock.announcements).toEqual(["Displayed developer profile"]);
   });
 });
