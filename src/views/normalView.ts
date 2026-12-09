@@ -1,9 +1,11 @@
 import type App from "../app";
+import { CV_VARIANTS, parseCvVariant } from "../data/cv";
 import { HOME_COUNTS, PROFILE, PROJECTS } from "../data/profile";
 import { renderMarkdown } from "../lib/markdown";
 import { renderMermaid } from "../lib/mermaid";
 import { buildArchiveView } from "./normal/archiveView";
 import { buildBreadcrumbs } from "./normal/breadcrumbs";
+import { buildCvView } from "./normal/cvView";
 import { buildHomeHero } from "./normal/homeHero";
 import {
   buildArchiveLinkBar,
@@ -93,6 +95,28 @@ export default class NormalView implements View {
 
   private async render(path: string) {
     const seq = ++this.renderSeq;
+
+    if (path === "/cv") {
+      const initialVariant = parseCvVariant(this._app.searchParams);
+      const { panel, statusDetail, onStatusChange } = buildCvView(
+        initialVariant,
+        (nextVariant) => {
+          this._app.syncHashWithoutReload(CV_VARIANTS[nextVariant].hash);
+        },
+      );
+      const { bar, scrollPctEl } = buildStatusBar(path, statusDetail, () =>
+        this.scrollToTop(),
+      );
+      const statusDetailEl =
+        bar.querySelector<HTMLSpanElement>(".tui-status-detail");
+      onStatusChange((nextDetail) => {
+        if (statusDetailEl) statusDetailEl.textContent = nextDetail;
+      });
+      this.scrollPctEl = scrollPctEl;
+      this.el.replaceChildren(panel, bar);
+      this.updateScrollPercent();
+      return;
+    }
 
     if (path === "/archive") {
       const { panel, statusDetail, onFilterChange } = buildArchiveView();

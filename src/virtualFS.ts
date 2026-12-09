@@ -60,7 +60,9 @@ export class VirtualFS {
       }
       if (rootSet) {
         this.virtualFiles.add("/cv.pdf");
+        this.virtualFiles.add("/cv-extended.pdf");
         rootSet.add("cv.pdf");
+        rootSet.add("cv-extended.pdf");
       }
     }
 

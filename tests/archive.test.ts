@@ -224,7 +224,7 @@ describe("App archive routing and navbar", () => {
     expect(navLinks[0].getAttribute("href")).toBe("#/");
     expect(navLinks[1].getAttribute("href")).toBe("#/projects");
     expect(navLinks[2].getAttribute("href")).toBe("#/archive");
-    expect(navLinks[3].download).toBe("cv.pdf");
+    expect(navLinks[3].getAttribute("href")).toBe("#/cv");
 
     expect(navLinks[0].hasAttribute("aria-current")).toBe(false);
     expect(navLinks[1].hasAttribute("aria-current")).toBe(false);
@@ -244,13 +244,6 @@ describe("App archive routing and navbar", () => {
 
   it("supports keyboard shortcuts 1, 2, 3, and 4", () => {
     app.start();
-
-    const cvLink = root.querySelector<HTMLAnchorElement>(
-      'nav.navbar a[download="cv.pdf"]',
-    );
-    expect(cvLink).not.toBeNull();
-    const cvClickSpy = vi.fn((e: Event) => e.preventDefault());
-    cvLink?.addEventListener("click", cvClickSpy);
 
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "1" }));
     expect(location.hash).toBe("#/");
@@ -281,6 +274,13 @@ describe("App archive routing and navbar", () => {
     expect(document.title).toBe("Archive — Denys Ilchenko");
 
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "4" }));
-    expect(cvClickSpy).toHaveBeenCalledTimes(1);
+    expect(location.hash).toBe("#/cv");
+    window.dispatchEvent(new Event("hashchange"));
+    expect(
+      root
+        .querySelector('nav.navbar a[href="#/cv"]')
+        ?.getAttribute("aria-current"),
+    ).toBe("page");
+    expect(document.title).toBe("CV — Denys Ilchenko");
   });
 });

@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Denys Ilchenko — 2-Page Traditional / Irish Employer CV</title>
+  <style>
+    :root {
+      --ink: #111827;
+      --ink-secondary: #374151;
+      --ink-muted: #6b7280;
+      --accent: #1e3a8a;
+      --rule: #d1d5db;
+      --rule-strong: #111827;
+      --paper: #ffffff;
+      --canvas: #eef1f5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 9.8pt;
+      line-height: 1.44;
+      -webkit-font-smoothing: antialiased;
+      padding: 20px 16px 48px;
+    }
+
+    .toolbar {
+      max-width: 210mm;
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #111827;
+      color: #f9fafb;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .toolbar-note {
+      color: #d1d5db;
+    }
+
+    .toolbar-note strong {
+      color: #ffffff;
+    }
+
+    .print-btn {
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .print-btn:hover {
+      background: #1d4ed8;
+    }
+
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      max-height: 297mm;
+      margin: 0 auto 20px;
+      background: var(--paper);
+      padding: 15mm 16mm 14mm;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .page-footer {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      justify-content: space-between;
+      font-size: 8pt;
+      color: var(--ink-muted);
+    }
+
+    header {
+      text-align: center;
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid var(--rule-strong);
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 21pt;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+
+    .subtitle {
+      font-size: 10.2pt;
+      font-weight: 500;
+      color: var(--accent);
+      margin-top: 3px;
+    }
+
+    .contact {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px 10px;
+      margin-top: 6px;
+      font-size: 8.8pt;
+      color: var(--ink-secondary);
+    }
+
+    .contact a {
+      color: var(--ink-secondary);
+      text-decoration: none;
+    }
+
+    .contact a:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .sep {
+      color: #9ca3af;
+      user-select: none;
+    }
+
+    section {
+      margin-bottom: 13px;
+    }
+
+    h2 {
+      font-size: 9.8pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 3px;
+      margin-bottom: 7.5px;
+    }
+
+    .profile-text {
+      color: var(--ink-secondary);
+      font-size: 9.5pt;
+      line-height: 1.48;
+    }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: 136px 1fr;
+      row-gap: 4px;
+      column-gap: 10px;
+      font-size: 9.3pt;
+    }
+
+    .skill-label {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .skill-values {
+      color: var(--ink-secondary);
+    }
+
+    .entry {
+      margin-bottom: 10px;
+    }
+
+    .entry:last-child {
+      margin-bottom: 0;
+    }
+
+    .entry-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .entry-title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .entry-title {
+      font-size: 10pt;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .entry-stack {
+      font-size: 8.7pt;
+      color: var(--ink-muted);
+      font-style: italic;
+    }
+
+    .entry-meta {
+      font-size: 8.8pt;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      text-align: right;
+    }
+
+    .entry-sub {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 8.9pt;
+      color: var(--ink-secondary);
+      margin-top: 1.5px;
+    }
+
+    .entry-links {
+      font-size: 8.5pt;
+      color: var(--accent);
+    }
+
+    .entry-links a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .entry-links a:hover {
+      text-decoration: underline;
+    }
+
+    ul {
+      margin-top: 3.5px;
+      padding-left: 16px;
+    }
+
+    li {
+      margin-bottom: 2.5px;
+      color: var(--ink-secondary);
+      font-size: 9.3pt;
+    }
+
+    li:last-child {
+      margin-bottom: 0;
+    }
+
+    li strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .awards-list {
+      padding-left: 16px;
+    }
+
+    .awards-list li {
+      margin-bottom: 3.5px;
+    }
+
+    .languages-line {
+      font-size: 9.3pt;
+      color: var(--ink-secondary);
+    }
+
+    .languages-line strong {
+      color: var(--ink);
+    }
+
+    @page {
+      size: A4;
+      margin: 0;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+
+      .toolbar {
+        display: none;
+      }
+
+      .page {
+        box-shadow: none;
+        width: 210mm;
+        height: 297mm;
+        margin: 0;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .page:last-of-type {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-note">
+      <strong>Version 2 — 2-Page Traditional / Irish Employer CV</strong> (Tech-first Page 1 + balanced Page 2 for Irish SMEs, placements &amp; advisor review).
+    </div>
+    <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+
+  <!-- ======================== PAGE 1 ======================== -->
+  <section class="page" aria-label="Page 1">
+    <header>
+      <h1>Denys Ilchenko</h1>
+      <div class="subtitle">Junior Software Developer — Full-Stack (.NET / Next.js), Backend &amp; Cloud</div>
+      <div class="contact">
+        <span>Kiltimagh, Co. Mayo, Ireland (Open to Remote / Relocation)</span>
+        <span class="sep">|</span>
+        <a href="mailto:dentef767@gmail.com">dentef767@gmail.com</a>
+        <span class="sep">|</span>
+        <span>+353 85 761 1662</span>
+        <span class="sep">|</span>
+        <a href="https://github.com/Denys1209" target="_blank" rel="noopener">github.com/Denys1209</a>
+        <span class="sep">|</span>
+        <a href="https://denys1209.github.io/PersonalWebsite/" target="_blank" rel="noopener">denys1209.github.io/PersonalWebsite</a>
+        <span class="sep">|</span>
+        <a href="https://www.linkedin.com/in/denys-ilchenko-24637b288/" target="_blank" rel="noopener">linkedin.com/in/denys-ilchenko-24637b288</a>
+      </div>
+    </header>
+
+    <!-- 1. CONCISE PROFILE (3 lines — zero buzzword filler) -->
+    <section>
+      <h2>Personal Profile</h2>
+      <p class="profile-text">
+        Software Development &amp; Cloud Computing student (QQI Level 5) and Step IT Academy graduate with hands-on experience building full-stack <strong>.NET / Next.js</strong> applications, polyglot <strong>gRPC</strong> local AI systems, and cloud-backed APIs. Achieved <strong>589/625 CAO points</strong> (95% Maths, 95% Physics) on the Irish Leaving Certificate and national AI research awards; seeking a Software Engineering internship or junior developer role.
+      </p>
+    </section>
+
+    <!-- 2. TECHNICAL SKILLS -->
+    <section>
+      <h2>Technical Skills</h2>
+      <div class="skills-grid">
+        <div class="skill-label">Languages</div>
+        <div class="skill-values">C#, TypeScript, JavaScript, Python, SQL, HTML/CSS</div>
+
+        <div class="skill-label">Frameworks &amp; APIs</div>
+        <div class="skill-values">ASP.NET Core, Entity Framework Core, Next.js, React, Tailwind CSS, gRPC, REST, SSE</div>
+
+        <div class="skill-label">Cloud &amp; Databases</div>
+        <div class="skill-values">PostgreSQL, Firebase (Auth, Firestore, Storage), Azure App Service, Azure Database for PostgreSQL, Docker</div>
+
+        <div class="skill-label">Testing &amp; Workflow</div>
+        <div class="skill-values">xUnit, Testcontainers, Clean Architecture, .NET Aspire, Git, GitHub Actions, Azure DevOps, Agile/Scrum</div>
+      </div>
+    </section>
+
+    <!-- 3. SELECTED SOFTWARE ENGINEERING PROJECTS (PART 1 — TOP 3 FLAGSHIPS) -->
+    <section>
+      <h2>Selected Software Engineering Projects</h2>
+
+      <article class="entry">
+        <div class="entry-head">
+          <div class="entry-title-group">
+            <span class="entry-title">Local AI Web Chat</span>
+            <span class="entry-stack">C#, ASP.NET Core 9, EF Core, Python, gRPC, Next.js, PostgreSQL</span>
+          </div>
+          <div class="entry-meta">Jul 2026 – Present</div>
+        </div>
+        <div class="entry-sub">
+          <div class="entry-links">
+            <a href="https://github.com/Denys1209/AI-web-chat" target="_blank" rel="noopener">GitHub (Backend)</a> ·
+            <a href="https://github.com/Denys1209/ai-web-chat-webPart" target="_blank" rel="noopener">GitHub (Frontend)</a>
+          </div>
+        </div>
+        <ul>
+          <li>Architected a polyglot local multimodal AI chat platform bridging an <strong>ASP.NET Core 9</strong> Web API and a custom <strong>Python gRPC</strong> inference server running a local Gemma 4 vision model.</li>
+          <li>Implemented Server-Sent Events (SSE) token streaming with partial-stream persistence on client disconnect so generated responses are preserved in PostgreSQL via Entity Framework Core.</li>
+          <li>Built a responsive Next.js and Tailwind CSS frontend supporting multi-thread conversations, user authentication, and image uploads.</li>
+        </ul>
+      </article>
+
+      <article class="entry">
+        <div class="entry-head">
+          <div class="entry-title-group">
+            <span class="entry-title">Local AI Code Agent</span>
+            <span class="entry-stack">Python, gRPC, ChromaDB, Gemma 4</span>
+          </div>
+          <div class="entry-meta">Nov 2026 – Present</div>
+        </div>
+        <div class="entry-sub">
+          <div class="entry-links">
+            <a href="https://github.com/Denys1209/ai-agent" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+        <ul>
+          <li>Built a local ReAct coding agent over gRPC featuring a custom <code>@tool</code> registry, ChromaDB semantic code search, and structured JSONL execution tracing with zero cloud API dependencies.</li>
+          <li>Engineered workspace path sandboxing and interactive <code>[y/N]</code> confirmation prompts to guard file-write operations during autonomous code edits.</li>
+        </ul>
+      </article>
+
+      <article class="entry">
+        <div class="entry-head">
+          <div class="entry-title-group">
+            <span class="entry-title">Anytour Full-Stack Tour Booking Platform</span>
+            <span class="entry-stack">C#, .NET 8, EF Core, PostgreSQL, .NET Aspire, Next.js 14, Azure</span>
+          </div>
+          <div class="entry-meta">Aug 2024 – Jan 2025</div>
+        </div>
+        <div class="entry-sub">
+          <div class="entry-links">
+            <a href="https://github.com/Diplom-2024-step/DiplomWebApi" target="_blank" rel="noopener">GitHub (API)</a> ·
+            <a href="https://github.com/Diplom-2024-step/diplom-website" target="_blank" rel="noopener">GitHub (Web)</a> ·
+            <a href="https://github.com/Diplom-2024-step/admin-panel-diplom" target="_blank" rel="noopener">GitHub (Admin)</a>
+          </div>
+        </div>
+        <ul>
+          <li>Led a <strong>5-person cross-functional team (3 designers, 2 engineers)</strong> from architecture through delivery of an international tour booking storefront and administrative dashboard.</li>
+          <li>Designed the Clean Architecture <strong>.NET 8 REST API</strong> (32 versioned controllers), PostgreSQL schema, auto-generated TypeScript DTOs (TypeGen), and <strong>100+ xUnit &amp; Testcontainers</strong> test files.</li>
+          <li>Deployed the backend and database to <strong>Azure App Service</strong> and <strong>Azure Database for PostgreSQL</strong> via CI/CD pipelines; coordinated sprints and code reviews in Azure DevOps.</li>
+        </ul>
+      </article>
+    </section>
+
+    <div class="page-footer">
+      <span>Denys Ilchenko — Curriculum Vitae</span>
+      <span>Page 1 of 2</span>
+    </div>
+  </section>
+
+  <!-- ======================== PAGE 2 ======================== -->
+  <section class="page" aria-label="Page 2">
+    <!-- 3. SELECTED PROJECTS (CONT.) -->
+    <section>
+      <h2>Selected Software Engineering Projects (Continued)</h2>
+
+      <article class="entry">
+        <div class="entry-head">
+          <div class="entry-title-group">
+            <span class="entry-title">AI-Powered Skin Cancer Detection Mobile Application</span>
+            <span class="entry-stack">Flutter, Dart, Python, TensorFlow Lite</span>
+          </div>
+          <div class="entry-meta">Oct 2023 – Nov 2024</div>
+        </div>
+        <div class="entry-sub">
+          <div class="entry-links">
+            <a href="https://github.com/Denys1209/Cancer-Detection" target="_blank" rel="noopener">GitHub</a> ·
+            <a href="https://www.kaggle.com/datasets/dentef/skinimages" target="_blank" rel="noopener">Kaggle Dataset (6,000 images)</a>
+          </div>
+        </div>
+        <ul>
+          <li>Built a cross-platform Flutter application running <strong>8 custom-trained binary TensorFlow Lite CNN classifiers</strong> completely offline for preliminary dermatological lesion screening (research prototype).</li>
+          <li>Curated and published a <strong>6,000-image dermatological dataset</strong> on Kaggle; awarded <strong>2nd Place (National)</strong> in the Artificial Intelligence section of the All-Ukrainian Research Paper Competition.</li>
+        </ul>
+      </article>
+
+      <article class="entry">
+        <div class="entry-head">
+          <div class="entry-title-group">
+            <span class="entry-title">EcoInstagram — Crowdsourced Pollution Mapping App</span>
+            <span class="entry-stack">Flutter, Dart, Firebase, Google Maps</span>
+          </div>
+          <div class="entry-meta">Jul 2022 – Jan 2024</div>
+        </div>
+        <div class="entry-sub">
+          <div class="entry-links">
+            <a href="https://github.com/Denys1209/EcoInstagram" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+        <ul>
+          <li>Developed a cross-platform mobile application allowing citizens to geotag and photograph local pollution sites for community cleanup coordination using Firebase Auth, Firestore, and Cloud Storage.</li>
+          <li>Presented and defended system architecture before national university judging panels, winning <strong>4 national and international awards</strong> (Infomatrix Silver, ISEF Ukraine 4th, Genius Olympiad Bronze, JAS 2nd).</li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- 4. EDUCATION & QUALIFICATIONS -->
+    <section>
+      <h2>Education &amp; Qualifications</h2>
+
+      <article class="entry">
+        <div class="entry-head">
+          <div class="entry-title">Software Development with Cloud Computing (QQI Level 5)</div>
+          <div class="entry-meta">Sep 2026 – Present</div>
+        </div>
+        <div class="entry-sub">
+          <span>Mayo College of Further Education &amp; Training</span>
+          <span class="entry-meta">Castlebar, Co. Mayo, Ireland</span>
+        </div>
+        <ul>
+          <li>Core coursework: Software Architecture, Cloud Computing, Operating Systems, Object-Oriented Programming, and Web Authoring.</li>
+        </ul>
+      </article>
+
+      <article class="entry">
+        <div class="entry-head">
+          <div class="entry-title">Software Development Diploma</div>
+          <div class="entry-meta">Dec 2022 – Jan 2025</div>
+        </div>
+        <div class="entry-sub">
+          <span>Step IT Academy</span>
+          <span class="entry-meta">Kyiv, Ukraine</span>
+        </div>
+        <ul>
+          <li>Completed a 2.5-year practical diploma covering Full-Stack Web Development (ASP.NET Core, React), OOP, Relational Databases, Cloud Services, and team capstone delivery.</li>
+        </ul>
+      </article>
+
+      <article class="entry">
+        <div class="entry-head">
+          <div class="entry-title">Leaving Certificate — <strong>589 / 625 CAO Points</strong></div>
+          <div class="entry-meta">Sep 2024 – Jun 2026</div>
+        </div>
+        <div class="entry-sub">
+          <span>St. Louis Community School</span>
+          <span class="entry-meta">Kiltimagh, Co. Mayo, Ireland</span>
+        </div>
+        <ul>
+          <li>Key results: <strong>H1 Mathematics (95%)</strong>, <strong>H1 Physics (95%)</strong>, <strong>H2 Applied Mathematics (88%)</strong> — completed in English two years after relocating to Ireland.</li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- 5. HONOURS & AWARDS -->
+    <section>
+      <h2>Honours &amp; Awards</h2>
+      <ul class="awards-list">
+        <li><strong>2nd Place (National), Artificial Intelligence Section</strong> — All-Ukrainian Research Paper Competition, Junior Academy of Sciences of Ukraine (May 2024)</li>
+        <li><strong>4th Place (National)</strong> — ISEF Ukraine Eco-Techno Competition (Mar 2024)</li>
+        <li><strong>Silver Medal (National)</strong> — Infomatrix Computer Projects Competition, Ukraine (Feb 2024)</li>
+        <li><strong>Bronze Medal</strong> — Genius Olympiad Ukraine (May 2023)</li>
+      </ul>
+    </section>
+
+    <!-- 6. WORK & VOLUNTEER EXPERIENCE -->
+    <section>
+      <h2>Work &amp; Volunteer Experience</h2>
+
+      <article class="entry">
+        <div class="entry-head">
+          <div class="entry-title">Website Administrator &amp; Volunteer Designer — Federation for Victim Assistance</div>
+          <div class="entry-meta">Jul 2026 – Present · Co. Mayo, Ireland</div>
+        </div>
+        <ul>
+          <li>Administer and maintain the organisation's WordPress website, managing content updates, uptime, and routine security hygiene.</li>
+          <li>Collaborate directly with the board of directors to design public awareness posters, event tickets, and campaign materials.</li>
+        </ul>
+      </article>
+
+      <article class="entry">
+        <div class="entry-head">
+          <div class="entry-title">Commercial Graphic Designer — Culchieprint</div>
+          <div class="entry-meta">Jul 2026 – Present · Co. Mayo, Ireland</div>
+        </div>
+        <ul>
+          <li>Designed promotional flyers and commercial print artwork for local retail clients under tight production deadlines.</li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- 7. LANGUAGES -->
+    <section>
+      <h2>Languages</h2>
+      <p class="languages-line">
+        <strong>English:</strong> Fluent (C1–C2) &nbsp;·&nbsp; <strong>Ukrainian:</strong> Native &nbsp;·&nbsp; <strong>Russian:</strong> Native
+      </p>
+    </section>
+
+    <div class="page-footer">
+      <span>Denys Ilchenko — Curriculum Vitae</span>
+      <span>Page 2 of 2</span>
+    </div>
+  </section>
+</body>
+</html>
