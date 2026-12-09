@@ -17,6 +17,7 @@ export default class App {
   private toggleButton?: HTMLButtonElement;
   private homeLinkEl?: HTMLAnchorElement;
   private projectsLinkEl?: HTMLAnchorElement;
+  private archiveLinkEl?: HTMLAnchorElement;
   private cvLinkEl?: HTMLAnchorElement;
   private abortController?: AbortController;
   private _root: HTMLElement;
@@ -43,12 +44,14 @@ export default class App {
 
     this.homeLinkEl = this.buildNavLink("1", "~/home", "#/");
     this.projectsLinkEl = this.buildNavLink("2", "projects", "#/projects");
+    this.archiveLinkEl = this.buildNavLink("3", "archive", "#/archive");
     this.cvLinkEl = this.cvLink();
 
     navbar.append(
       this.brandLink(),
       this.homeLinkEl,
       this.projectsLinkEl,
+      this.archiveLinkEl,
       this.cvLinkEl,
       this.buildToggle(signal),
     );
@@ -91,6 +94,9 @@ export default class App {
           event.preventDefault();
           this.navigate("/projects");
         } else if (event.key === "3") {
+          event.preventDefault();
+          this.navigate("/archive");
+        } else if (event.key === "4") {
           event.preventDefault();
           this.cvLinkEl?.click();
         }
@@ -148,13 +154,16 @@ export default class App {
 
   private updateActiveNav() {
     const isProjects = this.path.startsWith("/projects");
-    if (this.homeLinkEl) {
-      if (!isProjects) this.homeLinkEl.setAttribute("aria-current", "page");
-      else this.homeLinkEl.removeAttribute("aria-current");
-    }
-    if (this.projectsLinkEl) {
-      if (isProjects) this.projectsLinkEl.setAttribute("aria-current", "page");
-      else this.projectsLinkEl.removeAttribute("aria-current");
+    const isArchive = this.path.startsWith("/archive");
+    const navStates: Array<[HTMLAnchorElement | undefined, boolean]> = [
+      [this.homeLinkEl, !isProjects && !isArchive],
+      [this.projectsLinkEl, isProjects],
+      [this.archiveLinkEl, isArchive],
+    ];
+    for (const [link, active] of navStates) {
+      if (!link) continue;
+      if (active) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
     }
   }
 
@@ -163,6 +172,8 @@ export default class App {
       document.title = "Denys Ilchenko — Software Developer";
     } else if (this.path === "/projects") {
       document.title = "Projects — Denys Ilchenko";
+    } else if (this.path === "/archive") {
+      document.title = "Archive — Denys Ilchenko";
     } else if (this.path.startsWith("/projects/")) {
       const slug = this.path
         .slice("/projects/".length)
@@ -190,7 +201,10 @@ export default class App {
     }
     const prevPath = this.path;
     const path = this.fs.resolve("/", rawHash);
-    this.path = this.fs.isDir(path) || this.fs.isFile(path) ? path : "/";
+    this.path =
+      path === "/archive" || this.fs.isDir(path) || this.fs.isFile(path)
+        ? path
+        : "/";
 
     this.updateActiveNav();
     this.updateDocumentTitle();
@@ -256,7 +270,7 @@ export default class App {
   }
 
   private cvLink(): HTMLAnchorElement {
-    const link = this.buildNavLink("3", "cv.pdf", cvUrl);
+    const link = this.buildNavLink("4", "cv.pdf", cvUrl);
     link.download = "cv.pdf";
     return link;
   }

@@ -2,6 +2,7 @@ import type App from "../app";
 import { PROJECTS } from "../data/profile";
 import { renderMarkdown } from "../lib/markdown";
 import { renderMermaid } from "../lib/mermaid";
+import { buildArchiveView } from "./normal/archiveView";
 import { buildBreadcrumbs } from "./normal/breadcrumbs";
 import { buildHomeHero, enhanceSkillLists } from "./normal/homeHero";
 import { buildChildCards } from "./normal/projectGrid";
@@ -86,6 +87,22 @@ export default class NormalView implements View {
 
   private async render(path: string) {
     const seq = ++this.renderSeq;
+
+    if (path === "/archive") {
+      const { panel, statusDetail, onFilterChange } = buildArchiveView();
+      const { bar, scrollPctEl } = buildStatusBar(path, statusDetail, () =>
+        this.scrollToTop(),
+      );
+      const statusDetailEl =
+        bar.querySelector<HTMLSpanElement>(".tui-status-detail");
+      onFilterChange((nextDetail) => {
+        if (statusDetailEl) statusDetailEl.textContent = nextDetail;
+      });
+      this.scrollPctEl = scrollPctEl;
+      this.el.replaceChildren(panel, bar);
+      this.updateScrollPercent();
+      return;
+    }
     const { fs } = this._app;
     const dir = fs.isDir(path) ? path : fs.parent(path);
     const mdPath = fs.isFile(path)
