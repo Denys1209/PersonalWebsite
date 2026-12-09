@@ -1,0 +1,227 @@
+@layer views {
+  .cv-panel-body {
+    gap: 1.15rem;
+  }
+
+  /* ---- CV Banner & Switcher Toolbar -------------------------------- */
+
+  .cv-banner {
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-subtle);
+    padding: 1rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    min-inline-size: 0;
+  }
+
+  .cv-prompt {
+    font-size: 0.82rem;
+    line-height: 1.4;
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .cv-prompt-user {
+    color: var(--term-green);
+    font-weight: 600;
+  }
+
+  .cv-prompt-cwd {
+    color: var(--term-blue);
+    font-weight: 600;
+  }
+
+  .cv-prompt-cmd {
+    color: var(--text-primary);
+  }
+
+  .cv-prompt-cursor {
+    display: inline-block;
+    margin-inline-start: 0.25rem;
+    color: var(--term-green);
+    animation: tui-cursor-blink 1.05s steps(1, end) infinite;
+  }
+
+  .cv-banner-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.45rem 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .cv-title {
+    margin: 0;
+    font-size: clamp(1.1rem, 2.2vw, 1.35rem);
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text-primary);
+    text-wrap: balance;
+  }
+
+  .cv-subtitle {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+  }
+
+  .cv-desc {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    line-height: 1.55;
+    max-inline-size: 74ch;
+    text-wrap: pretty;
+  }
+
+  .cv-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem 0.85rem;
+    padding-block-start: 0.65rem;
+    border-block-start: 1px dashed var(--border-strong);
+  }
+
+  .cv-switcher {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .cv-switch-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    color: var(--term-fg);
+    font-family: inherit;
+    font-size: 0.8rem;
+    line-height: 1.35;
+    min-block-size: 2rem;
+    padding: 0.28rem 0.7rem;
+    cursor: pointer;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .cv-switch-btn:hover {
+    background: var(--bg-hover);
+    border-color: var(--term-blue);
+    color: var(--text-primary);
+  }
+
+  .cv-switch-btn[aria-pressed="true"] {
+    background: rgba(63, 185, 80, 0.14);
+    border-color: var(--term-green);
+    border-block-end: 2px solid var(--term-green);
+    color: var(--term-green-bright);
+    font-weight: 700;
+  }
+
+  .cv-switch-key {
+    color: var(--text-secondary);
+    font-weight: 600;
+  }
+
+  .cv-switch-btn[aria-pressed="true"] .cv-switch-key {
+    color: var(--term-green);
+  }
+
+  .cv-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  /* ---- Embedded PDF Preview Shell ---------------------------------- */
+
+  .cv-viewer-shell {
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  .cv-viewer-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
+    flex-wrap: wrap;
+    padding: 0.5rem 0.85rem;
+    background: var(--bg-elevated);
+    border-block-end: 1px solid var(--border-subtle);
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+  }
+
+  .cv-viewer-file {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .cv-viewer-badge {
+    color: var(--accent-cyan);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .cv-frame {
+    display: block;
+    inline-size: 100%;
+    block-size: clamp(460px, 76vh, 960px);
+    border: 0;
+    background: #1c2128;
+  }
+
+  .cv-mobile-hint {
+    margin: 0;
+    padding: 0.55rem 0.85rem;
+    border-block-start: 1px dashed var(--border-subtle);
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    font-size: 0.76rem;
+    line-height: 1.45;
+  }
+
+  /* ---- Touch Target Sizing on Coarse Pointers ---------------------- */
+
+  @media (pointer: coarse) {
+    .cv-switch-btn {
+      min-block-size: 2.35rem;
+    }
+
+    .cv-frame {
+      block-size: 62vh;
+    }
+  }
+
+  /* ---- Reduced Motion & Forced Colors Support ---------------------- */
+
+  @media (prefers-reduced-motion: reduce) {
+    .cv-switch-btn {
+      transition: none;
+    }
+
+    .cv-prompt-cursor {
+      animation: none;
+      opacity: 1;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .cv-switch-btn[aria-pressed="true"] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+      border-color: Highlight;
+    }
+  }
+}

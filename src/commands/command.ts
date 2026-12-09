@@ -8,6 +8,7 @@ export interface TerminalContext {
   leaveMessageInTerminal(node: HTMLElement): void;
   clearAllText(): void;
   exitToNormalView(): void;
+  openRoute?(route: string): void;
   runCommand(text: string): Promise<void>;
   announce?(message: string): void;
 }

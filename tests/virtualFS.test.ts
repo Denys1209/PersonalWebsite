@@ -192,16 +192,17 @@ describe("VirtualFS (synthetic fixtures)", () => {
 describe("VirtualFS (default portfolio content smoke test)", () => {
   const fs = new VirtualFS();
 
-  it("lists ~/ with README.md, archive/, cv.pdf, and projects/", () => {
+  it("lists ~/ with README.md, archive/, cv-extended.pdf, cv.pdf, and projects/", () => {
     expect(fs.list("/")).toEqual([
       "README.md",
       "archive/",
+      "cv-extended.pdf",
       "cv.pdf",
       "projects/",
     ]);
   });
 
-  it("exposes /README.md aliasing /read.md and virtual /cv.pdf", () => {
+  it("exposes /README.md aliasing /read.md and virtual /cv.pdf and /cv-extended.pdf", () => {
     expect(fs.isFile("/read.md")).toBe(true);
     expect(fs.isFile("/README.md")).toBe(true);
     const readme = fs.read("/read.md");
@@ -211,6 +212,8 @@ describe("VirtualFS (default portfolio content smoke test)", () => {
 
     expect(fs.isFile("/cv.pdf")).toBe(true);
     expect(fs.isDir("/cv.pdf")).toBe(false);
+    expect(fs.isFile("/cv-extended.pdf")).toBe(true);
+    expect(fs.isDir("/cv-extended.pdf")).toBe(false);
   });
 
   it("discovers only the 5 featured projects under /projects", () => {

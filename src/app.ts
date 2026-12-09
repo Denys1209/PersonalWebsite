@@ -1,4 +1,3 @@
-import cvUrl from "./content/cv.pdf?url";
 import { closeLightbox } from "./lib/lightbox";
 import NormalView from "./views/normalView";
 import TerminalView from "./views/terminalView";
@@ -10,6 +9,7 @@ type Mode = "normal" | "terminal";
 export default class App {
   public fs = new VirtualFS();
   public path = "/";
+  public searchParams = new URLSearchParams();
   private view: View | null = null;
   private mode: Mode = "normal";
   private content = document.createElement("main");
@@ -98,7 +98,7 @@ export default class App {
           this.navigate("/archive");
         } else if (event.key === "4") {
           event.preventDefault();
-          this.cvLinkEl?.click();
+          this.navigate("/cv");
         }
       },
       { signal },
@@ -121,8 +121,20 @@ export default class App {
 
   public navigate(vfsPath: string) {
     const clean = vfsPath.startsWith("#") ? vfsPath.slice(1) : vfsPath;
-    const normalized = clean.startsWith("/") ? clean : `/${clean}`;
-    location.hash = `#${encodeURI(normalized)}`;
+    const [rawPath, rawQuery] = clean.split("?");
+    const normalized = rawPath.startsWith("/") ? rawPath : `/${rawPath}`;
+    const querySuffix = rawQuery ? `?${rawQuery}` : "";
+    location.hash = `#${encodeURI(normalized)}${querySuffix}`;
+  }
+
+  public syncHashWithoutReload(hash: string) {
+    const [, rawQuery = ""] = hash.split("?");
+    this.searchParams = new URLSearchParams(rawQuery);
+    try {
+      history.replaceState(null, "", hash);
+    } catch {
+      location.hash = hash;
+    }
   }
 
   public setMode(mode: Mode) {
@@ -155,10 +167,12 @@ export default class App {
   private updateActiveNav() {
     const isProjects = this.path.startsWith("/projects");
     const isArchive = this.path.startsWith("/archive");
+    const isCv = this.path === "/cv";
     const navStates: Array<[HTMLAnchorElement | undefined, boolean]> = [
-      [this.homeLinkEl, !isProjects && !isArchive],
+      [this.homeLinkEl, !isProjects && !isArchive && !isCv],
       [this.projectsLinkEl, isProjects],
       [this.archiveLinkEl, isArchive],
+      [this.cvLinkEl, isCv],
     ];
     for (const [link, active] of navStates) {
       if (!link) continue;
@@ -174,6 +188,8 @@ export default class App {
       document.title = "Projects — Denys Ilchenko";
     } else if (this.path === "/archive") {
       document.title = "Archive — Denys Ilchenko";
+    } else if (this.path === "/cv") {
+      document.title = "CV — Denys Ilchenko";
     } else if (this.path.startsWith("/projects/")) {
       const slug = this.path
         .slice("/projects/".length)
@@ -193,16 +209,23 @@ export default class App {
   private syncFromUrl() {
     closeLightbox();
 
-    let rawHash = location.hash.slice(1);
+    const rawHash = location.hash.slice(1);
+    const [rawPathSegment, rawQuery = ""] = rawHash.split("?");
+    let decodedPath = rawPathSegment;
     try {
-      rawHash = decodeURIComponent(rawHash);
+      decodedPath = decodeURIComponent(rawPathSegment);
     } catch {
-      rawHash = "/";
+      decodedPath = "/";
     }
+    this.searchParams = new URLSearchParams(rawQuery);
+
     const prevPath = this.path;
-    const path = this.fs.resolve("/", rawHash);
+    const path = this.fs.resolve("/", decodedPath);
     this.path =
-      path === "/archive" || this.fs.isDir(path) || this.fs.isFile(path)
+      path === "/archive" ||
+      path === "/cv" ||
+      this.fs.isDir(path) ||
+      this.fs.isFile(path)
         ? path
         : "/";
 
@@ -270,8 +293,6 @@ export default class App {
   }
 
   private cvLink(): HTMLAnchorElement {
-    const link = this.buildNavLink("4", "cv.pdf", cvUrl);
-    link.download = "cv.pdf";
-    return link;
+    return this.buildNavLink("4", "cv.pdf", "#/cv");
   }
 }

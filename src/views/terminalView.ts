@@ -8,6 +8,7 @@ import CvCommand from "../commands/cvCommand";
 import ExitCommand from "../commands/exitCommand";
 import HelpCommand from "../commands/helpCommand";
 import LsCommand from "../commands/lsCommand";
+import OpenCommand from "../commands/openCommand";
 import ProjectsCommand from "../commands/projectsCommand";
 import PwdCommand from "../commands/pwdCommand";
 import SkillsCommand from "../commands/skillsCommand";
@@ -98,6 +99,7 @@ export default class TerminalView implements View, TerminalContext {
     const projects = new ProjectsCommand(this);
     const archive = new ArchiveCommand(this);
     const cv = new CvCommand(this);
+    const open = new OpenCommand(this);
     const help = new HelpCommand(this, this.listOfAvailableCommand);
     const clear = new ClearCommand(this);
     const exit = new ExitCommand(this);
@@ -111,6 +113,7 @@ export default class TerminalView implements View, TerminalContext {
     this.listOfAvailableCommand.set(projects.name, projects);
     this.listOfAvailableCommand.set(archive.name, archive);
     this.listOfAvailableCommand.set(cv.name, cv);
+    this.listOfAvailableCommand.set(open.name, open);
     this.listOfAvailableCommand.set(help.name, help);
     this.listOfAvailableCommand.set(clear.name, clear);
     this.listOfAvailableCommand.set(exit.name, exit);
@@ -203,6 +206,11 @@ export default class TerminalView implements View, TerminalContext {
   }
 
   public exitToNormalView(): void {
+    this._app.setMode("normal");
+  }
+
+  public openRoute(route: string): void {
+    this._app.navigate(route);
     this._app.setMode("normal");
   }
 

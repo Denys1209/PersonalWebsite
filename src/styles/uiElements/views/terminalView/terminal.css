@@ -254,6 +254,12 @@
     white-space: normal;
   }
 
+  .terminal-cv-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
   .terminal-cv-link {
     display: inline-flex;
     align-items: center;

@@ -26,15 +26,18 @@ export default class CatCommand extends Command {
       return;
     }
 
-    if (path === "/cv.pdf") {
+    if (path === "/cv.pdf" || path === "/cv-extended.pdf") {
+      const variant = path === "/cv-extended.pdf" ? "extended" : "tech";
+      const filename = variant === "extended" ? "cv-extended.pdf" : "cv.pdf";
+      const cmdHint = variant === "extended" ? "cv --extended" : "cv";
       const card = createCvCard({
-        title: "cv.pdf — Curriculum Vitae (PDF)",
-        detail:
-          "Binary PDF document. Click below to download or run 'cv' to start immediately.",
-        linkLabel: "Download cv.pdf",
+        variant,
+        title: `${filename} — Curriculum Vitae (PDF)`,
+        detail: `Binary PDF document. Click below to download, open in viewer, or run '${cmdHint}'.`,
+        linkLabel: `Download ${filename}`,
       });
       this.terminal.leaveMessageInTerminal(card);
-      this.terminal.announce?.("Displayed cv.pdf download card");
+      this.terminal.announce?.(`Displayed ${filename} download card`);
       return;
     }
 
