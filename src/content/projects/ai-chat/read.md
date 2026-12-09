@@ -6,7 +6,7 @@
 
 A full-stack chat application that runs a vision-capable LLM (**Gemma 4**) entirely on your own machine. Register, log in, start conversations, attach photos to your questions, and come back to your chat history any time.
 
-Built as a YouTube series on **[@blackFoxiCode](https://www.youtube.com/@blackFoxiCode)**: **"Building an AI Web Chat with C# and a Local LLM"**.
+Built as a YouTube series: **[Building an AI Web Chat with C# and a Local LLM](https://www.youtube.com/watch?v=ekQtCD5E190&list=PLaiCi9FUe9uI&index=9)**.
 
 > **Frontend Repository:** [Denys1209/ai-web-chat-webPart](https://github.com/Denys1209/ai-web-chat-webPart)
 
