@@ -635,4 +635,34 @@ describe("TerminalView interactions and shortcuts", () => {
       expect(input.value).toBe(expected);
     }
   });
+
+  it("scrolls .terminal internally on cat without calling scrollIntoView and uses preventScroll on focus", async () => {
+    const { view, root } = createMountedTerminalView();
+    const terminalEl = root.querySelector<HTMLElement>(".terminal");
+    const lineEl = root.querySelector<HTMLElement>(".terminal-line");
+    const inputEl = root.querySelector<HTMLInputElement>(
+      "input.terminal-input",
+    );
+    expect(terminalEl).not.toBeNull();
+    expect(lineEl).not.toBeNull();
+    expect(inputEl).not.toBeNull();
+    if (!terminalEl || !lineEl || !inputEl) return;
+
+    Object.defineProperty(terminalEl, "scrollHeight", {
+      value: 4200,
+      configurable: true,
+    });
+    const scrollIntoViewSpy = vi.fn();
+    lineEl.scrollIntoView = scrollIntoViewSpy;
+    const focusSpy = vi.spyOn(inputEl, "focus");
+
+    await view.runCommand("cat ~/projects/ai-agent/read.md");
+
+    expect(scrollIntoViewSpy).not.toHaveBeenCalled();
+    expect(terminalEl.scrollTop).toBe(4200);
+    expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true });
+    expect(
+      terminalEl.querySelectorAll(".code-block-header .sr-only").length,
+    ).toBeGreaterThan(0);
+  });
 });

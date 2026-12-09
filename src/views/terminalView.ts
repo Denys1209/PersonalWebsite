@@ -149,7 +149,8 @@ export default class TerminalView implements View, TerminalContext {
     );
 
     root.append(this._shellEl);
-    this._input.focus(); // must happen after the element is on the page
+    window.scrollTo?.(0, 0);
+    this._input.focus({ preventScroll: true }); // must happen after the element is on the page
   }
 
   public unmount(): void {
@@ -228,11 +229,15 @@ export default class TerminalView implements View, TerminalContext {
     }
 
     if (!this._shellEl.isConnected) return;
-    this._terminalDiv.scrollIntoView({ block: "end" });
-    this._input.focus();
+    this.scrollToBottom();
+    this._input.focus({ preventScroll: true });
   }
 
   // ---- Internals ------------------------------------------------------
+
+  private scrollToBottom(): void {
+    this._livingDiv.scrollTop = this._livingDiv.scrollHeight;
+  }
 
   private showDirectory(dir: string) {
     this._cwd = dir;
@@ -317,7 +322,7 @@ export default class TerminalView implements View, TerminalContext {
           this.echo(value);
           this.print(candidates.join("  "));
           if (this._shellEl.isConnected) {
-            this._terminalDiv.scrollIntoView({ block: "end" });
+            this.scrollToBottom();
           }
         }
       }
@@ -357,7 +362,7 @@ export default class TerminalView implements View, TerminalContext {
         this.echo(value);
         this.print(candidates.join("  "));
         if (this._shellEl.isConnected) {
-          this._terminalDiv.scrollIntoView({ block: "end" });
+          this.scrollToBottom();
         }
       }
     }
@@ -432,7 +437,9 @@ export default class TerminalView implements View, TerminalContext {
       ) {
         return;
       }
-      if (!window.getSelection()?.toString()) input.focus();
+      if (!window.getSelection()?.toString()) {
+        input.focus({ preventScroll: true });
+      }
     });
 
     this._terminalDiv.append(this._promptEl, input);
