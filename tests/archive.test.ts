@@ -5,8 +5,10 @@ import {
   ALL_ARCHIVE_ENTRIES,
   ARCHIVED_BUILDS,
   EARLY_ROOTS,
+  findArchiveEntryByPath,
 } from "../src/data/archive";
 import { buildArchiveView } from "../src/views/normal/archiveView";
+import { VirtualFS } from "../src/virtualFS";
 
 describe("Archive dataset", () => {
   it("contains exact 6 archived builds + 3 early roots = 9 items with no lang repo", () => {
@@ -51,6 +53,17 @@ describe("Archive dataset", () => {
     );
     expect(helpVeteranam?.stack).toEqual(["PHP", "Laravel", "Filament", "SQL"]);
   });
+
+  it("maps every archive & early-roots entry path to a real read.md file in VirtualFS", () => {
+    const fs = new VirtualFS();
+    for (const entry of ALL_ARCHIVE_ENTRIES) {
+      expect(fs.isDir(entry.path)).toBe(true);
+      expect(fs.isFile(`${entry.path}/read.md`)).toBe(true);
+      expect(findArchiveEntryByPath(entry.path)).toBe(entry);
+      expect(findArchiveEntryByPath(`${entry.path}/`)).toBe(entry);
+    }
+    expect(findArchiveEntryByPath("/archive/does-not-exist")).toBeUndefined();
+  });
 });
 
 describe("buildArchiveView()", () => {
@@ -76,9 +89,31 @@ describe("buildArchiveView()", () => {
     expect(quoteRow.textContent).toContain("Completed");
     expect(quoteRow.textContent).not.toContain("Live");
     const quoteLinks = Array.from(quoteRow.querySelectorAll("a"));
-    expect(quoteLinks).toHaveLength(1);
-    expect(quoteLinks[0].href).toBe("https://github.com/Denys1209/QuoteCraft");
-    expect(quoteLinks[0].href).not.toContain("vercel");
+    expect(quoteLinks).toHaveLength(2);
+    expect(quoteLinks[0].className).toBe("archive-row-link");
+    expect(quoteLinks[0].getAttribute("href")).toBe("#/archive/quote-craft");
+    expect(quoteLinks[1].className).toBe("archive-repo-link");
+    expect(quoteLinks[1].href).toBe("https://github.com/Denys1209/QuoteCraft");
+    expect(quoteLinks[1].href).not.toContain("vercel");
+
+    const allRows = Array.from(
+      panel.querySelectorAll<HTMLLIElement>(".archive-row"),
+    );
+    expect(allRows).toHaveLength(ALL_ARCHIVE_ENTRIES.length);
+    for (const [index, row] of allRows.entries()) {
+      const entry = ALL_ARCHIVE_ENTRIES[index];
+      const rowLink =
+        row.querySelector<HTMLAnchorElement>("a.archive-row-link");
+      const repoLink = row.querySelector<HTMLAnchorElement>(
+        "a.archive-repo-link",
+      );
+      expect(rowLink).not.toBeNull();
+      expect(rowLink?.getAttribute("href")).toBe(`#${encodeURI(entry.path)}`);
+      expect(rowLink?.textContent).toBe(entry.name);
+      expect(repoLink).not.toBeNull();
+      expect(repoLink?.href).toBe(entry.repoUrl);
+      expect(rowLink?.contains(repoLink as Node)).toBe(false);
+    }
 
     const backLink =
       panel.querySelector<HTMLAnchorElement>(".archive-back-chip");
@@ -282,5 +317,55 @@ describe("App archive routing and navbar", () => {
 
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "4" }));
     expect(cvClickSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("renders archived project detail pages with Markdown, GitHub header link, breadcrumbs, and title", async () => {
+    location.hash = "#/archive/quote-craft";
+    app.start();
+
+    await vi.waitFor(() => {
+      expect(root.querySelector(".markdown")).not.toBeNull();
+    });
+
+    expect(document.title).toBe("quote-craft — Denys Ilchenko");
+    expect(
+      root
+        .querySelector('nav.navbar a[href="#/archive"]')
+        ?.getAttribute("aria-current"),
+    ).toBe("page");
+    expect(root.querySelector(".breadcrumbs")?.textContent).toBe(
+      "~/home/archive/quote-craft",
+    );
+
+    const repoLink = root.querySelector<HTMLAnchorElement>(
+      ".tui-panel-repo-link",
+    );
+    expect(repoLink).not.toBeNull();
+    expect(repoLink?.href).toBe("https://github.com/Denys1209/QuoteCraft");
+    expect(repoLink?.textContent).toContain("GitHub");
+
+    // Navigate to an Early Roots detail page
+    location.hash = "#/archive/early-roots/artificial-life";
+    window.dispatchEvent(new Event("hashchange"));
+
+    await vi.waitFor(() => {
+      expect(root.querySelector(".breadcrumbs")?.textContent).toBe(
+        "~/home/archive/early-roots/artificial-life",
+      );
+    });
+
+    expect(document.title).toBe("artificial-life — Denys Ilchenko");
+    expect(
+      root
+        .querySelector('nav.navbar a[href="#/archive"]')
+        ?.getAttribute("aria-current"),
+    ).toBe("page");
+    const rootsRepoLink = root.querySelector<HTMLAnchorElement>(
+      ".tui-panel-repo-link",
+    );
+    expect(rootsRepoLink).not.toBeNull();
+    expect(rootsRepoLink?.href).toBe(
+      "https://github.com/Denys1209/Artifical_life",
+    );
   });
 });

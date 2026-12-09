@@ -182,6 +182,14 @@ export default class App {
       document.title = slug
         ? `${slug} — Denys Ilchenko`
         : "Projects — Denys Ilchenko";
+    } else if (this.path.startsWith("/archive/")) {
+      const rest = this.path.startsWith("/archive/early-roots/")
+        ? this.path.slice("/archive/early-roots/".length)
+        : this.path.slice("/archive/".length);
+      const slug = rest.replace(/\.md$/i, "").split("/")[0];
+      document.title = slug
+        ? `${slug} — Denys Ilchenko`
+        : "Archive — Denys Ilchenko";
     } else {
       const label = this.path.slice(1).replace(/\.md$/i, "");
       document.title = label

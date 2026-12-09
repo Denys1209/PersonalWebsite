@@ -74,7 +74,12 @@ function buildArchiveRow(
   branchEl.className = "archive-tree-branch";
   branchEl.setAttribute("aria-hidden", "true");
   branchEl.textContent = isLast ? "└─" : "├─";
-  nameEl.append(branchEl, entry.name);
+
+  const rowLink = document.createElement("a");
+  rowLink.className = "archive-row-link";
+  rowLink.href = `#${encodeURI(entry.path)}`;
+  rowLink.textContent = entry.name;
+  nameEl.append(branchEl, rowLink);
 
   const detailEl = document.createElement("div");
   detailEl.className = "archive-detail";
