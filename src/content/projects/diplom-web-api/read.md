@@ -39,6 +39,19 @@ _Dynamic `POST /api/v1/{Resource}/GetAll` endpoint supporting pagination, multi-
 
 ---
 
+## My Specific Contributions
+
+As **Team Lead & Backend Architect**, I owned the backend architecture, data layer, contract pipeline, and engineering coordination across the 5-person team:
+
+- **Clean Architecture & Solution Layers:** Designed and wired the multi-project backend (`Domain`, `Application`, `Application.Repositories`, `EfPersistence`, `Infrastructure`, `Dtos`, `WebApi`) alongside `.NET Aspire` (`AppHost` and `ServiceDefaults`) and custom `RelationControllerModelConvention`.
+- **32 Versioned REST Controllers:** Implemented the `/api/v1/` endpoint surface covering tours, hotels, amenities, locations, bookings, user auth, and reviews, backed by the shared `FilterPagination` dynamic filtering, sorting, and pagination engine.
+- **PostgreSQL & EF Core Schema:** Modeled domain entities, many-to-many join tables, EF Core configurations, automatic startup migrations (`Npgsql`), and test data generation.
+- **TypeGen C# → TypeScript DTOs:** Configured TypeGen contract generation (`Diplom-2024-step/AppDtos`) so the Next.js customer frontend and admin panel consume synchronized TypeScript types.
+- **Testcontainers & Unit Test Suite:** Built the automated test suite spanning **68 unit test files** (`xUnit`, `FluentAssertions`, `Moq`, `FakeItEasy`) and **34 integration test files** running against ephemeral PostgreSQL containers via `Testcontainers.PostgreSql` and GitHub Actions CI.
+- **Cross-Functional Team Coordination:** Led 3 web designers and 2 software engineers through Azure DevOps and GitHub, coordinating API reviews, Next.js admin panel integration (`admin-panel-diplom`), and Azure deployment.
+
+---
+
 ## Architecture
 
 ```mermaid

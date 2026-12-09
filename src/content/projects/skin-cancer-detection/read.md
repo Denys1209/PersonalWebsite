@@ -24,6 +24,15 @@ Early visual screening of skin lesions can encourage timely medical consultation
 
 ---
 
+## Dataset, Evaluation & Limitations
+
+- **Custom Healthy-Skin Dataset (6,000 Images):** Curated, cleaned, and published [Skin Images Dataset (`dentef/skinimages`)](https://www.kaggle.com/datasets/dentef/skinimages) on Kaggle containing **6,000 non-cancerous skin images** to supply balanced negative examples against public dermatology lesion datasets.
+- **8 Binary TensorFlow Lite CNNs:** Trained **8 independent binary CNN classifiers** (one per target lesion category) in TensorFlow/Keras and exported them as `.tflite` models for offline, on-device execution via `tflite_flutter`.
+- **Evaluation Status:** Standardized held-out malignant-class **Recall (Sensitivity), Specificity, and F1-score benchmarks** across unified, deduplicated test splits are **pending formal re-evaluation**; only verified dataset size (6,000 healthy images) and deployed model count (8 binary TFLite CNNs) are reported until standardized evaluation metrics are recorded.
+- **Non-Diagnostic Research Disclaimer:** Built strictly as an academic research prototype for the 2024 All-Ukrainian Research Paper Competition; it is **not** clinically validated or certified for medical diagnosis and must not replace examination by a qualified dermatologist.
+
+---
+
 ## Architecture & Project Structure
 
 ```text

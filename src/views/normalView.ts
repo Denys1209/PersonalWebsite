@@ -1,17 +1,23 @@
 import type App from "../app";
-import { PROJECTS } from "../data/profile";
+import { HOME_COUNTS, PROFILE, PROJECTS } from "../data/profile";
 import { renderMarkdown } from "../lib/markdown";
 import { renderMermaid } from "../lib/mermaid";
 import { buildBreadcrumbs } from "./normal/breadcrumbs";
-import { buildHomeHero, enhanceSkillLists } from "./normal/homeHero";
+import { buildHomeHero } from "./normal/homeHero";
+import {
+  buildArchiveLinkBar,
+  buildFeaturedProjectsSection,
+  buildJourneySection,
+  buildSectionHead,
+  buildSkillsSection,
+} from "./normal/homeSections";
 import { buildChildCards } from "./normal/projectGrid";
 import { buildStatusBar } from "./normal/statusBar";
 import type { View } from "./view";
 
 function createDirHeading(dir: string): HTMLHeadingElement {
   const heading = document.createElement("h1");
-  heading.className = "tui-dir-heading";
-  heading.classList.add("sr-only");
+  heading.className = "tui-dir-heading sr-only";
   const segment = dir.split("/").filter(Boolean).pop() ?? "Home";
   heading.textContent = segment.charAt(0).toUpperCase() + segment.slice(1);
   return heading;
@@ -87,19 +93,13 @@ export default class NormalView implements View {
   private async render(path: string) {
     const seq = ++this.renderSeq;
     const { fs } = this._app;
+    const isHome = path === "/";
     const dir = fs.isDir(path) ? path : fs.parent(path);
     const mdPath = fs.isFile(path)
       ? path
       : (dir === "/" ? "" : dir) + "/read.md";
 
     const rawMd = fs.isFile(mdPath) ? fs.read(mdPath) : undefined;
-    const cards = buildChildCards(fs, dir);
-
-    let markdownEl: HTMLElement | null = null;
-    if (rawMd !== undefined) {
-      markdownEl = await renderMarkdown(rawMd);
-      if (seq !== this.renderSeq) return;
-    }
 
     const panel = document.createElement("section");
     panel.className = "tui-panel";
@@ -109,76 +109,108 @@ export default class NormalView implements View {
 
     const meta = document.createElement("span");
     meta.className = "tui-panel-meta";
-    const lineCount = rawMd ? rawMd.split(/\r?\n/).length : 0;
-    const isProjectsDir = dir === "/projects";
-    const noun = isProjectsDir
-      ? cards?.count === 1
-        ? "project"
-        : "projects"
-      : cards?.count === 1
-        ? "item"
-        : "items";
-    const detail =
-      cards && !markdownEl ? `${cards.count} ${noun}` : `${lineCount} lines`;
-    meta.textContent =
-      cards && !markdownEl
-        ? `DIR · ${detail}`
-        : `FILE · ${mdPath.split("/").pop() ?? "read.md"}`;
-
-    const projectMatch = dir.match(/^\/projects\/([^/]+)$/);
-    const projectRepoUrl = projectMatch
-      ? PROJECTS[projectMatch[1]]?.repo
-      : undefined;
 
     const headerActions = document.createElement("div");
     headerActions.className = "tui-panel-header-actions";
-    if (projectRepoUrl) {
-      const repoLink = document.createElement("a");
-      repoLink.className = "tui-panel-repo-link";
-      repoLink.href = projectRepoUrl;
-      repoLink.target = "_blank";
-      repoLink.rel = "noopener noreferrer";
-      repoLink.setAttribute("aria-label", "View source code on GitHub");
-      const repoGlyph = document.createElement("span");
-      repoGlyph.className = "tui-cta-glyph";
-      repoGlyph.setAttribute("aria-hidden", "true");
-      repoGlyph.textContent = "[↗]";
-      repoLink.append(repoGlyph, " GitHub");
-      headerActions.append(repoLink);
-    }
-    headerActions.append(meta);
-
-    header.append(buildBreadcrumbs(path), headerActions);
 
     const body = document.createElement("div");
     body.className = "tui-panel-body";
 
-    if (path === "/") {
-      const projectCount = fs
-        .list("/projects")
-        .filter((name) => name !== "read.md").length;
-      body.append(
-        buildHomeHero(projectCount, () => this._app.setMode("terminal")),
-      );
-    }
-    if (cards && !markdownEl) {
-      body.append(createDirHeading(dir), cards.grid);
-      const dirFooter = document.createElement("div");
-      dirFooter.className = "tui-panel-footer";
-      const displayDir = dir === "/" ? "~" : `~${dir}`;
-      dirFooter.textContent = `-- ${cards.count} ${noun} in ${displayDir} --`;
-      body.append(dirFooter);
-    }
-    if (markdownEl) {
-      if (path === "/") {
-        enhanceSkillLists(markdownEl);
+    let detail: string;
+    let markdownEl: HTMLElement | null = null;
+
+    if (isHome) {
+      meta.textContent = `${HOME_COUNTS.featured} FEATURED · ${HOME_COUNTS.archive} ARCHIVE · README.MD`;
+      detail = `${HOME_COUNTS.featured} featured · ${HOME_COUNTS.archive} archive`;
+
+      const featuredCards = buildChildCards(fs, "/projects", {
+        headingTag: "h3",
+      });
+      const journeySection = await buildJourneySection(rawMd);
+      if (seq !== this.renderSeq) return;
+
+      body.append(buildHomeHero());
+      if (featuredCards) {
+        body.append(buildFeaturedProjectsSection(featuredCards.grid));
       }
-      body.append(markdownEl);
-    }
-    if (cards && markdownEl && dir !== "/") {
-      body.append(cards.grid);
+      body.append(
+        journeySection,
+        buildSkillsSection(PROFILE.skills),
+        buildArchiveLinkBar(HOME_COUNTS.archiveSummary),
+      );
+    } else {
+      const cards = buildChildCards(fs, dir, { headingTag: "h2" });
+
+      if (rawMd !== undefined) {
+        markdownEl = await renderMarkdown(rawMd);
+        if (seq !== this.renderSeq) return;
+      }
+
+      const lineCount = rawMd ? rawMd.split(/\r?\n/).length : 0;
+      const isProjectsDir = dir === "/projects";
+      const noun = isProjectsDir
+        ? cards?.count === 1
+          ? "project"
+          : "projects"
+        : cards?.count === 1
+          ? "item"
+          : "items";
+      detail =
+        cards && !markdownEl ? `${cards.count} ${noun}` : `${lineCount} lines`;
+      meta.textContent =
+        cards && !markdownEl
+          ? `DIR · ${detail}`
+          : `FILE · ${mdPath.split("/").pop() ?? "read.md"}`;
+
+      const projectMatch = dir.match(/^\/projects\/([^/]+)$/);
+      const projectRepoUrl = projectMatch
+        ? PROJECTS[projectMatch[1]]?.repo
+        : undefined;
+
+      if (projectRepoUrl) {
+        const repoLink = document.createElement("a");
+        repoLink.className = "tui-panel-repo-link";
+        repoLink.href = projectRepoUrl;
+        repoLink.target = "_blank";
+        repoLink.rel = "noopener noreferrer";
+        repoLink.setAttribute("aria-label", "View source code on GitHub");
+        const repoGlyph = document.createElement("span");
+        repoGlyph.className = "tui-cta-glyph";
+        repoGlyph.setAttribute("aria-hidden", "true");
+        repoGlyph.textContent = "[↗]";
+        repoLink.append(repoGlyph, " GitHub");
+        headerActions.append(repoLink);
+      }
+
+      if (cards && !markdownEl) {
+        if (isProjectsDir) {
+          body.append(
+            buildSectionHead(
+              "Featured Projects",
+              "~/projects · 5 flagship builds · systems, AI & full-stack",
+              { headingTag: "h1" },
+            ),
+          );
+        } else {
+          body.append(createDirHeading(dir));
+        }
+        body.append(cards.grid);
+        const dirFooter = document.createElement("div");
+        dirFooter.className = "tui-panel-footer";
+        const displayDir = dir === "/" ? "~" : `~${dir}`;
+        dirFooter.textContent = `-- ${cards.count} ${noun} in ${displayDir} --`;
+        body.append(dirFooter);
+      }
+      if (markdownEl) {
+        body.append(markdownEl);
+      }
+      if (cards && markdownEl) {
+        body.append(cards.grid);
+      }
     }
 
+    headerActions.append(meta);
+    header.append(buildBreadcrumbs(path), headerActions);
     panel.append(header, body);
 
     const { bar, scrollPctEl } = buildStatusBar(path, detail, () =>
