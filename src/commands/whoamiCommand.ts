@@ -82,7 +82,15 @@ export default class WhoamiCommand extends Command {
     githubLink.rel = "noopener noreferrer";
     githubLink.textContent = PROFILE.githubDisplay;
 
-    contactValue.append(emailLink, sep, githubLink);
+    const sep2 = document.createTextNode(" | ");
+
+    const linkedinLink = document.createElement("a");
+    linkedinLink.href = PROFILE.linkedinUrl;
+    linkedinLink.target = "_blank";
+    linkedinLink.rel = "noopener noreferrer";
+    linkedinLink.textContent = "LinkedIn";
+
+    contactValue.append(emailLink, sep, githubLink, sep2, linkedinLink);
     contactRow.append(contactLabel, contactValue);
     card.append(contactRow);
 

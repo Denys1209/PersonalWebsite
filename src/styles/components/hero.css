@@ -89,18 +89,18 @@
 .tui-cta-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  gap: 0.3rem;
   margin-block-start: 0.35rem;
 }
 
 .tui-cta-chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.28rem;
-  padding: 0.26rem 0.54rem;
+  gap: 0.2rem;
+  padding: 0.24rem 0.42rem;
   min-block-size: 28px;
   font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-size: 0.72rem;
   line-height: 1.3;
   white-space: nowrap;
   color: var(--term-fg);
