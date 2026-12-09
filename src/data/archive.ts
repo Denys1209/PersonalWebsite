@@ -9,6 +9,7 @@ export interface ArchiveSummarySegment {
 
 export interface ArchiveEntry {
   id: string;
+  path: string;
   year: string;
   name: string;
   category: ArchiveCategory;
@@ -36,6 +37,7 @@ export const ARCHIVE_FILTERS: readonly ArchiveFilterOption[] = [
 export const ARCHIVED_BUILDS: readonly ArchiveEntry[] = [
   {
     id: "quote-craft",
+    path: "/archive/quote-craft",
     year: "2026",
     name: "quote-craft",
     category: "web",
@@ -47,6 +49,7 @@ export const ARCHIVED_BUILDS: readonly ArchiveEntry[] = [
   },
   {
     id: "diplom-website",
+    path: "/archive/diplom-website",
     year: "2024–2025",
     name: "diplom-website",
     category: "web",
@@ -63,6 +66,7 @@ export const ARCHIVED_BUILDS: readonly ArchiveEntry[] = [
   },
   {
     id: "web-api-for-hikka",
+    path: "/archive/web-api-for-hikka",
     year: "2024–2025",
     name: "web-api-for-hikka",
     category: "web",
@@ -74,6 +78,7 @@ export const ARCHIVED_BUILDS: readonly ArchiveEntry[] = [
   },
   {
     id: "language-of-programming",
+    path: "/archive/language-of-programming",
     year: "2022–2023",
     name: "language-of-programming",
     category: "systems",
@@ -85,6 +90,7 @@ export const ARCHIVED_BUILDS: readonly ArchiveEntry[] = [
   },
   {
     id: "pd280-manager-studio",
+    path: "/archive/pd280-manager-studio",
     year: "2024",
     name: "pd280-manager-studio",
     category: "systems",
@@ -96,6 +102,7 @@ export const ARCHIVED_BUILDS: readonly ArchiveEntry[] = [
   },
   {
     id: "help-veteranam",
+    path: "/archive/help-veteranam",
     year: "2025",
     name: "help-veteranam",
     category: "web",
@@ -110,6 +117,7 @@ export const ARCHIVED_BUILDS: readonly ArchiveEntry[] = [
 export const EARLY_ROOTS: readonly ArchiveEntry[] = [
   {
     id: "artificial-life",
+    path: "/archive/early-roots/artificial-life",
     year: "2021",
     name: "artificial-life",
     category: "roots",
@@ -120,6 +128,7 @@ export const EARLY_ROOTS: readonly ArchiveEntry[] = [
   },
   {
     id: "country-game",
+    path: "/archive/early-roots/country-game",
     year: "2021",
     name: "country-game",
     category: "roots",
@@ -130,6 +139,7 @@ export const EARLY_ROOTS: readonly ArchiveEntry[] = [
   },
   {
     id: "tropico-console",
+    path: "/archive/early-roots/tropico-console",
     year: "2020",
     name: "tropico-console",
     category: "roots",
@@ -144,3 +154,12 @@ export const ALL_ARCHIVE_ENTRIES: readonly ArchiveEntry[] = [
   ...ARCHIVED_BUILDS,
   ...EARLY_ROOTS,
 ];
+
+const ARCHIVE_ENTRIES_BY_PATH = new Map<string, ArchiveEntry>(
+  ALL_ARCHIVE_ENTRIES.map((entry) => [entry.path, entry]),
+);
+
+export function findArchiveEntryByPath(path: string): ArchiveEntry | undefined {
+  const normalized = path.replace(/\/+$/, "");
+  return ARCHIVE_ENTRIES_BY_PATH.get(normalized);
+}
