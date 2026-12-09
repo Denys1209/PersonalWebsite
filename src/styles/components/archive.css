@@ -1,0 +1,459 @@
+@layer views {
+  .archive-panel-body {
+    gap: 1.55rem;
+  }
+
+  /* ---- Archive Overview Banner & Filter Bar ------------------------ */
+
+  .archive-banner {
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-subtle);
+    padding: 1rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    min-inline-size: 0;
+  }
+
+  .archive-prompt {
+    font-size: 0.82rem;
+    line-height: 1.4;
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .archive-prompt-user {
+    color: var(--term-green);
+    font-weight: 600;
+  }
+
+  .archive-prompt-cwd {
+    color: var(--term-blue);
+    font-weight: 600;
+  }
+
+  .archive-prompt-cmd {
+    color: var(--text-primary);
+  }
+
+  .archive-prompt-cursor {
+    display: inline-block;
+    margin-inline-start: 0.25rem;
+    color: var(--term-green);
+    animation: tui-cursor-blink 1.05s steps(1, end) infinite;
+  }
+
+  .archive-banner-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.45rem 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .archive-title {
+    margin: 0;
+    font-size: clamp(1.1rem, 2.2vw, 1.35rem);
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text-primary);
+    text-wrap: balance;
+  }
+
+  .archive-subtitle,
+  .archive-section-sub {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+  }
+
+  .archive-desc {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    line-height: 1.55;
+    max-inline-size: 72ch;
+    text-wrap: pretty;
+  }
+
+  .archive-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    padding-block-start: 0.55rem;
+    border-block-start: 1px dashed var(--border-strong);
+  }
+
+  .archive-filter-chip {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    color: var(--term-fg);
+    font-family: inherit;
+    font-size: 0.78rem;
+    line-height: 1.35;
+    min-block-size: 1.85rem;
+    padding: 0.25rem 0.65rem;
+    cursor: pointer;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .archive-filter-chip:hover {
+    background: var(--bg-hover);
+    border-color: var(--term-blue);
+    color: var(--text-primary);
+  }
+
+  .archive-filter-chip[aria-pressed="true"] {
+    background: rgba(63, 185, 80, 0.14);
+    border-color: var(--term-green);
+    border-block-end: 2px solid var(--term-green);
+    color: var(--term-green-bright);
+    font-weight: 700;
+  }
+
+  /* ---- Section Headers --------------------------------------------- */
+
+  .archive-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    min-inline-size: 0;
+  }
+
+  .archive-section[hidden] {
+    display: none;
+  }
+
+  .archive-section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4rem 0.75rem;
+    flex-wrap: wrap;
+    border-block-end: 1px dashed var(--border-strong);
+    padding-block-end: 0.45rem;
+  }
+
+  .archive-section-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--term-green);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .archive-section-title::before {
+    content: "## ▸";
+    color: var(--text-secondary);
+    font-weight: 400;
+  }
+
+  .archive-section-title--roots {
+    color: var(--accent-purple);
+  }
+
+  /* ---- Directory Table & Rows -------------------------------------- */
+
+  .archive-dir-box,
+  .archive-roots-box {
+    background: var(--bg-canvas);
+    container: archive-table / inline-size;
+    min-inline-size: 0;
+  }
+
+  .archive-dir-box {
+    border: 1px solid var(--border-subtle);
+  }
+
+  .archive-roots-box {
+    border: 1px dashed var(--border-strong);
+  }
+
+  .archive-dir-header {
+    background: var(--bg-elevated);
+    border-block-end: 1px solid var(--border-subtle);
+    padding: 0.45rem 0.85rem;
+    display: grid;
+    grid-template-columns: 5.8rem 14.5rem minmax(0, 1fr) auto;
+    gap: 0.65rem;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+  }
+
+  .archive-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .archive-row {
+    display: grid;
+    grid-template-columns: 5.8rem 14.5rem minmax(0, 1fr) auto;
+    gap: 0.5rem 0.65rem;
+    align-items: start;
+    padding: 0.75rem 0.85rem;
+    font-size: 0.84rem;
+    transition:
+      background-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+
+  .archive-row:where(:has(~ .archive-row:not([hidden]))) {
+    border-block-end: 1px dashed var(--border-subtle);
+  }
+
+  .archive-row:hover {
+    background: var(--bg-elevated);
+    box-shadow: inset 3px 0 0 var(--term-blue);
+  }
+
+  .archive-roots-box .archive-row:hover {
+    box-shadow: inset 3px 0 0 var(--accent-purple);
+  }
+
+  .archive-row[hidden] {
+    display: none;
+  }
+
+  .archive-year {
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.78rem;
+    padding-block-start: 0.08rem;
+  }
+
+  .archive-name {
+    font-weight: 700;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  .archive-tree-branch {
+    color: var(--border-strong);
+    font-weight: 400;
+    margin-inline-end: 0.3rem;
+  }
+
+  .archive-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-inline-size: 0;
+  }
+
+  .archive-summary {
+    margin: 0;
+    color: var(--term-fg);
+    font-size: 0.82rem;
+    line-height: 1.52;
+    max-inline-size: 72ch;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+
+  .archive-summary code {
+    background: rgba(88, 166, 255, 0.09);
+    border: 1px solid var(--border-strong);
+    border-radius: 3px;
+    padding: 0.04rem 0.3rem;
+    color: var(--text-code);
+    font-size: 0.86em;
+  }
+
+  .archive-pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  .archive-stack-pill {
+    display: inline-block;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    line-height: 1.4;
+    padding: 0.06rem 0.4rem;
+  }
+
+  .archive-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+
+  .archive-status-pill {
+    padding: 0.08rem 0.4rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    border: 1px solid;
+  }
+
+  .archive-status-pill--completed {
+    color: var(--accent-cyan);
+    background: rgba(57, 197, 207, 0.08);
+    border-color: rgba(57, 197, 207, 0.35);
+  }
+
+  .archive-status-pill--archived {
+    color: var(--text-secondary);
+    background: rgba(139, 148, 158, 0.08);
+    border-color: rgba(139, 148, 158, 0.32);
+  }
+
+  .archive-repo-link {
+    display: inline-block;
+    min-block-size: 1.55rem;
+    padding-block: 0.12rem;
+    line-height: 1.35;
+    color: var(--term-blue);
+    text-decoration: none;
+    border-block-end: 1px dotted rgba(88, 166, 255, 0.5);
+    transition:
+      color 0.15s ease,
+      border-color 0.15s ease;
+  }
+
+  .archive-repo-link:hover,
+  .archive-repo-link:focus-visible {
+    color: var(--text-code);
+    border-block-end-color: var(--term-blue);
+  }
+
+  /* ---- Early Roots Accents ----------------------------------------- */
+
+  .archive-roots-note {
+    margin: 0;
+    padding: 0.68rem 0.85rem;
+    border-block-end: 1px dashed var(--border-subtle);
+    background: rgba(22, 27, 34, 0.55);
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .archive-roots-year {
+    display: inline-block;
+    color: var(--accent-purple);
+    background: rgba(163, 113, 247, 0.08);
+    border: 1px solid rgba(163, 113, 247, 0.35);
+    padding: 0.06rem 0.42rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---- Back to Featured Footer Bar --------------------------------- */
+
+  .archive-back-bar {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    padding: 0.7rem 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.55rem 0.75rem;
+    flex-wrap: wrap;
+    font-size: 0.82rem;
+  }
+
+  .archive-back-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-block-size: 1.85rem;
+    padding: 0.28rem 0.6rem;
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-strong);
+    color: var(--term-fg);
+    font-size: 0.78rem;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .archive-back-chip:hover,
+  .archive-back-chip:focus-visible {
+    background: var(--bg-hover);
+    border-color: var(--term-green);
+    color: var(--term-green-bright);
+  }
+
+  .archive-back-glyph {
+    color: var(--term-green);
+    font-weight: 600;
+  }
+
+  /* ---- Container-Driven Responsive Collapse ------------------------ */
+
+  @container archive-table (inline-size < 740px) {
+    .archive-dir-header {
+      display: none;
+    }
+
+    .archive-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.38rem;
+    }
+
+    .archive-actions {
+      padding-block-start: 0.15rem;
+    }
+  }
+
+  /* ---- Touch Target Sizing on Coarse Pointers ---------------------- */
+
+  @media (pointer: coarse) {
+    .archive-filter-chip,
+    .archive-repo-link,
+    .archive-back-chip {
+      min-block-size: 2.25rem;
+    }
+  }
+
+  /* ---- Reduced Motion & Forced Colors Support ---------------------- */
+
+  @media (prefers-reduced-motion: reduce) {
+    .archive-filter-chip,
+    .archive-row,
+    .archive-repo-link,
+    .archive-back-chip {
+      transition: none;
+    }
+
+    .archive-prompt-cursor {
+      animation: none;
+      opacity: 1;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .archive-filter-chip[aria-pressed="true"] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+      border-color: Highlight;
+    }
+
+    .archive-row:hover {
+      outline: 1px solid Highlight;
+      outline-offset: -1px;
+    }
+  }
+}

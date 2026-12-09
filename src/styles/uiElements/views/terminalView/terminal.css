@@ -6,9 +6,11 @@
   }
 
   .terminal {
+    position: relative;
     flex: 1;
     min-height: 0;
     overflow-y: auto;
+    overscroll-behavior: contain;
     scrollbar-color: var(--border-strong) var(--bg-canvas);
     scrollbar-width: thin;
     padding: 1rem 1.15rem 2.5rem;
@@ -194,6 +196,312 @@
     word-break: break-word;
   }
 
+  /* ---- statusbar interactive exit chip ----------------------------- */
+
+  .tui-status-exit {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--term-green);
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-strong);
+    padding: 0.04rem 0.45rem;
+    cursor: pointer;
+    line-height: 1.4;
+    white-space: nowrap;
+    transition:
+      border-color 0.15s ease,
+      background 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .tui-status-exit:hover,
+  .tui-status-exit:focus-visible {
+    border-color: var(--border-accent);
+    background: var(--bg-hover);
+    color: var(--text-primary);
+  }
+
+  @media (pointer: coarse) {
+    .tui-status-exit {
+      min-block-size: 28px;
+      padding: 0.12rem 0.55rem;
+    }
+  }
+
+  /* ---- cv download card -------------------------------------------- */
+
+  .terminal-cv {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+    margin: 0.45rem 0 0.75rem;
+    padding: 0.6rem 0.85rem;
+    border-left: 2px solid var(--term-green);
+    background: color-mix(in srgb, var(--term-green) 5%, transparent);
+  }
+
+  .terminal-cv-title {
+    color: var(--term-green);
+    font-weight: 700;
+  }
+
+  .terminal-cv-detail {
+    color: var(--text-secondary);
+    white-space: normal;
+  }
+
+  .terminal-cv-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--term-green);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-accent);
+    text-decoration: none;
+    transition:
+      border-color 0.15s ease,
+      background 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .terminal-cv-link:hover,
+  .terminal-cv-link:focus-visible {
+    background: var(--bg-hover);
+    color: var(--term-green-bright);
+  }
+
+  /* ---- skills matrix output ---------------------------------------- */
+
+  .terminal-skills {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    margin: 0.45rem 0 0.75rem;
+    padding: 0.65rem 0.85rem;
+    border-left: 2px solid var(--term-blue);
+    background: color-mix(in srgb, var(--term-blue) 4%, transparent);
+  }
+
+  .terminal-skills-header {
+    color: var(--term-blue);
+    font-weight: 700;
+    font-size: 0.86rem;
+  }
+
+  .terminal-skill-row {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: 0.35rem 0.75rem;
+    align-items: start;
+  }
+
+  .terminal-skill-cat {
+    color: var(--term-green);
+    font-weight: 600;
+    font-size: 0.84rem;
+  }
+
+  .terminal-skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.32rem;
+  }
+
+  .terminal-skill-pill {
+    display: inline-block;
+    padding: 0.08rem 0.42rem;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    color: var(--text-primary);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+  }
+
+  /* ---- projects & archive catalog output --------------------------- */
+
+  .terminal-catalog {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin: 0.45rem 0 0.85rem;
+  }
+
+  .terminal-catalog-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 0.65rem 0.85rem;
+    border-left: 2px solid var(--term-green);
+    background: color-mix(in srgb, var(--term-green) 4%, transparent);
+  }
+
+  .terminal-catalog-section--roots {
+    border-left-color: var(--accent-purple);
+    background: color-mix(in srgb, var(--accent-purple) 5%, transparent);
+  }
+
+  .terminal-catalog-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.35rem 0.75rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px dashed var(--border-strong);
+  }
+
+  .terminal-catalog-heading {
+    color: var(--term-green);
+    font-weight: 700;
+  }
+
+  .terminal-catalog-section--roots .terminal-catalog-heading {
+    color: var(--accent-purple);
+  }
+
+  .terminal-catalog-sub {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+  }
+
+  .terminal-catalog-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.38rem;
+    padding: 0.55rem 0.65rem;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .terminal-catalog-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.3rem 0.65rem;
+  }
+
+  .terminal-catalog-name-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+
+  .terminal-catalog-slug {
+    color: var(--term-green);
+    font-weight: 700;
+  }
+
+  .terminal-catalog-title {
+    color: var(--text-primary);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .terminal-catalog-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.76rem;
+    white-space: nowrap;
+  }
+
+  .terminal-catalog-period {
+    color: var(--text-secondary);
+  }
+
+  .terminal-status-pill {
+    padding: 0.04rem 0.34rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border: 1px solid var(--border-strong);
+  }
+
+  .terminal-status-pill--active {
+    color: var(--term-green);
+    border-color: color-mix(in srgb, var(--term-green) 45%, transparent);
+  }
+
+  .terminal-status-pill--award {
+    color: var(--accent-amber);
+    border-color: color-mix(in srgb, var(--accent-amber) 45%, transparent);
+  }
+
+  .terminal-status-pill--completed {
+    color: var(--accent-cyan);
+    border-color: color-mix(in srgb, var(--accent-cyan) 45%, transparent);
+  }
+
+  .terminal-status-pill--archived {
+    color: var(--text-secondary);
+  }
+
+  .terminal-status-pill--roots {
+    color: var(--accent-purple);
+    border-color: color-mix(in srgb, var(--accent-purple) 45%, transparent);
+  }
+
+  .terminal .terminal-catalog-summary {
+    color: var(--text-secondary);
+    font-size: 0.84rem;
+    white-space: normal;
+  }
+
+  .terminal-catalog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.15rem;
+  }
+
+  .terminal-action-btn,
+  .terminal-action-link {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1.35;
+    padding: 0.16rem 0.48rem;
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-strong);
+    color: var(--text-primary);
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      border-color 0.15s ease,
+      background 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .terminal-action-btn {
+    color: var(--term-green);
+  }
+
+  .terminal-action-link {
+    color: var(--term-blue);
+  }
+
+  .terminal-action-btn:hover,
+  .terminal-action-btn:focus-visible,
+  .terminal-action-link:hover,
+  .terminal-action-link:focus-visible {
+    border-color: var(--border-accent);
+    background: var(--bg-hover);
+    color: var(--text-primary);
+  }
+
   /* ---- cat markdown prose inside terminal -------------------------- */
 
   .terminal .markdown {
@@ -203,6 +511,15 @@
   .terminal .markdown p {
     margin: 0.75rem 0;
     white-space: normal;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tui-status-exit,
+    .terminal-cv-link,
+    .terminal-action-btn,
+    .terminal-action-link {
+      transition: none;
+    }
   }
 
   @media (max-width: 600px) {
@@ -216,6 +533,10 @@
 
     .terminal-whoami-row {
       grid-template-columns: 5.5rem 1fr;
+    }
+
+    .terminal-skill-row {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 }

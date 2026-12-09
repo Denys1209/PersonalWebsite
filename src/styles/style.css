@@ -28,9 +28,17 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  html:has(> body[data-view="terminal"]) {
+    height: 100dvh;
+    overflow: clip;
+    scrollbar-gutter: auto;
+  }
+
   body[data-view="terminal"] {
     background: var(--term-bg);
     padding: 1rem;
+    height: 100dvh;
+    overflow: clip;
   }
 
   body[data-view="normal"] {
