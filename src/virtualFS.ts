@@ -6,10 +6,12 @@ const modules = import.meta.glob("./content/**/*.md", {
 
 export class VirtualFS {
   private files = new Map<string, string>();
+  private virtualFiles = new Set<string>();
   private dirs = new Set<string>(["/"]);
   private dirIndex = new Map<string, string[]>();
 
   constructor(entries: Record<string, string> = modules) {
+    const isDefaultContent = entries === modules;
     const indexSets = new Map<string, Set<string>>([["/", new Set()]]);
 
     const addEntry = (dir: string, entry: string) => {
@@ -47,6 +49,21 @@ export class VirtualFS {
       }
     }
 
+    if (isDefaultContent) {
+      const rootSet = indexSets.get("/");
+      const rootReadme = this.files.get("/read.md");
+      if (rootSet && rootReadme !== undefined) {
+        // Expose ~/README.md in terminal listings while preserving /read.md for NormalView.
+        this.files.set("/README.md", rootReadme);
+        rootSet.delete("read.md");
+        rootSet.add("README.md");
+      }
+      if (rootSet) {
+        this.virtualFiles.add("/cv.pdf");
+        rootSet.add("cv.pdf");
+      }
+    }
+
     for (const [dir, names] of indexSets) {
       this.dirIndex.set(dir, [...names].sort());
     }
@@ -73,7 +90,7 @@ export class VirtualFS {
     return this.dirs.has(path);
   }
   public isFile(path: string) {
-    return this.files.has(path);
+    return this.files.has(path) || this.virtualFiles.has(path);
   }
   public read(path: string) {
     return this.files.get(path);

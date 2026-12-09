@@ -6,7 +6,7 @@
 
 A **Next.js + HeroUI** study platform built for **Irish Leaving Certificate English** students to quickly search literature quotes by speaker, text, or theme tags, attach personal study notes, and save favorites.
 
-> **Live Frontend:** [quote-craft-omega.vercel.app](https://quote-craft-omega.vercel.app) · **Backend API (.NET 9 + PostgreSQL):** [Denys1209/projectQuotesWebApi](https://github.com/Denys1209/projectQuotesWebApi)
+> **Source Repository:** [Denys1209/QuoteCraft](https://github.com/Denys1209/QuoteCraft) · **Backend API (.NET 9 + PostgreSQL):** [Denys1209/projectQuotesWebApi](https://github.com/Denys1209/projectQuotesWebApi)
 
 ---
 

@@ -1,12 +1,16 @@
 import type App from "../app";
+import ArchiveCommand from "../commands/archiveCommand";
 import CatCommand from "../commands/catCommand";
 import CdCommand from "../commands/cdCommand";
 import ClearCommand from "../commands/clearCommand";
 import type { default as Command, TerminalContext } from "../commands/command";
+import CvCommand from "../commands/cvCommand";
 import ExitCommand from "../commands/exitCommand";
 import HelpCommand from "../commands/helpCommand";
 import LsCommand from "../commands/lsCommand";
+import ProjectsCommand from "../commands/projectsCommand";
 import PwdCommand from "../commands/pwdCommand";
+import SkillsCommand from "../commands/skillsCommand";
 import WhoamiCommand from "../commands/whoamiCommand";
 import type { VirtualFS } from "../virtualFS";
 import type { View } from "./view";
@@ -51,6 +55,7 @@ export default class TerminalView implements View, TerminalContext {
   private _draft = "";
   private _commandQueue: Promise<void> = Promise.resolve();
   private _announceToggle = false;
+  private _abortController?: AbortController;
 
   // Outer TUI shell (.tui-shell > .tui-panel + .tui-statusbar).
   private _shellEl = document.createElement("div");
@@ -85,21 +90,29 @@ export default class TerminalView implements View, TerminalContext {
     this.listOfAvailableCommand = new Map();
 
     const cd = new CdCommand(this);
-    const clear = new ClearCommand(this);
-    const help = new HelpCommand(this, this.listOfAvailableCommand);
-    const cat = new CatCommand(this);
     const ls = new LsCommand(this);
+    const cat = new CatCommand(this);
     const pwd = new PwdCommand(this);
     const whoami = new WhoamiCommand(this);
+    const skills = new SkillsCommand(this);
+    const projects = new ProjectsCommand(this);
+    const archive = new ArchiveCommand(this);
+    const cv = new CvCommand(this);
+    const help = new HelpCommand(this, this.listOfAvailableCommand);
+    const clear = new ClearCommand(this);
     const exit = new ExitCommand(this);
 
     this.listOfAvailableCommand.set(cd.name, cd);
-    this.listOfAvailableCommand.set(clear.name, clear);
-    this.listOfAvailableCommand.set(help.name, help);
-    this.listOfAvailableCommand.set(cat.name, cat);
     this.listOfAvailableCommand.set(ls.name, ls);
+    this.listOfAvailableCommand.set(cat.name, cat);
     this.listOfAvailableCommand.set(pwd.name, pwd);
     this.listOfAvailableCommand.set(whoami.name, whoami);
+    this.listOfAvailableCommand.set(skills.name, skills);
+    this.listOfAvailableCommand.set(projects.name, projects);
+    this.listOfAvailableCommand.set(archive.name, archive);
+    this.listOfAvailableCommand.set(cv.name, cv);
+    this.listOfAvailableCommand.set(help.name, help);
+    this.listOfAvailableCommand.set(clear.name, clear);
     this.listOfAvailableCommand.set(exit.name, exit);
 
     this.build();
@@ -108,11 +121,40 @@ export default class TerminalView implements View, TerminalContext {
   // ---- View interface -------------------------------------------------
 
   public mount(root: HTMLElement): void {
+    this._abortController?.abort();
+    this._abortController = new AbortController();
+    const { signal } = this._abortController;
+
+    document.addEventListener(
+      "keydown",
+      (event) => {
+        if (
+          event.defaultPrevented ||
+          event.ctrlKey ||
+          event.metaKey ||
+          event.altKey ||
+          event.isComposing
+        ) {
+          return;
+        }
+        if (document.querySelector("dialog[open]")) {
+          return;
+        }
+        if (event.key === "Escape") {
+          event.preventDefault();
+          this.exitToNormalView();
+        }
+      },
+      { signal },
+    );
+
     root.append(this._shellEl);
     this._input.focus(); // must happen after the element is on the page
   }
 
   public unmount(): void {
+    this._abortController?.abort();
+    this._abortController = undefined;
     this._shellEl.remove();
   }
 
@@ -287,6 +329,11 @@ export default class TerminalView implements View, TerminalContext {
     if (!afterSpaceMatch) return;
 
     const [, before, token] = afterSpaceMatch;
+    if (token === "~") {
+      input.value = before + "~/";
+      return;
+    }
+
     const lastSlash = token.lastIndexOf("/");
     const dirPart = lastSlash >= 0 ? token.slice(0, lastSlash + 1) : "";
     const prefix = lastSlash >= 0 ? token.slice(lastSlash + 1) : token;
@@ -335,9 +382,13 @@ export default class TerminalView implements View, TerminalContext {
     input.setAttribute("aria-label", "Terminal command");
 
     input.addEventListener("keydown", async (event) => {
-      if (event.key === "Escape") {
+      const noModifiers =
+        !event.ctrlKey && !event.metaKey && !event.altKey && !event.isComposing;
+
+      if (noModifiers && (event.key === "Escape" || event.key === "`")) {
         event.preventDefault();
-        input.blur();
+        event.stopPropagation();
+        this.exitToNormalView();
         return;
       }
 
@@ -365,7 +416,7 @@ export default class TerminalView implements View, TerminalContext {
         return;
       }
 
-      if (event.key !== "Enter") return;
+      if (event.key !== "Enter" || event.isComposing) return;
 
       const text = input.value;
       input.value = "";
@@ -469,11 +520,33 @@ export default class TerminalView implements View, TerminalContext {
     tabKbd.textContent = "Tab";
     const histKbd = document.createElement("kbd");
     histKbd.textContent = "↑↓";
-    const exitKbd = document.createElement("kbd");
-    exitKbd.textContent = "exit";
+    const escKbd = document.createElement("kbd");
+    escKbd.textContent = "Esc";
+    const tickKbd = document.createElement("kbd");
+    tickKbd.textContent = "`";
 
-    hint.append(tabKbd, " autocomplete · ", histKbd, " history · ", exitKbd);
-    statusRight.append(hint);
+    hint.append(
+      tabKbd,
+      " autocomplete · ",
+      histKbd,
+      " history · ",
+      escKbd,
+      "/",
+      tickKbd,
+    );
+
+    const exitBtn = document.createElement("button");
+    exitBtn.type = "button";
+    exitBtn.className = "tui-status-exit";
+    exitBtn.setAttribute("aria-label", "Exit terminal view");
+    const exitGlyph = document.createElement("span");
+    exitGlyph.className = "tui-cta-glyph";
+    exitGlyph.setAttribute("aria-hidden", "true");
+    exitGlyph.textContent = "[×]";
+    exitBtn.append(exitGlyph, " exit");
+    exitBtn.addEventListener("click", () => this.exitToNormalView());
+
+    statusRight.append(hint, exitBtn);
 
     statusBar.append(statusLeft, statusRight);
     this._shellEl.append(srHeading, this._liveRegion, panel, statusBar);

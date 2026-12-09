@@ -6,7 +6,9 @@ export default class PwdCommand extends Command {
   }
 
   public execute(_args: string[]): void {
-    this.terminal.print(this.terminal.cwd);
-    this.terminal.announce?.(this.terminal.cwd);
+    const displayPath =
+      this.terminal.cwd === "/" ? "~" : `~${this.terminal.cwd}`;
+    this.terminal.print(displayPath);
+    this.terminal.announce?.(displayPath);
   }
 }
