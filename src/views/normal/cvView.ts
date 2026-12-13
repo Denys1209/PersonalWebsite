@@ -1,5 +1,10 @@
 import "../../styles/components/cv.css";
-import { CV_VARIANT_ORDER, CV_VARIANTS, type CvVariant } from "../../data/cv";
+import {
+  CV_VARIANT_ORDER,
+  CV_VARIANTS,
+  type CvVariant,
+  PDF_VIEWER_FRAGMENT,
+} from "../../data/cv";
 import { buildBreadcrumbs } from "./breadcrumbs";
 
 export interface CvViewResult {
@@ -159,12 +164,84 @@ export function buildCvView(
   const frame = document.createElement("iframe");
   frame.className = "cv-frame";
 
-  const mobileHint = document.createElement("p");
-  mobileHint.className = "cv-mobile-hint";
-  mobileHint.textContent =
-    "Tip: On mobile browsers that don't display inline PDFs, use [↓] download pdf or [↗] open in new tab above.";
+  // Mobile CV Preview Card (shown on < 640px where inline PDF iframes break)
+  const mobileCard = document.createElement("div");
+  mobileCard.className = "cv-mobile-card";
+  mobileCard.dataset.cvMobileCard = "";
 
-  viewerShell.append(viewerBar, frame, mobileHint);
+  const mobileHead = document.createElement("div");
+  mobileHead.className = "cv-mobile-card-head";
+  const mobileKicker = document.createElement("span");
+  mobileKicker.className = "cv-mobile-card-kicker";
+  mobileKicker.textContent = "MOBILE PDF SUMMARY";
+  const mobileTitle = document.createElement("h2");
+  mobileTitle.className = "cv-mobile-card-title";
+  mobileTitle.dataset.cvMobileTitle = "";
+  mobileHead.append(mobileKicker, mobileTitle);
+
+  const mobileMeta = document.createElement("dl");
+  mobileMeta.className = "cv-mobile-meta";
+
+  const makeMetaRow = (label: string, attrName: string) => {
+    const dt = document.createElement("dt");
+    dt.className = "cv-mobile-meta-key";
+    dt.textContent = label;
+    const dd = document.createElement("dd");
+    dd.className = "cv-mobile-meta-val";
+    dd.dataset[attrName] = "";
+    mobileMeta.append(dt, dd);
+    return dd;
+  };
+
+  const mobileFilename = makeMetaRow("file", "cvMobileFilename");
+  const mobilePages = makeMetaRow("pages", "cvMobilePages");
+  const mobileFormat = makeMetaRow("format", "cvMobileFormat");
+  const mobileAudience = makeMetaRow("audience", "cvMobileAudience");
+
+  const mobileHighlightsWrap = document.createElement("div");
+  mobileHighlightsWrap.className = "cv-mobile-highlights-wrap";
+  const mobileHighlightsLabel = document.createElement("p");
+  mobileHighlightsLabel.className = "cv-mobile-highlights-label";
+  mobileHighlightsLabel.textContent = "Key highlights";
+  const mobileHighlights = document.createElement("ul");
+  mobileHighlights.className = "cv-mobile-highlights";
+  mobileHighlights.setAttribute("role", "list");
+  mobileHighlights.dataset.cvMobileHighlights = "";
+  mobileHighlightsWrap.append(mobileHighlightsLabel, mobileHighlights);
+
+  const mobileActions = document.createElement("div");
+  mobileActions.className = "cv-mobile-actions";
+
+  const mobileDownloadBtn = makeActionChip(
+    "↓",
+    "Download PDF",
+    initialDoc.url,
+    {
+      primary: true,
+      download: initialDoc.filename,
+    },
+  );
+  mobileDownloadBtn.classList.add("cv-mobile-action-btn");
+  mobileDownloadBtn.dataset.cvMobileAction = "download";
+
+  const mobileOpenTabBtn = makeActionChip(
+    "↗",
+    "Open PDF in New Tab",
+    initialDoc.url,
+    { external: true },
+  );
+  mobileOpenTabBtn.classList.add("cv-mobile-action-btn");
+  mobileOpenTabBtn.dataset.cvMobileAction = "open";
+
+  mobileActions.append(mobileDownloadBtn, mobileOpenTabBtn);
+  mobileCard.append(
+    mobileHead,
+    mobileMeta,
+    mobileHighlightsWrap,
+    mobileActions,
+  );
+
+  viewerShell.append(viewerBar, frame, mobileCard);
 
   const applyVariant = (variantId: CvVariant, notify: boolean) => {
     activeVariant = variantId;
@@ -184,8 +261,29 @@ export function buildCvView(
 
     viewerFile.textContent = `~/${doc.filename}`;
     viewerBadge.textContent = doc.shortLabel;
-    frame.src = doc.url;
+    frame.src = `${doc.url}${PDF_VIEWER_FRAGMENT}`;
     frame.title = doc.iframeTitle;
+
+    mobileTitle.textContent = doc.shortLabel;
+    mobileFilename.textContent = doc.filename;
+    mobilePages.textContent = doc.pages;
+    mobileFormat.textContent = doc.format;
+    mobileAudience.textContent = doc.audience;
+    mobileHighlights.replaceChildren(
+      ...doc.highlights.map((item) => {
+        const li = document.createElement("li");
+        li.className = "cv-mobile-highlight-item";
+        const marker = document.createElement("span");
+        marker.className = "cv-mobile-highlight-marker";
+        marker.setAttribute("aria-hidden", "true");
+        marker.textContent = "›";
+        li.append(marker, item);
+        return li;
+      }),
+    );
+    mobileDownloadBtn.href = doc.url;
+    mobileDownloadBtn.download = doc.filename;
+    mobileOpenTabBtn.href = doc.url;
 
     if (notify) {
       liveRegion.textContent = `Switched to ${doc.shortLabel} (${doc.filename}).`;

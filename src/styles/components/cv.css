@@ -182,21 +182,156 @@
     background: #1c2128;
   }
 
-  .cv-mobile-hint {
+  /* ---- Mobile CV Preview Card (< 640px) ---------------------------- */
+
+  .cv-mobile-card {
+    display: none;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 1rem;
+    background: var(--bg-canvas);
+    min-inline-size: 0;
+  }
+
+  .cv-mobile-card-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .cv-mobile-card-kicker {
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent-cyan);
+    font-weight: 600;
+  }
+
+  .cv-mobile-card-title {
     margin: 0;
-    padding: 0.55rem 0.85rem;
-    border-block-start: 1px dashed var(--border-subtle);
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text-primary);
+    text-wrap: balance;
+  }
+
+  .cv-mobile-meta {
+    margin: 0;
+    padding: 0.75rem 0.85rem;
     background: var(--bg-elevated);
-    color: var(--text-secondary);
-    font-size: 0.76rem;
+    border: 1px solid var(--border-subtle);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.45rem 0.85rem;
+    font-size: 0.8rem;
     line-height: 1.45;
+  }
+
+  .cv-mobile-meta-key {
+    color: var(--tok-key);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .cv-mobile-meta-key::after {
+    content: ":";
+    color: var(--text-secondary);
+  }
+
+  .cv-mobile-meta-val {
+    margin: 0;
+    color: var(--text-primary);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .cv-mobile-highlights-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .cv-mobile-highlights-label {
+    margin: 0;
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+    font-weight: 600;
+  }
+
+  .cv-mobile-highlights {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .cv-mobile-highlight-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: var(--term-fg);
+    text-wrap: pretty;
+  }
+
+  .cv-mobile-highlight-marker {
+    color: var(--term-green);
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .cv-mobile-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding-block-start: 0.25rem;
+  }
+
+  .cv-mobile-action-btn {
+    inline-size: 100%;
+    min-block-size: 44px;
+    justify-content: center;
+    padding: 0.6rem 0.9rem;
+    font-size: 0.84rem;
+    white-space: normal;
+    text-align: center;
+  }
+
+  @media (max-width: 639.98px) {
+    .cv-actions {
+      display: none;
+    }
+
+    .cv-switcher {
+      inline-size: 100%;
+    }
+
+    .cv-switch-btn {
+      min-block-size: 44px;
+      flex: 1 1 100%;
+      justify-content: flex-start;
+    }
+
+    .cv-frame {
+      display: none;
+    }
+
+    .cv-mobile-card {
+      display: flex;
+    }
   }
 
   /* ---- Touch Target Sizing on Coarse Pointers ---------------------- */
 
   @media (pointer: coarse) {
     .cv-switch-btn {
-      min-block-size: 2.35rem;
+      min-block-size: 44px;
     }
 
     .cv-frame {
@@ -207,7 +342,8 @@
   /* ---- Reduced Motion & Forced Colors Support ---------------------- */
 
   @media (prefers-reduced-motion: reduce) {
-    .cv-switch-btn {
+    .cv-switch-btn,
+    .cv-mobile-action-btn {
       transition: none;
     }
 
@@ -222,6 +358,10 @@
       outline: 2px solid Highlight;
       outline-offset: -2px;
       border-color: Highlight;
+    }
+
+    .cv-mobile-meta {
+      border-color: CanvasText;
     }
   }
 }
