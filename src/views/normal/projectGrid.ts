@@ -41,7 +41,7 @@ function buildVisualFrame(preview: ProjectVisualPreview): HTMLElement {
   bar.className = "visual-frame-bar";
 
   const barLeft = document.createElement("span");
-  if (preview.type === "chat") {
+  if (preview.type === "image") {
     barLeft.className = "visual-frame-title";
     const dots = document.createElement("span");
     dots.className = "visual-dots";
@@ -60,111 +60,69 @@ function buildVisualFrame(preview: ProjectVisualPreview): HTMLElement {
   barRight.textContent = preview.frameMeta;
   bar.append(barLeft, barRight);
 
+  if (preview.type === "image") {
+    const mediaWrap = document.createElement("div");
+    mediaWrap.className = "visual-media";
+
+    const img = document.createElement("img");
+    img.className = "visual-img";
+    const base = import.meta.env.BASE_URL.endsWith("/")
+      ? import.meta.env.BASE_URL
+      : `${import.meta.env.BASE_URL}/`;
+    img.src = `${base}${preview.src.replace(/^\/+/, "")}`;
+    img.alt = preview.alt;
+    img.width = preview.width;
+    img.height = preview.height;
+    img.decoding = "async";
+    if (preview.isLcp) {
+      img.setAttribute("fetchpriority", "high");
+    } else {
+      img.loading = "lazy";
+    }
+    mediaWrap.append(img);
+
+    if (preview.archNodes && preview.archNodes.length > 0) {
+      const archStrip = document.createElement("div");
+      archStrip.className = "arch-strip arch-strip--media";
+      preview.archNodes.forEach((node, idx) => {
+        if (idx > 0) {
+          const arrow = document.createElement("span");
+          arrow.setAttribute("aria-hidden", "true");
+          arrow.textContent = "→";
+          archStrip.append(arrow);
+        }
+        const badge = document.createElement("span");
+        badge.className = node.accent
+          ? "arch-node arch-node--accent"
+          : "arch-node";
+        badge.textContent = node.label;
+        archStrip.append(badge);
+      });
+      mediaWrap.append(archStrip);
+    }
+
+    frame.append(bar, mediaWrap);
+    return frame;
+  }
+
   const body = document.createElement("div");
   body.className = "visual-body";
 
-  if (preview.type === "chat") {
-    const chatRow = document.createElement("div");
-    chatRow.className = "mock-chat-row";
-
-    const sidebar = document.createElement("div");
-    sidebar.className = "mock-sidebar";
-    preview.threads.forEach((thread, idx) => {
-      const item = document.createElement("span");
-      if (idx === 0) {
-        item.className = "active-thread";
-        item.textContent = `▸ ${thread}`;
-      } else {
-        item.textContent = thread;
-      }
-      sidebar.append(item);
-    });
-
-    const msg = document.createElement("div");
-    msg.className = "mock-msg";
-
-    const userLabel = document.createElement("span");
-    userLabel.className = "term-dim";
-    userLabel.textContent = "User:";
-
-    const assistantLabel = document.createElement("span");
-    assistantLabel.className = "term-ok";
-    assistantLabel.textContent = "Gemma 4:";
-
-    const math = document.createElement("span");
-    math.className = "math-rendered";
-    math.textContent = preview.mathFormula;
-
-    const slopeVar = document.createElement("em");
-    slopeVar.textContent = preview.assistantSlopeVar;
-
-    msg.append(
-      userLabel,
-      ` ${preview.userPrompt}`,
-      document.createElement("br"),
-      assistantLabel,
-      ` ${preview.assistantPrefix}`,
-      math,
-      " where slope ",
-      slopeVar,
-      preview.assistantSuffix,
-    );
-
-    chatRow.append(sidebar, msg);
-
-    const archStrip = document.createElement("div");
-    archStrip.className = "arch-strip";
-    preview.archNodes.forEach((node, idx) => {
-      if (idx > 0) {
-        const arrow = document.createElement("span");
-        arrow.setAttribute("aria-hidden", "true");
-        arrow.textContent = "→";
-        archStrip.append(arrow);
-      }
-      const badge = document.createElement("span");
-      badge.className = node.accent
-        ? "arch-node arch-node--accent"
-        : "arch-node";
-      badge.textContent = node.label;
-      archStrip.append(badge);
-    });
-
-    body.append(chatRow, archStrip);
-  } else if (preview.type === "metrics") {
-    const grid = document.createElement("div");
-    grid.className = "ml-mini-grid";
-    for (const cell of preview.cells) {
-      const box = document.createElement("div");
-      box.className = "ml-cell";
-      const val = document.createElement("span");
-      val.className = "ml-val";
-      val.textContent = cell.value;
-      const lbl = document.createElement("span");
-      lbl.className = "ml-lbl";
-      lbl.textContent = cell.label;
-      box.append(val, lbl);
-      grid.append(box);
-    }
-    body.append(grid);
-  } else {
-    const pre = document.createElement("div");
-    pre.className = "term-preview-line";
-    preview.lines.forEach((line, idx) => {
-      if (idx > 0) pre.append(document.createElement("br"));
-      if (line.prefix) {
-        const prefixEl = document.createElement("span");
-        if (line.prefixTone) prefixEl.className = `term-${line.prefixTone}`;
-        prefixEl.textContent = line.prefix;
-        pre.append(prefixEl, line.text);
-      } else {
-        const textEl = document.createElement("span");
-        if (line.lineTone) textEl.className = `term-${line.lineTone}`;
-        textEl.textContent = line.text;
-        pre.append(textEl);
-      }
-    });
-    body.append(pre);
+  const grid = document.createElement("div");
+  grid.className = "ml-mini-grid";
+  for (const cell of preview.cells) {
+    const box = document.createElement("div");
+    box.className = "ml-cell";
+    const val = document.createElement("span");
+    val.className = "ml-val";
+    val.textContent = cell.value;
+    const lbl = document.createElement("span");
+    lbl.className = "ml-lbl";
+    lbl.textContent = cell.label;
+    box.append(val, lbl);
+    grid.append(box);
   }
+  body.append(grid);
 
   frame.append(bar, body);
   return frame;
