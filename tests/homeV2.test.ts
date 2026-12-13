@@ -47,6 +47,7 @@ describe("Home V2 profile & featured lineup", () => {
       hero.querySelectorAll<HTMLAnchorElement>(".tui-cta-bar a.tui-cta-chip"),
     );
     expect(chips).toHaveLength(5);
+    expect(chips[0].classList.contains("tui-cta-chip--primary")).toBe(true);
     expect(chips.map((c) => c.getAttribute("href"))).toEqual([
       "#/projects",
       expect.stringContaining(".pdf"),
@@ -134,6 +135,19 @@ describe("Home V2 profile & featured lineup", () => {
       "projects/diplom-web-api/swagger-overview.webp",
     );
     expect(diplomImg?.getAttribute("loading")).toBe("lazy");
+    expect(
+      cards[3].querySelector(".visual-media--light-surface"),
+    ).not.toBeNull();
+
+    expect(cards[1].querySelector(".visual-frame--metrics")).not.toBeNull();
+    expect(cards[4].querySelector(".visual-frame--metrics")).not.toBeNull();
+
+    expect(cards[0].querySelector(".card-title-arrow")).toBeNull();
+    for (const secondaryCard of cards.slice(1)) {
+      const arrow = secondaryCard.querySelector(".card-title-arrow");
+      expect(arrow?.textContent).toBe("→");
+      expect(arrow?.getAttribute("aria-hidden")).toBe("true");
+    }
 
     expect(cards[4].textContent).toContain("6,000");
     expect(cards[4].textContent).toContain("8 Binary");
@@ -188,6 +202,18 @@ describe("NormalView ~/home and #/projects routes", () => {
     expect(bodyChildren[0].classList.contains("tui-hero")).toBe(true);
     expect(bodyChildren[1].id).toBe("projects");
     expect(bodyChildren[2].id).toBe("readme");
+    const milestonePeriods = Array.from(
+      bodyChildren[2].querySelectorAll(
+        ".journey-rail .journey-milestone-period",
+      ),
+    ).map((el) => el.textContent);
+    expect(milestonePeriods).toEqual([
+      "2020–2021",
+      "2022–2024",
+      "2024–2025",
+      "2024–2026",
+      "2026–Present",
+    ]);
     expect(bodyChildren[3].querySelector(".section-title")?.textContent).toBe(
       "Technical Skills",
     );

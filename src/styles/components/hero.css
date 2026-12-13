@@ -127,17 +127,27 @@
 }
 
 .tui-cta-chip--primary {
-  background: rgba(63, 185, 80, 0.12);
-  border-color: rgba(63, 185, 80, 0.55);
-  color: var(--term-green-bright);
-  font-weight: 600;
+  background: var(--term-green);
+  border-color: var(--term-green);
+  color: var(--bg-canvas);
+  font-weight: 700;
+}
+
+.tui-cta-chip--primary .tui-cta-glyph {
+  color: var(--bg-canvas);
+  font-weight: 700;
 }
 
 .tui-cta-chip--primary:hover,
 .tui-cta-chip--primary:focus-visible {
-  background: rgba(63, 185, 80, 0.22);
-  border-color: var(--term-green);
-  color: var(--text-code);
+  background: var(--term-green-bright);
+  border-color: var(--term-green-bright);
+  color: var(--bg-canvas);
+}
+
+.tui-cta-chip--primary:hover .tui-cta-glyph,
+.tui-cta-chip--primary:focus-visible .tui-cta-glyph {
+  color: var(--bg-canvas);
 }
 
 /* ---- Neofetch Right Column Spec Card ------------------------------- */
@@ -198,8 +208,8 @@
 
 .tui-spec-row {
   display: grid;
-  grid-template-columns: 6.5rem minmax(0, 1fr);
-  gap: 0.45rem;
+  grid-template-columns: 13ch minmax(0, 1fr);
+  gap: 0.25rem 0.95rem;
   align-items: baseline;
 }
 
@@ -274,15 +284,16 @@
   color: var(--text-secondary);
 }
 
-/* ---- My Journey Prose Box ------------------------------------------ */
+/* ---- My Journey Prose Box & Milestone Rail ------------------------- */
 
 .readme-box {
   background: var(--bg-canvas);
   border: 1px solid var(--border-subtle);
   padding: 1.1rem 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+  gap: 1.15rem 1.45rem;
+  align-items: start;
   min-inline-size: 0;
 }
 
@@ -290,10 +301,11 @@
   color: var(--term-fg);
   font-size: 0.85rem;
   line-height: 1.6;
-  max-width: 72ch;
+  max-width: 68ch;
   display: flex;
   flex-direction: column;
   gap: 0.7rem;
+  min-inline-size: 0;
 }
 
 .readme-prose p {
@@ -304,6 +316,109 @@
 .readme-prose strong {
   color: var(--accent-amber);
   font-weight: 600;
+}
+
+.journey-rail {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  padding: 0.85rem 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-inline-size: 0;
+}
+
+.journey-rail-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 0.65rem;
+  flex-wrap: wrap;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px dashed var(--border-strong);
+}
+
+.journey-rail-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--term-green);
+}
+
+.journey-rail-meta {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.journey-milestones {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.journey-milestone {
+  position: relative;
+  padding-inline-start: 1rem;
+  padding-block-end: 0.68rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.journey-milestone:last-child {
+  padding-block-end: 0;
+}
+
+.journey-milestone::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0.34rem;
+  width: 7px;
+  height: 7px;
+  background: var(--term-blue);
+  border: 1px solid var(--bg-elevated);
+}
+
+.journey-milestone:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 3px;
+  inset-block-start: 0.85rem;
+  inset-block-end: 0.1rem;
+  width: 1px;
+  background: var(--border-strong);
+}
+
+.journey-milestone--current::before {
+  background: var(--term-green);
+}
+
+.journey-milestone-period {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--term-blue);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+
+.journey-milestone--current .journey-milestone-period {
+  color: var(--term-green);
+}
+
+.journey-milestone-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.35;
+}
+
+.journey-milestone-detail {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
 }
 
 /* ---- Technical Skills & Archive Link Bar --------------------------- */
@@ -379,6 +494,11 @@
     font-size: clamp(0.42rem, 2.35vw, 0.68rem);
   }
 
+  .readme-box {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
   .tui-skill-row {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.4rem;
@@ -396,10 +516,18 @@
 
 @media (max-width: 600px) {
   .tui-spec-row {
-    grid-template-columns: 6rem minmax(0, 1fr);
+    grid-template-columns: 13ch minmax(0, 1fr);
+    gap: 0.25rem 0.9rem;
   }
 
   .readme-box {
     padding: 0.95rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .tui-cta-chip--primary {
+    border-color: Highlight;
+    outline: 1px solid Highlight;
   }
 }
