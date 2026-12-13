@@ -76,7 +76,7 @@ describe("Home V2 profile & featured lineup", () => {
       "Co. Mayo, Ireland (Remote / Relocate)",
       "Immediate / Summer 2027",
       "QQI L5 Cloud · 589/625 CAO",
-      ".NET · TypeScript · Python · Flutter",
+      ".NET · TypeScript · Python · Cloud",
       "2nd National AI · Infomatrix Silver",
     ]);
   });
@@ -105,19 +105,35 @@ describe("Home V2 profile & featured lineup", () => {
     ]);
 
     expect(cards[0].classList.contains("tui-card--lead")).toBe(true);
-    expect(cards[0].textContent).toContain("hookes-law-lab");
-    expect(cards[0].textContent).toContain("F = −kx");
+    const aiChatImg =
+      cards[0].querySelector<HTMLImageElement>("img.visual-img");
+    expect(aiChatImg?.getAttribute("src")).toContain(
+      "projects/ai-chat/chat-ui.webp",
+    );
+    expect(aiChatImg?.getAttribute("fetchpriority")).toBe("high");
+    expect(cards[0].textContent).toContain("Python gRPC");
     expect(
       cards[0]
         .querySelector('a[href*="youtube.com/watch?v=ekQtCD5E190"]')
         ?.textContent?.trim(),
     ).toContain("[demo series ↗]");
 
-    expect(cards[2].textContent).toContain("agent-trace.gif (15s demo)");
-    expect(cards[2].textContent).toContain("trace.jsonl");
+    const aiAgentImg =
+      cards[2].querySelector<HTMLImageElement>("img.visual-img");
+    expect(aiAgentImg?.getAttribute("src")).toContain(
+      "projects/ai-agent/agent-demo.gif",
+    );
+    expect(aiAgentImg?.getAttribute("loading")).toBe("lazy");
     expect(
       Array.from(cards[2].querySelectorAll("a")).map((a) => a.textContent),
     ).not.toContain("[demo video ↗]");
+
+    const diplomImg =
+      cards[3].querySelector<HTMLImageElement>("img.visual-img");
+    expect(diplomImg?.getAttribute("src")).toContain(
+      "projects/diplom-web-api/swagger-overview.webp",
+    );
+    expect(diplomImg?.getAttribute("loading")).toBe("lazy");
 
     expect(cards[4].textContent).toContain("6,000");
     expect(cards[4].textContent).toContain("8 Binary");
@@ -140,11 +156,13 @@ describe("Home V2 profile & featured lineup", () => {
       expect(footerLinks.length).toBeGreaterThan(0);
       for (const link of footerLinks) {
         expect(link.classList.contains("card-link")).toBe(false);
-        expect(link.textContent).not.toContain("[case study →]");
-        expect(link.getAttribute("target")).toBe("_blank");
+        if (link.getAttribute("href")?.startsWith("http")) {
+          expect(link.getAttribute("target")).toBe("_blank");
+        } else {
+          expect(link.getAttribute("href")).toBe(`#/projects/${slug}`);
+        }
         expect(link.closest("a.card-link")).toBeNull();
       }
-      expect(card.textContent).not.toContain("[case study →]");
     });
   });
 });
@@ -200,7 +218,9 @@ describe("NormalView ~/home and #/projects routes", () => {
     expect(
       root.querySelectorAll("article.tui-card h2.card-title > a.card-link"),
     ).toHaveLength(5);
-    expect(root.textContent).not.toContain("[case study →]");
+    expect(
+      root.querySelectorAll("article.tui-card img.visual-img"),
+    ).toHaveLength(3);
   });
 });
 
