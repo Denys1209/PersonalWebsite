@@ -215,6 +215,33 @@
   min-inline-size: 0;
 }
 
+.visual-media {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  background: var(--bg-canvas);
+  min-inline-size: 0;
+}
+
+.visual-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 225px;
+  object-fit: cover;
+  object-position: top left;
+  background: var(--bg-canvas);
+}
+
+.tui-card--lead .visual-img {
+  max-height: 240px;
+}
+
+.arch-strip--media {
+  padding: 0.4rem 0.55rem;
+  background: #141922;
+}
+
 .arch-strip {
   display: flex;
   align-items: center;

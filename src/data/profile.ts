@@ -43,33 +43,21 @@ export interface ProjectLink {
 
 export type ProjectVisualPreview =
   | {
-      type: "chat";
+      type: "image";
       frameTitle: string;
       frameMeta: string;
-      threads: readonly string[];
-      userPrompt: string;
-      assistantPrefix: string;
-      mathFormula: string;
-      assistantSlopeVar: string;
-      assistantSuffix: string;
-      archNodes: readonly { label: string; accent?: boolean }[];
+      src: string;
+      alt: string;
+      width: number;
+      height: number;
+      isLcp?: boolean;
+      archNodes?: readonly { label: string; accent?: boolean }[];
     }
   | {
       type: "metrics";
       frameTitle: string;
       frameMeta: string;
       cells: readonly { value: string; label: string }[];
-    }
-  | {
-      type: "terminal";
-      frameTitle: string;
-      frameMeta: string;
-      lines: readonly {
-        prefix?: string;
-        prefixTone?: "info" | "warn" | "ok";
-        text: string;
-        lineTone?: "info" | "warn" | "ok";
-      }[];
     };
 
 export interface ProjectConfig {
@@ -104,11 +92,11 @@ export const PROFILE: DeveloperProfile = {
   availability: "Immediate / Summer 2027",
   education: "QQI L5 Cloud · 589/625 CAO",
   status: "Open to work & internships",
-  focus: ".NET · TypeScript · Python · Flutter",
+  focus: ".NET · TypeScript · Python · Cloud",
   awards: "2nd National AI · Infomatrix Silver",
-  coreStack: "C#, Python, TypeScript, Next.js, Flutter",
+  coreStack: "C#, Python, TypeScript, Next.js, PostgreSQL",
   terminalStack:
-    "C# / .NET · TypeScript · Python · Flutter · PostgreSQL · Azure",
+    "C# / .NET · TypeScript · Python · PostgreSQL · Azure",
   email: "dentef767@gmail.com",
   githubUrl: "https://github.com/Denys1209",
   githubDisplay: "github.com/Denys1209",
@@ -147,13 +135,12 @@ export const PROFILE: DeveloperProfile = {
       ],
     },
     {
-      category: "Frontend & Mobile",
+      category: "Frontend",
       items: [
         "TypeScript",
         "Next.js",
         "React",
         "Tailwind CSS",
-        "Flutter / Dart",
       ],
     },
     {
@@ -199,15 +186,14 @@ export const PROJECTS: Record<string, ProjectConfig> = {
       "Gemma 4",
     ],
     visualPreview: {
-      type: "chat",
-      frameTitle: "clean-chat-ui.webp",
+      type: "image",
+      frameTitle: "ai-chat · live capture",
       frameMeta: "100% local · Gemma 4",
-      threads: ["hookes-law-lab", "grpc-streaming", "vision-ocr-test"],
-      userPrompt: "Derive spring force from graph.",
-      assistantPrefix: "By Hooke's Law, ",
-      mathFormula: "F = −kx",
-      assistantSlopeVar: "k",
-      assistantSuffix: " = 14.2 N/m...",
+      src: "projects/ai-chat/chat-ui.webp",
+      alt: "Local AI Web Chat Next.js interface displaying a live Gemma 4 response on gRPC streaming vs REST APIs",
+      width: 1024,
+      height: 640,
+      isLcp: true,
       archNodes: [
         { label: "Next.js SSE" },
         { label: ".NET 9 API" },
@@ -216,6 +202,11 @@ export const PROJECTS: Record<string, ProjectConfig> = {
       ],
     },
     footerLinks: [
+      {
+        label: "[case study →]",
+        href: "#/projects/ai-chat",
+        srSuffix: "for ai-chat",
+      },
       {
         label: "[demo series ↗]",
         href: "https://www.youtube.com/watch?v=ekQtCD5E190&list=PLaiCi9FUe9uI&index=9",
@@ -251,7 +242,7 @@ export const PROJECTS: Record<string, ProjectConfig> = {
     stackPills: ["Flutter", "Dart", "Firebase", "Google Maps"],
     visualPreview: {
       type: "metrics",
-      frameTitle: "eco-map-ui.webp",
+      frameTitle: "awards & impact",
       frameMeta: "Flutter · Firebase",
       cells: [
         { value: "Silver", label: "Infomatrix UA" },
@@ -288,30 +279,13 @@ export const PROJECTS: Record<string, ProjectConfig> = {
     ],
     stackPills: ["Python", "gRPC", "ChromaDB", "Gemma 4"],
     visualPreview: {
-      type: "terminal",
-      frameTitle: "agent-trace.gif (15s demo)",
+      type: "image",
+      frameTitle: "ai-agent · live run",
       frameMeta: "gRPC · ChromaDB",
-      lines: [
-        {
-          prefix: "[step 1]",
-          prefixTone: "info",
-          text: ' search_code("SSE cancel") → 3 hits',
-        },
-        {
-          prefix: "[step 2]",
-          prefixTone: "info",
-          text: ' edit_file("StreamHandler.cs")',
-        },
-        {
-          prefix: "Allow write inside workspace? [y/N]:",
-          prefixTone: "warn",
-          text: " y",
-        },
-        {
-          text: "✓ Applied · logged to trace.jsonl",
-          lineTone: "ok",
-        },
-      ],
+      src: "projects/ai-agent/agent-demo.gif",
+      alt: "Animated terminal session of Local AI Code Agent running list_files and ChromaDB semantic_search over local Gemma 4 gRPC",
+      width: 960,
+      height: 560,
     },
     footerLinks: [
       {
@@ -344,14 +318,13 @@ export const PROJECTS: Record<string, ProjectConfig> = {
       "Azure",
     ],
     visualPreview: {
-      type: "metrics",
-      frameTitle: "aspire-dashboard.webp",
-      frameMeta: "Azure App Service",
-      cells: [
-        { value: "32", label: "API Controllers" },
-        { value: "100+", label: "xUnit / TC Tests" },
-        { value: "5", label: "Team Led" },
-      ],
+      type: "image",
+      frameTitle: "AnytourApi.WebApi · Swagger",
+      frameMeta: "32 Controllers · 100+ Tests",
+      src: "projects/diplom-web-api/swagger-overview.webp",
+      alt: "OpenAPI 3.0 Swagger UI for AnytourApi.WebApi v1 showing versioned ASP.NET Core 8 REST endpoints",
+      width: 1024,
+      height: 640,
     },
     footerLinks: [
       {
@@ -383,7 +356,7 @@ export const PROJECTS: Record<string, ProjectConfig> = {
     stackPills: ["Flutter", "Dart", "TensorFlow Lite", "Python"],
     visualPreview: {
       type: "metrics",
-      frameTitle: "flutter-mobile-ui.webp",
+      frameTitle: "dataset & architecture",
       frameMeta: "8 TFLite CNNs",
       cells: [
         { value: "6,000", label: "Kaggle Images" },

@@ -6,6 +6,8 @@
 
 A fully local AI agent that answers questions about a code repository and can create files in it. It runs [Gemma 4](https://ai.google.dev/gemma) through `llama-cpp-python`, exposed over gRPC, with a Python agent loop on top. No cloud API is involved, so your code never leaves your machine.
 
+![Local AI-Agent live ChromaDB and Gemma 4 terminal demo](projects/ai-agent/agent-demo.gif)
+
 ## Features
 
 - **Local model over gRPC:** Gemma 4 (GGUF) served by `server.py`, with both a single-response and a token-streaming RPC.
