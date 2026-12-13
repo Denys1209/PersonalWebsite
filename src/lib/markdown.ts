@@ -1,6 +1,6 @@
 import { Marked, Renderer } from "marked";
 import { escapeHtml, highlightCode } from "./highlight";
-import { wireZoomableImage } from "./lightbox";
+import { isBadgeImage, wireZoomableImage } from "./lightbox";
 
 const ALLOWED_TAGS = new Set([
   "a",
@@ -205,16 +205,81 @@ renderer.code = ({ text, lang }) => {
 
 const markdownParser = new Marked({ renderer });
 
+function isImageTable(table: HTMLTableElement): boolean {
+  const contentImages = Array.from(
+    table.querySelectorAll<HTMLImageElement>("td img"),
+  ).filter((img) => !isBadgeImage(img));
+  return contentImages.length >= 2;
+}
+
+function getTableLabel(table: HTMLTableElement): string {
+  let prev = table.previousElementSibling;
+  while (prev) {
+    if (/^H[1-4]$/.test(prev.tagName)) {
+      const heading = prev.textContent?.trim();
+      if (heading) return `${heading} table`;
+    }
+    prev = prev.previousElementSibling;
+  }
+  return "Scrollable table";
+}
+
+function normalizeCalloutBlockquotes(root: HTMLElement): void {
+  for (const p of Array.from(root.querySelectorAll("blockquote > p"))) {
+    if (!p.querySelector("br")) continue;
+    const groups: Node[][] = [[]];
+    for (const child of Array.from(p.childNodes)) {
+      if (
+        child.nodeType === Node.ELEMENT_NODE &&
+        (child as Element).tagName.toLowerCase() === "br"
+      ) {
+        groups.push([]);
+      } else {
+        groups[groups.length - 1].push(child);
+      }
+    }
+
+    const nonEmptyGroups = groups.filter((group) =>
+      group.some(
+        (node) =>
+          node.nodeType === Node.ELEMENT_NODE ||
+          (node.textContent ?? "").trim().length > 0,
+      ),
+    );
+    if (nonEmptyGroups.length <= 1) continue;
+
+    const frag = document.createDocumentFragment();
+    for (const group of nonEmptyGroups) {
+      const lineP = document.createElement("p");
+      lineP.className = "callout-line";
+      lineP.append(...group);
+      frag.append(lineP);
+    }
+    p.replaceWith(frag);
+  }
+}
+
 export async function renderMarkdown(markdown: string): Promise<HTMLElement> {
   const el = document.createElement("div");
   el.className = "markdown";
   const rawHtml = await markdownParser.parse(markdown);
   el.append(sanitizeHtml(rawHtml));
 
-  // Wrap tables so wide multi-column tables scroll cleanly inside TUI panels.
+  normalizeCalloutBlockquotes(el);
+
+  // Wrap tables so wide multi-column tables scroll cleanly inside TUI panels,
+  // and tag screenshot/image tables so they stack into a 1-column gallery on mobile.
   for (const table of Array.from(el.querySelectorAll("table"))) {
     const wrap = document.createElement("div");
     wrap.className = "markdown-table-wrap";
+    if (isImageTable(table)) {
+      wrap.classList.add("markdown-table-wrap--gallery");
+      table.classList.add("markdown-image-table");
+    } else {
+      wrap.tabIndex = 0;
+      wrap.setAttribute("role", "region");
+      wrap.setAttribute("aria-label", getTableLabel(table));
+    }
     table.before(wrap);
     wrap.append(table);
   }

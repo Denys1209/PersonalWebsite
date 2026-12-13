@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { destroyLightbox, wireZoomableMermaid } from "../src/lib/lightbox";
 import { renderMarkdown, sanitizeHtml } from "../src/lib/markdown";
 
 describe("renderMarkdown() XSS sanitization", () => {
@@ -129,11 +130,14 @@ describe("renderMarkdown() XSS sanitization", () => {
 
 describe("renderMarkdown() rendering features", () => {
   afterEach(() => {
+    destroyLightbox();
     vi.restoreAllMocks();
   });
 
-  it("wraps rendered <table> elements in .markdown-table-wrap", async () => {
+  it("wraps rendered data <table> elements in a keyboard-scrollable .markdown-table-wrap region", async () => {
     const md = [
+      "## API overview",
+      "",
       "| Name | Role |",
       "| ---- | ---- |",
       "| Alice | Dev |",
@@ -142,10 +146,123 @@ describe("renderMarkdown() rendering features", () => {
 
     const el = await renderMarkdown(md);
 
-    const wrap = el.querySelector(".markdown-table-wrap");
+    const wrap = el.querySelector<HTMLElement>(".markdown-table-wrap");
     expect(wrap).not.toBeNull();
+    expect(wrap?.classList.contains("markdown-table-wrap--gallery")).toBe(
+      false,
+    );
+    expect(wrap?.tabIndex).toBe(0);
+    expect(wrap?.getAttribute("role")).toBe("region");
+    expect(wrap?.getAttribute("aria-label")).toBe("API overview table");
     expect(wrap?.querySelector("table")).not.toBeNull();
     expect(wrap?.querySelectorAll("tbody tr")).toHaveLength(2);
+  });
+
+  it("detects 2-column screenshot tables as .markdown-table-wrap--gallery and .markdown-image-table", async () => {
+    const md = [
+      "| Shot A | Shot B |",
+      "| :---: | :---: |",
+      "| ![Shot A](projects/demo/a.webp) | ![Shot B](projects/demo/b.webp) |",
+      "| _Caption A_ | _Caption B_ |",
+    ].join("\n");
+
+    const el = await renderMarkdown(md);
+
+    const wrap = el.querySelector<HTMLElement>(".markdown-table-wrap");
+    expect(wrap).not.toBeNull();
+    expect(wrap?.classList.contains("markdown-table-wrap--gallery")).toBe(true);
+    expect(wrap?.hasAttribute("tabindex")).toBe(false);
+
+    const table = wrap?.querySelector("table");
+    expect(table?.classList.contains("markdown-image-table")).toBe(true);
+    expect(table?.querySelectorAll("button.tui-zoom-btn")).toHaveLength(2);
+  });
+
+  it("does not treat a data table containing badge images as a screenshot gallery table", async () => {
+    const md = [
+      "| Service | Status |",
+      "| --- | --- |",
+      "| API | ![CI](https://img.shields.io/badge/ci-passing-green) |",
+      "| Web | ![Build](https://img.shields.io/badge/build-ok-blue) |",
+    ].join("\n");
+
+    const el = await renderMarkdown(md);
+
+    const wrap = el.querySelector<HTMLElement>(".markdown-table-wrap");
+    expect(wrap?.classList.contains("markdown-table-wrap--gallery")).toBe(
+      false,
+    );
+    expect(wrap?.querySelector("table.markdown-image-table")).toBeNull();
+  });
+
+  it("splits <br>-separated callout blockquote lines into separate .callout-line paragraphs", async () => {
+    const md = [
+      "> **Overview:** Local LLM chat app.<br>",
+      "> **Role:** Full-Stack Engineer.<br>",
+      "> **Stack:** C#, Python, Next.js.",
+    ].join("\n");
+
+    const el = await renderMarkdown(md);
+    const lines = Array.from(
+      el.querySelectorAll("blockquote > p.callout-line"),
+    );
+    expect(lines).toHaveLength(3);
+    expect(lines[0].textContent).toContain("Overview:");
+    expect(lines[1].textContent).toContain("Role:");
+    expect(lines[2].textContent).toContain("Stack:");
+  });
+
+  it("wires rendered Mermaid SVGs with an accessible zoom button that opens the SVG lightbox", () => {
+    const section = document.createElement("div");
+    section.className = "markdown";
+    const heading = document.createElement("h2");
+    heading.textContent = "Architecture";
+    const mermaidEl = document.createElement("div");
+    mermaidEl.className = "mermaid";
+
+    const svgNs = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNs, "svg");
+    svg.id = "mermaid-1";
+    svg.setAttribute("viewBox", "0 0 900 220");
+    const styleEl = document.createElementNS(svgNs, "style");
+    styleEl.textContent = "#mermaid-1 .node { fill: #fff; }";
+    const rect = document.createElementNS(svgNs, "rect");
+    rect.setAttribute("width", "100");
+    rect.setAttribute("height", "50");
+    svg.append(styleEl, rect);
+    mermaidEl.append(svg);
+    section.append(heading, mermaidEl);
+    document.body.append(section);
+
+    wireZoomableMermaid(mermaidEl);
+
+    const btn = section.querySelector<HTMLButtonElement>(
+      "button.tui-mermaid-zoom-btn",
+    );
+    expect(btn).not.toBeNull();
+    expect(btn?.getAttribute("aria-haspopup")).toBe("dialog");
+    expect(btn?.getAttribute("aria-label")).toBe("Zoom Architecture diagram");
+
+    btn?.click();
+
+    const dialog = document.querySelector<HTMLDialogElement>(
+      "dialog.tui-lightbox",
+    );
+    expect(dialog).not.toBeNull();
+    expect(dialog?.open).toBe(true);
+    expect(dialog?.querySelector(".tui-lightbox-caption")?.textContent).toBe(
+      "Architecture diagram",
+    );
+    const clonedSvg = dialog?.querySelector<SVGSVGElement>(
+      ".tui-lightbox-svg-wrap svg",
+    );
+    expect(clonedSvg).not.toBeNull();
+    expect(clonedSvg?.id).toBe("lightbox-mermaid-1");
+    expect(clonedSvg?.querySelector("style")?.textContent).toContain(
+      "#lightbox-mermaid-1 .node",
+    );
+
+    section.remove();
   });
 
   it("adds loading='lazy', decoding='async', and wraps non-badge <img> in button.tui-zoom-btn", async () => {

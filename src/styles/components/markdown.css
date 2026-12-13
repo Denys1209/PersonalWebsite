@@ -1,5 +1,29 @@
 /* ---- Console-Styled Markdown Content ------------------------------- */
 
+@property --table-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --table-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes markdown-table-reveal-fade-start {
+  to {
+    --table-fade-start: var(--fade-size);
+  }
+}
+
+@keyframes markdown-table-hide-fade-end {
+  from {
+    --table-fade-end: var(--fade-size);
+  }
+}
+
 @layer components {
   .markdown {
     font-family: var(--font-mono);
@@ -127,8 +151,8 @@
 
   .markdown blockquote {
     max-width: none;
-    margin: 1.1rem 0;
-    padding: 0.75rem 1.05rem;
+    margin: 1.15rem 0;
+    padding: 0.9rem 1.15rem;
     border: 1px solid var(--border-subtle);
     border-left: 3px solid var(--term-green);
     background: var(--bg-elevated);
@@ -137,7 +161,25 @@
 
   .markdown blockquote p {
     max-width: none;
-    margin: 0.35rem 0;
+    margin: 0.55rem 0;
+    line-height: 1.68;
+  }
+
+  .markdown blockquote > :first-child {
+    margin-top: 0;
+  }
+
+  .markdown blockquote > :last-child {
+    margin-bottom: 0;
+  }
+
+  .markdown blockquote ul,
+  .markdown blockquote ol {
+    margin: 0.55rem 0 0;
+  }
+
+  .markdown blockquote li {
+    margin: 0.45rem 0;
   }
 
   .markdown p:has(> img:only-child),
@@ -155,6 +197,12 @@
     border-radius: 3px;
     padding: 0.1rem 0.36rem;
     color: var(--text-code);
+  }
+
+  .markdown h1 code,
+  .markdown h2 code,
+  .markdown h3 code {
+    white-space: nowrap;
   }
 
   .markdown .code-block {
@@ -342,10 +390,56 @@
     border: 1px solid var(--border-subtle);
   }
 
+  .markdown-table-wrap:not(.markdown-table-wrap--gallery) {
+    --fade-size: 2.5rem;
+    scroll-padding-inline: var(--fade-size);
+  }
+
+  .markdown-table-wrap:not(.markdown-table-wrap--gallery):focus-visible {
+    outline: 2px solid var(--term-green);
+    outline-offset: 2px;
+  }
+
+  @supports (animation-timeline: scroll(self inline)) {
+    .markdown-table-wrap:not(.markdown-table-wrap--gallery) {
+      mask:
+        linear-gradient(black, black) no-clip subtract,
+        linear-gradient(to right, black, transparent) 0 0 /
+        var(--table-fade-start) 100% no-repeat no-clip,
+        linear-gradient(to right, transparent, black) 100% 0 /
+        var(--table-fade-end) 100% no-repeat no-clip;
+      animation:
+        markdown-table-reveal-fade-start linear both,
+        markdown-table-hide-fade-end linear both;
+      animation-timeline: scroll(self inline);
+      animation-range:
+        0 var(--fade-size),
+        calc(100% - var(--fade-size)) 100%;
+    }
+  }
+
+  @supports not (animation-timeline: scroll(self inline)) {
+    .markdown-table-wrap:not(.markdown-table-wrap--gallery) {
+      background:
+        linear-gradient(to right, var(--bg-panel) 30%, transparent) left /
+        2.5rem 100% no-repeat local,
+        linear-gradient(to left, var(--bg-panel) 30%, transparent) right /
+        2.5rem 100% no-repeat local,
+        linear-gradient(to right, rgba(0, 0, 0, 0.45), transparent) left / 1rem
+        100% no-repeat scroll,
+        linear-gradient(to left, rgba(0, 0, 0, 0.45), transparent) right / 1rem
+        100% no-repeat scroll;
+    }
+  }
+
   .markdown table {
     width: 100%;
     border-collapse: collapse;
     font-size: 0.88rem;
+  }
+
+  .markdown-image-table {
+    table-layout: fixed;
   }
 
   .markdown th,
@@ -365,24 +459,126 @@
     text-align: left;
   }
 
+  @media (max-width: 639px) {
+    .markdown-table-wrap--gallery {
+      overflow-x: visible;
+      border: 0;
+    }
+
+    .markdown-image-table {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .markdown-image-table thead,
+    .markdown-image-table tbody,
+    .markdown-image-table tr {
+      display: contents;
+    }
+
+    .markdown-image-table th,
+    .markdown-image-table td {
+      display: block;
+      width: 100%;
+      text-align: left;
+    }
+
+    .markdown-image-table td {
+      border-top: 0;
+    }
+
+    .markdown-image-table th:nth-child(1),
+    .markdown-image-table td:nth-child(1) {
+      order: 1;
+    }
+
+    .markdown-image-table th:nth-child(2),
+    .markdown-image-table td:nth-child(2) {
+      order: 2;
+    }
+
+    .markdown-image-table th:nth-child(3),
+    .markdown-image-table td:nth-child(3) {
+      order: 3;
+    }
+
+    .markdown-image-table th:nth-child(n + 2) {
+      margin-top: 0.9rem;
+    }
+
+    .markdown-image-table td img,
+    .markdown-image-table td .tui-zoom-btn,
+    .markdown-image-table td .tui-zoom-btn > img {
+      width: 100%;
+      margin: 0;
+    }
+  }
+
   /* ---- Mermaid Diagrams -------------------------------------------- */
 
   .markdown .mermaid {
+    position: relative;
     margin: 1rem 0;
     padding: 1rem;
     background: var(--bg-canvas);
     border: 1px solid var(--border-subtle);
-    overflow-x: auto;
-    scrollbar-color: var(--border-strong) var(--bg-canvas);
-    scrollbar-width: thin;
-    -webkit-overflow-scrolling: touch;
+    overflow: hidden;
+  }
+
+  .markdown .mermaid--zoomable {
+    padding: 0;
+  }
+
+  .markdown .tui-mermaid-zoom-btn {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 1rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: zoom-in;
+    text-align: center;
+    transition: background 0.15s ease;
+  }
+
+  .markdown .tui-mermaid-zoom-btn:hover,
+  .markdown .tui-mermaid-zoom-btn:focus-visible {
+    background: rgba(88, 166, 255, 0.04);
+  }
+
+  .markdown .tui-mermaid-zoom-btn:focus-visible {
+    outline: 2px solid var(--term-green);
+    outline-offset: -2px;
+  }
+
+  .markdown .tui-mermaid-zoom-hint {
+    position: absolute;
+    inset-block-start: 0.45rem;
+    inset-inline-end: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    padding: 0.1rem 0.4rem;
+    pointer-events: none;
+    transition:
+      color 0.15s ease,
+      border-color 0.15s ease;
+  }
+
+  .markdown .tui-mermaid-zoom-btn:hover .tui-mermaid-zoom-hint,
+  .markdown .tui-mermaid-zoom-btn:focus-visible .tui-mermaid-zoom-hint {
+    color: var(--term-green);
+    border-color: var(--border-accent);
   }
 
   .markdown .mermaid svg {
     display: block;
     margin: 0 auto;
-    max-width: 100%;
-    height: auto;
+    max-inline-size: 100%;
+    block-size: auto;
     filter: none;
   }
 
@@ -396,18 +592,38 @@
     filter: none;
     box-shadow: none;
   }
-
-  @media (max-width: 600px) {
-    .markdown .mermaid svg {
-      max-width: none;
-    }
-  }
 }
 
-/* Unlayered override for Mermaid's injected unlayered <svg><style> rules */
+/* Unlayered overrides for Mermaid's injected <svg><style> rules and lightbox SVG stage */
+.tui-lightbox-svg-wrap svg .edgeLabel rect,
+.tui-lightbox-svg-wrap svg .edgeLabel .labelBkg,
 #app .markdown .mermaid svg .edgeLabel rect,
 #app .markdown .mermaid svg .edgeLabel .labelBkg {
   background-color: var(--bg-canvas);
   fill: var(--bg-canvas);
   opacity: 1;
+}
+
+.tui-lightbox-stage:has(.tui-lightbox-svg-wrap:not([hidden])) {
+  display: block;
+  overflow: auto;
+}
+
+.tui-lightbox-svg-wrap {
+  display: flex;
+  justify-content: safe center;
+  align-items: safe center;
+  min-inline-size: 100%;
+  min-block-size: 100%;
+  padding: 0.5rem;
+}
+
+.tui-lightbox-svg-wrap[hidden] {
+  display: none;
+}
+
+.tui-lightbox-svg-wrap svg {
+  display: block;
+  max-inline-size: none;
+  block-size: auto;
 }

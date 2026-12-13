@@ -1,3 +1,5 @@
+import { wireZoomableMermaid } from "./lightbox";
+
 let mermaidPromise: Promise<typeof import("mermaid")["default"]> | null = null;
 
 export const MERMAID_THEME_VARIABLES = {
@@ -105,7 +107,7 @@ export function getMermaid(): Promise<typeof import("mermaid")["default"]> {
           theme: "base",
           securityLevel: "strict",
           flowchart: {
-            useMaxWidth: false,
+            useMaxWidth: true,
           },
           themeVariables: getMermaidThemeVariables(),
         });
@@ -119,6 +121,43 @@ export function getMermaid(): Promise<typeof import("mermaid")["default"]> {
   return mermaidPromise;
 }
 
+function normalizeMermaidSvg(svg: SVGSVGElement): void {
+  const existingViewBox = svg.getAttribute("viewBox");
+  const rawWidth = Number.parseFloat(svg.getAttribute("width") ?? "");
+  const rawHeight = Number.parseFloat(svg.getAttribute("height") ?? "");
+
+  if (
+    !existingViewBox &&
+    Number.isFinite(rawWidth) &&
+    rawWidth > 0 &&
+    Number.isFinite(rawHeight) &&
+    rawHeight > 0
+  ) {
+    svg.setAttribute("viewBox", `0 0 ${rawWidth} ${rawHeight}`);
+  }
+
+  let naturalWidth: number | null = null;
+  const viewBox = svg.getAttribute("viewBox");
+  if (viewBox) {
+    const parts = viewBox
+      .trim()
+      .split(/[\s,]+/)
+      .map(Number);
+    if (parts.length === 4 && Number.isFinite(parts[2]) && parts[2] > 0) {
+      naturalWidth = parts[2];
+    }
+  } else if (Number.isFinite(rawWidth) && rawWidth > 0) {
+    naturalWidth = rawWidth;
+  }
+
+  svg.setAttribute("width", "100%");
+  svg.removeAttribute("height");
+  svg.style.width = "100%";
+  svg.style.height = "auto";
+  svg.style.maxWidth =
+    naturalWidth !== null ? `min(100%, ${Math.round(naturalWidth)}px)` : "100%";
+}
+
 export async function renderMermaid(container: HTMLElement): Promise<void> {
   if (!container.isConnected) return;
   const nodes = container.querySelectorAll<HTMLElement>(".mermaid");
@@ -128,6 +167,13 @@ export async function renderMermaid(container: HTMLElement): Promise<void> {
     const mermaid = await getMermaid();
     if (!container.isConnected) return;
     await mermaid.run({ nodes });
+
+    for (const node of Array.from(nodes)) {
+      const svg = node.querySelector<SVGSVGElement>("svg");
+      if (!svg) continue;
+      normalizeMermaidSvg(svg);
+      wireZoomableMermaid(node);
+    }
   } catch (err) {
     console.error("Failed to render Mermaid diagram:", err);
   }
