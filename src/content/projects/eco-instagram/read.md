@@ -10,7 +10,7 @@
 > - 🥉 **Bronze Medal** — Genius Olympiad Ukraine (Junior Academy of Sciences of Ukraine, 2023)
 > - 🥈 **2nd Place (Regional Stage II)** — All-Ukrainian Research Paper Competition (Junior Academy of Sciences of Ukraine, 2023)
 
-**EcoInstagram** is a **Flutter + Firebase** mobile application that empowers citizens and municipal services to report, map, and organize cleanups of unauthorized landfills and environmental pollution points in real time.
+**EcoInstagram** is a **Flutter + Firebase** mobile app where residents pin illegal landfills and pollution spots on a shared map, upload photos, and coordinate local cleanups.
 
 ---
 

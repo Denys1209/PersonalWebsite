@@ -1,17 +1,15 @@
 ## ▸ My Journey
 
-My passion for software engineering started in the second grade when I wrote my first lines of code in Scratch. Turning pure logic into interactive software immediately hooked me. Recognizing my curiosity, my father gifted me my first Python book, launching my journey into formal programming.
+I started coding in second grade in Scratch, and my dad bought me a Python book soon after. When COVID-19 lockdowns and later the war in Ukraine pushed school online, I spent the extra time taking a software engineering diploma at **Step IT Academy** (which I finished remotely), leading a 5-person capstone team, and building competition projects in Flutter and Python.
 
-When COVID-19 lockdowns and the war in Ukraine disrupted traditional schooling, I channeled my energy into technical growth. Alongside regular school, I completed an intensive 2.5-year software engineering diploma at **Step IT Academy** in Kyiv, led a 5-person capstone engineering team, and won national-level AI and computer project awards.
-
-After relocating to Ireland in 2024, I completed the Irish Leaving Certificate in English with **589/625 CAO points** (95% Maths, 95% Physics, 88% Applied Maths) and now study Software Development with Cloud Computing (QQI Level 5) while building local AI systems and full-stack software in public.
+I moved to Ireland in 2024 and sat the Irish Leaving Certificate in English in 2026, scoring **589/625 CAO points** (95% Maths, 95% Physics, 88% Applied Maths). While waiting to meet Irish university residency requirements, I am studying Software Development with Cloud Computing (QQI Level 5) and building local AI tools and .NET web apps.
 
 ---
 
 ## :: Technical Skills
 
 - **Backend & Systems:** C# / ASP.NET Core, EF Core, Python, gRPC, PostgreSQL, REST / SSE
-- **Frontend & Mobile:** TypeScript, Next.js, React, Tailwind CSS, Flutter / Dart
+- **Frontend:** TypeScript, Next.js, React, Tailwind CSS
 - **Cloud, ML & Tooling:** Azure App Service, Azure Postgres, Docker, xUnit / Testcontainers, GitHub Actions, PyTorch / TFLite
 
 ---

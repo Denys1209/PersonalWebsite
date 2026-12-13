@@ -102,7 +102,7 @@ export const PROFILE: DeveloperProfile = {
   linkedinUrl: "https://www.linkedin.com/in/denys-ilchenko-24637b288/",
   linkedinDisplay: "linkedin.com/in/denys-ilchenko-24637b288",
   tagline:
-    "Junior Software Engineer & CS Student — building .NET / TypeScript backends, local AI systems, and developer tooling in Ireland.",
+    "Junior Software Engineer in Ireland. I build ASP.NET Core and TypeScript web apps alongside local Python/gRPC AI tools.",
   asciiBanner: [
     "██████╗ ███████╗███╗   ██╗██╗   ██╗███████╗",
     "██╔══██╗██╔════╝████╗  ██║╚██╗ ██╔╝██╔════╝",
@@ -164,7 +164,7 @@ export const PROJECTS: Record<string, ProjectConfig> = {
     statusTone: "active",
     description: [
       {
-        text: "Polyglot local multimodal chat stack bridging a Next.js SSE client, an ASP.NET Core 9 API with PostgreSQL persistence, and a custom Python gRPC inference server running Gemma 4 vision locally.",
+        text: "Private local AI chat app for text and images. A Next.js client streams over SSE from an ASP.NET Core 9 and PostgreSQL API, which talks to a Python gRPC server running Gemma 4 locally.",
       },
     ],
     proofHighlights: [
@@ -230,7 +230,7 @@ export const PROJECTS: Record<string, ProjectConfig> = {
     statusTone: "award",
     description: [
       {
-        text: "Cross-platform mobile app enabling citizens to geotag and report local pollution sites with real-time map pins, photo uploads, and municipal cleanup tracking via Firebase Auth, Firestore, and Storage.",
+        text: "Flutter and Firebase mobile app for pinning local pollution spots on a shared map, uploading photos, and organizing community cleanups (4 national awards).",
       },
     ],
     stackPills: ["Flutter", "Dart", "Firebase", "Google Maps"],

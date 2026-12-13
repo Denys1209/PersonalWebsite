@@ -14,7 +14,7 @@ A cross-platform **Flutter + TensorFlow Lite** mobile application designed to cl
 
 ## Overview
 
-Early visual screening of skin lesions can encourage timely medical consultation. This research project explored whether lightweight, on-device computer vision models can classify multiple types of skin oncological diseases without requiring cloud inference:
+This research project tested whether lightweight, on-device vision models can run skin lesion classification completely offline on a phone without cloud inference:
 
 1. **Custom Dataset Creation:** Collected, cleaned, and published a **6,000-image dataset** of healthy (non-cancerous) skin on [Kaggle](https://www.kaggle.com/datasets/dentef/skinimages) to balance negative examples against existing dermatology cancer datasets.
 2. **Multi-Model Training:** Trained **8 separate binary image classification CNN models** (one per target skin cancer class) and exported them to **TensorFlow Lite (`.tflite`)** for offline mobile execution.
@@ -28,7 +28,7 @@ Early visual screening of skin lesions can encourage timely medical consultation
 
 - **Custom Healthy-Skin Dataset (6,000 Images):** Curated, cleaned, and published [Skin Images Dataset (`dentef/skinimages`)](https://www.kaggle.com/datasets/dentef/skinimages) on Kaggle containing **6,000 non-cancerous skin images** to supply balanced negative examples against public dermatology lesion datasets.
 - **8 Binary TensorFlow Lite CNNs:** Trained **8 independent binary CNN classifiers** (one per target lesion category) in TensorFlow/Keras and exported them as `.tflite` models for offline, on-device execution via `tflite_flutter`.
-- **Evaluation Status:** Standardized held-out malignant-class **Recall (Sensitivity), Specificity, and F1-score benchmarks** across unified, deduplicated test splits are **pending formal re-evaluation**; only verified dataset size (6,000 healthy images) and deployed model count (8 binary TFLite CNNs) are reported until standardized evaluation metrics are recorded.
+- **Evaluation Notes:** I did not record unified held-out Recall/Specificity/F1 benchmarks across a single deduplicated test split during the original high-school competition run, so this page reports only the verified dataset size (6,000 healthy-skin images) and model count (8 binary TFLite CNNs).
 - **Non-Diagnostic Research Disclaimer:** Built strictly as an academic research prototype for the 2024 All-Ukrainian Research Paper Competition; it is **not** clinically validated or certified for medical diagnosis and must not replace examination by a qualified dermatologist.
 
 ---

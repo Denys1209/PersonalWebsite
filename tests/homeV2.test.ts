@@ -244,6 +244,6 @@ describe("Case study and root markdown updates", () => {
     const skinMd = fs.read("/projects/skin-cancer-detection/read.md") ?? "";
     expect(skinMd).toContain("## Dataset, Evaluation & Limitations");
     expect(skinMd).toContain("6,000");
-    expect(skinMd).toContain("pending formal re-evaluation");
+    expect(skinMd).toContain("Evaluation Notes");
   });
 });
