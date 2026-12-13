@@ -42,7 +42,7 @@ export const ARCHIVED_BUILDS: readonly ArchiveEntry[] = [
     name: "quote-craft",
     category: "web",
     summary:
-      "Study platform for Irish Leaving Cert English students to search, tag, and organize literature quotes with a .NET 9 backend.",
+      "Leaving Cert English study app for searching and tagging literature quotes, backed by a .NET 9 API.",
     stack: ["Next.js", "TypeScript", "HeroUI", ".NET 9"],
     status: { label: "Completed", tone: "completed" },
     repoUrl: "https://github.com/Denys1209/QuoteCraft",
@@ -107,7 +107,7 @@ export const ARCHIVED_BUILDS: readonly ArchiveEntry[] = [
     name: "help-veteranam",
     category: "web",
     summary:
-      "Civic web platform connecting veterans with volunteers through moderated approval queues, help requests, and task tracking.",
+      "Laravel web app matching Ukrainian veterans with volunteers through moderated help requests and task tracking.",
     stack: ["PHP", "Laravel", "Filament", "SQL"],
     status: { label: "Completed", tone: "completed" },
     repoUrl: "https://github.com/Denys1209/diplom-project-help-veteranam",
@@ -144,7 +144,7 @@ export const EARLY_ROOTS: readonly ArchiveEntry[] = [
     name: "tropico-console",
     category: "roots",
     summary:
-      "Earliest public repository: a 764-line Python console strategy game inspired by Tropico with political factions, factories, and turn-based economies.",
+      "My first public repo: a 764-line Python console strategy game inspired by Tropico with factions and resource production.",
     stack: ["Python", "CLI"],
     repoUrl: "https://github.com/Denys1209/Tropico-in-the-console",
   },

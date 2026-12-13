@@ -4,7 +4,7 @@
 > **Role:** Team Lead & Backend Architect (led 5-person cross-functional team, designed API, PostgreSQL schema, JWT/Mailjet auth & CI test suite).<br>
 > **Stack:** C# (.NET 8, ASP.NET Core, .NET Aspire), PostgreSQL, EF Core, AutoMapper, TypeGen, Mailjet, Testcontainers, xUnit.
 
-A production-structured **ASP.NET Core 8 REST API** powering **Anytour**, a full-stack travel & tour agency platform built as the final cross-functional capstone project for **Step Academy**.
+A Clean Architecture **ASP.NET Core 8 REST API** powering **Anytour**, a full-stack tour booking platform built as our final 5-person capstone at **Step IT Academy**.
 
 Designed with **Clean Architecture**, **PostgreSQL + Entity Framework Core**, **.NET Aspire** orchestration & OpenTelemetry observability, **auto-generated TypeScript DTOs (TypeGen)**, and **100+ automated unit and Testcontainers integration test files**.
 
@@ -35,7 +35,7 @@ _Dynamic `POST /api/v1/{Resource}/GetAll` endpoint supporting pagination, multi-
 - **Media & Photo Management:** Image handling and processing powered by **SkiaSharp** and **ImageSharp** for hotels, tours, and reviews.
 - **Type-Safe Frontend Contract:** **TypeGen** generates TypeScript DTO definitions directly from C# DTOs so the customer website and admin panel stay in sync with the API.
 - **Cloud-Native Observability:** Built-in **.NET Aspire** (`AppHost` & `ServiceDefaults`) with OpenTelemetry tracing/metrics, HTTP resilience, service discovery, and health checks.
-- **Comprehensive Automated Testing:** **68 unit test files** (`AnytourApi.UnitTests`) and **34 integration test files** (`Anytour.IntegrationTests`) running against real ephemeral PostgreSQL instances via **Testcontainers**, plus GitHub Actions CI workflows.
+- **Automated Testing:** **68 unit test files** (`AnytourApi.UnitTests`) and **34 integration test files** (`Anytour.IntegrationTests`) running against ephemeral PostgreSQL containers via **Testcontainers** in GitHub Actions CI.
 
 ---
 
