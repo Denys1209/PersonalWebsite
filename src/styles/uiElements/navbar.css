@@ -4,7 +4,8 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.45rem 0.9rem;
-    padding: 0.55rem 0.85rem;
+    padding-block: 0.45rem;
+    padding-inline: 0.85rem;
     background: var(--bg-elevated);
     border: 1px solid var(--border-subtle);
     font-family: var(--font-mono);
@@ -13,9 +14,13 @@
 
   .navbar a {
     position: relative;
+    display: inline-flex;
+    align-items: center;
     color: var(--term-fg);
     text-decoration: none;
-    padding: 0.2rem 0.45rem;
+    min-block-size: 36px;
+    padding-block: 0.2rem;
+    padding-inline: 0.45rem;
     border: 1px solid transparent;
     transition:
       color 0.15s ease,
@@ -32,13 +37,13 @@
   .navbar a.nav-brand {
     color: var(--term-green);
     font-weight: 600;
-    padding-left: 0;
+    padding-inline-start: 0;
   }
 
   .navbar a.nav-brand::after {
     content: "▎";
     display: inline-block;
-    margin-left: 0.15rem;
+    margin-inline-start: 0.15rem;
     color: var(--term-green);
     animation: tui-cursor-blink 1.1s steps(1, end) infinite;
   }
@@ -58,16 +63,15 @@
   .navbar a[aria-current="page"]::after {
     content: "";
     position: absolute;
-    left: -1px;
-    right: -1px;
-    bottom: -1px;
-    height: 2px;
+    inset-inline: -1px;
+    inset-block-end: -1px;
+    block-size: 2px;
     background: var(--term-green);
   }
 
   .navbar .nav-key {
     color: var(--text-muted);
-    margin-right: 0.25rem;
+    margin-inline-end: 0.25rem;
   }
 
   .navbar a:hover .nav-key {
@@ -78,27 +82,75 @@
     color: var(--term-green);
   }
 
-  @media (max-width: 600px) {
+  @media (forced-colors: active) {
+    .navbar a[aria-current="page"] {
+      border-color: Highlight;
+    }
+
+    .navbar a[aria-current="page"]::after {
+      background: Highlight;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .navbar a {
+      min-block-size: 40px;
+    }
+  }
+
+  @media (max-width: 640px) {
     .navbar {
-      flex-wrap: wrap;
-      gap: 0.3rem 0.4rem;
-      padding: 0.45rem 0.6rem;
-      font-size: 0.78rem;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      max-inline-size: 100%;
+      gap: 0.15rem;
+      padding-block: 0.25rem;
+      padding-inline: 0.35rem;
+      font-size: 0.72rem;
+    }
+
+    .navbar::-webkit-scrollbar {
+      display: none;
     }
 
     .navbar a {
       white-space: nowrap;
       flex-shrink: 0;
-      padding: 0.18rem 0.34rem;
+      min-block-size: 40px;
+      padding-block: 0.2rem;
+      padding-inline: 0.25rem;
     }
 
     .navbar a.nav-brand {
-      padding-left: 0;
-      padding-right: 0.15rem;
+      padding-inline-start: 0.05rem;
+      padding-inline-end: 0.12rem;
+    }
+
+    .navbar a.nav-brand::after {
+      display: none;
     }
 
     .navbar .nav-key {
       display: none;
+    }
+  }
+
+  @media (max-width: 440px) {
+    .navbar {
+      gap: 0.1rem;
+      padding-inline: 0.28rem;
+      font-size: 0.65rem;
+    }
+
+    .navbar a {
+      padding-inline: 0.18rem;
+    }
+
+    .navbar a.nav-brand {
+      padding-inline-start: 0;
+      padding-inline-end: 0.08rem;
     }
   }
 }

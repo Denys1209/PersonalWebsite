@@ -1,13 +1,19 @@
 @layer components {
   .toggle {
-    margin-left: auto;
+    margin-inline-start: auto;
     display: flex;
     align-items: center;
     flex-shrink: 0;
   }
 
   .toggle button {
-    padding: 0.3rem 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45ch;
+    min-block-size: 36px;
+    padding-block: 0.25rem;
+    padding-inline: 0.75rem;
     border: 1px solid rgba(63, 185, 80, 0.45);
     border-radius: 2px;
     background: var(--bg-canvas);
@@ -27,14 +33,36 @@
     background: rgba(63, 185, 80, 0.12);
   }
 
-  @media (max-width: 600px) {
+  @media (pointer: coarse) {
     .toggle button {
-      padding: 0.2rem 0.45rem;
-      font-size: 0.76rem;
+      min-block-size: 40px;
+      min-inline-size: 40px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .toggle button {
+      min-block-size: 40px;
+      min-inline-size: 40px;
+      padding-block: 0.2rem;
+      padding-inline: 0.35rem;
+      font-size: 0.7rem;
     }
 
     .toggle .toggle-label {
       display: none;
+    }
+
+    body[data-view="terminal"] .toggle .toggle-label {
+      display: inline;
+    }
+  }
+
+  @media (max-width: 440px) {
+    .toggle button {
+      gap: 0.3ch;
+      padding-inline: 0.26rem;
+      font-size: 0.65rem;
     }
   }
 }

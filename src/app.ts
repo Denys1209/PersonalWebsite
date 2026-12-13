@@ -144,6 +144,7 @@ export default class App {
       localStorage.setItem("view", mode);
     } catch {}
     this.updateToggleLabel();
+    this.updateActiveNav();
     this.mountView();
   }
 
@@ -152,24 +153,30 @@ export default class App {
     const isNormal = this.mode === "normal";
     const glyph = document.createElement("span");
     glyph.className = "toggle-glyph";
-    glyph.textContent = isNormal ? ">_" : "[]";
+    glyph.setAttribute("aria-hidden", "true");
+    glyph.textContent = isNormal ? ">_" : "[×]";
 
     const label = document.createElement("span");
     label.className = "toggle-label";
-    label.textContent = isNormal ? " terminal" : " normal";
+    label.textContent = isNormal ? " terminal" : " gui";
 
     this.toggleButton.replaceChildren(glyph, label);
-    const aria = isNormal ? "Switch to terminal view" : "Switch to normal view";
+    this.toggleButton.setAttribute("aria-pressed", String(!isNormal));
+    const aria = isNormal
+      ? "Switch to terminal view"
+      : "Exit terminal view to GUI";
     this.toggleButton.setAttribute("aria-label", aria);
     this.toggleButton.title = aria;
   }
 
   private updateActiveNav() {
-    const isProjects = this.path.startsWith("/projects");
-    const isArchive = this.path.startsWith("/archive");
-    const isCv = this.path === "/cv";
+    const isTerminal = this.mode === "terminal";
+    const isProjects = !isTerminal && this.path.startsWith("/projects");
+    const isArchive = !isTerminal && this.path.startsWith("/archive");
+    const isCv = !isTerminal && this.path === "/cv";
+    const isHome = !isTerminal && !isProjects && !isArchive && !isCv;
     const navStates: Array<[HTMLAnchorElement | undefined, boolean]> = [
-      [this.homeLinkEl, !isProjects && !isArchive && !isCv],
+      [this.homeLinkEl, isHome],
       [this.projectsLinkEl, isProjects],
       [this.archiveLinkEl, isArchive],
       [this.cvLinkEl, isCv],
@@ -262,6 +269,7 @@ export default class App {
   private buildToggle(signal: AbortSignal) {
     const toggle = document.createElement("div");
     const button = document.createElement("button");
+    button.type = "button";
     this.toggleButton = button;
 
     toggle.className = "toggle";

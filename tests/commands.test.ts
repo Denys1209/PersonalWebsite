@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type App from "../src/app";
+import App from "../src/app";
 import ArchiveCommand from "../src/commands/archiveCommand";
 import CatCommand from "../src/commands/catCommand";
 import CdCommand from "../src/commands/cdCommand";
@@ -667,5 +667,84 @@ describe("TerminalView interactions and shortcuts", () => {
     expect(
       terminalEl.querySelectorAll(".code-block-header .sr-only").length,
     ).toBeGreaterThan(0);
+  });
+
+  it("renders clickable quick-command chips below welcome message and runs commands smoothly", async () => {
+    const { root } = createMountedTerminalView();
+    const group = root.querySelector<HTMLElement>(".terminal-quick-cmds");
+    const inputEl = root.querySelector<HTMLInputElement>(
+      "input.terminal-input",
+    );
+    expect(group).not.toBeNull();
+    expect(group?.getAttribute("role")).toBe("group");
+    expect(inputEl).not.toBeNull();
+    if (!group || !inputEl) return;
+
+    const chips = Array.from(
+      group.querySelectorAll<HTMLButtonElement>("button.terminal-quick-chip"),
+    );
+    expect(chips.map((c) => c.textContent)).toEqual([
+      "whoami",
+      "projects",
+      "ls ~",
+      "cv",
+      "help",
+    ]);
+
+    const focusSpy = vi.spyOn(inputEl, "focus");
+    chips[0].click();
+
+    await vi.waitFor(() => {
+      expect(root.querySelector(".terminal-whoami")).not.toBeNull();
+    });
+    expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true });
+  });
+});
+
+describe("App terminal toggle and active nav state", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+    location.hash = "";
+    localStorage.clear();
+    vi.restoreAllMocks();
+  });
+
+  it("switches toggle label to [×] gui and clears aria-current on all route links in terminal mode", () => {
+    localStorage.setItem("view", "normal");
+    window.scrollTo = vi.fn();
+    location.hash = "#/";
+    const root = document.createElement("div");
+    document.body.append(root);
+
+    const app = new App(root);
+    app.start();
+
+    const toggleBtn = root.querySelector<HTMLButtonElement>(".toggle button");
+    const navLinks = Array.from(
+      root.querySelectorAll<HTMLAnchorElement>("nav.navbar a:not(.nav-brand)"),
+    );
+    expect(toggleBtn).not.toBeNull();
+    expect(toggleBtn?.textContent).toBe(">_ terminal");
+    expect(toggleBtn?.getAttribute("aria-pressed")).toBe("false");
+    expect(navLinks[0].getAttribute("aria-current")).toBe("page");
+
+    // Enter terminal mode via toggle button
+    toggleBtn?.click();
+    expect(toggleBtn?.textContent).toBe("[×] gui");
+    expect(toggleBtn?.getAttribute("aria-pressed")).toBe("true");
+    expect(toggleBtn?.getAttribute("aria-label")).toBe(
+      "Exit terminal view to GUI",
+    );
+    for (const link of navLinks) {
+      expect(link.hasAttribute("aria-current")).toBe(false);
+    }
+
+    // Return to normal mode via toggle button
+    toggleBtn?.click();
+    expect(toggleBtn?.textContent).toBe(">_ terminal");
+    expect(toggleBtn?.getAttribute("aria-pressed")).toBe("false");
+    expect(navLinks[0].getAttribute("aria-current")).toBe("page");
+
+    app.destroy();
   });
 });

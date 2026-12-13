@@ -455,8 +455,33 @@ export default class TerminalView implements View, TerminalContext {
 
     const welcome = document.createElement("p");
     welcome.className = "terminal-welcome";
-    welcome.textContent = "Welcome! Type 'help' to see available commands.";
+    welcome.textContent = "Welcome! Type 'help' or pick a quick command below.";
     this.leaveMessageInTerminal(welcome);
+
+    const quickCommands = document.createElement("div");
+    quickCommands.className = "terminal-quick-cmds";
+    quickCommands.setAttribute("role", "group");
+    quickCommands.setAttribute("aria-label", "Quick commands");
+
+    const quickLabel = document.createElement("span");
+    quickLabel.className = "terminal-quick-label";
+    quickLabel.setAttribute("aria-hidden", "true");
+    quickLabel.textContent = "try:";
+    quickCommands.append(quickLabel);
+
+    for (const cmd of ["whoami", "projects", "ls ~", "cv", "help"]) {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "terminal-quick-chip";
+      chip.dataset.command = cmd;
+      chip.textContent = cmd;
+      chip.setAttribute("aria-label", `Run ${cmd}`);
+      chip.addEventListener("click", () => {
+        void this.runCommand(cmd);
+      });
+      quickCommands.append(chip);
+    }
+    this.leaveMessageInTerminal(quickCommands);
 
     // Frame terminal inside .tui-shell > .tui-panel + .tui-statusbar
     this._shellEl.className = "tui-shell";
