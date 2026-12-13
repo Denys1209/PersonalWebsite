@@ -95,8 +95,7 @@ export const PROFILE: DeveloperProfile = {
   focus: ".NET · TypeScript · Python · Cloud",
   awards: "2nd National AI · Infomatrix Silver",
   coreStack: "C#, Python, TypeScript, Next.js, PostgreSQL",
-  terminalStack:
-    "C# / .NET · TypeScript · Python · PostgreSQL · Azure",
+  terminalStack: "C# / .NET · TypeScript · Python · PostgreSQL · Azure",
   email: "dentef767@gmail.com",
   githubUrl: "https://github.com/Denys1209",
   githubDisplay: "github.com/Denys1209",
@@ -136,12 +135,7 @@ export const PROFILE: DeveloperProfile = {
     },
     {
       category: "Frontend",
-      items: [
-        "TypeScript",
-        "Next.js",
-        "React",
-        "Tailwind CSS",
-      ],
+      items: ["TypeScript", "Next.js", "React", "Tailwind CSS"],
     },
     {
       category: "Cloud, ML & Tooling",
