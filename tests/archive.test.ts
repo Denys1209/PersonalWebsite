@@ -108,6 +108,9 @@ describe("buildArchiveView()", () => {
       const repo = row.querySelector<HTMLAnchorElement>("a.archive-repo-link");
       expect(primary?.getAttribute("href")).toBe(`#/archive/${entry.id}`);
       expect(primary?.textContent).toBe(entry.name);
+      const arrow = row.querySelector(".archive-row-arrow");
+      expect(arrow?.textContent).toBe("→");
+      expect(arrow?.getAttribute("aria-hidden")).toBe("true");
       expect(repo?.href).toBe(entry.repoUrl);
       expect(repo?.target).toBe("_blank");
       expect(repo?.rel).toBe("noopener noreferrer");
@@ -123,6 +126,9 @@ describe("buildArchiveView()", () => {
         `#/archive/early-roots/${entry.id}`,
       );
       expect(primary?.textContent).toBe(entry.name);
+      const arrow = row.querySelector(".archive-row-arrow");
+      expect(arrow?.textContent).toBe("→");
+      expect(arrow?.getAttribute("aria-hidden")).toBe("true");
       expect(repo?.href).toBe(entry.repoUrl);
       expect(repo?.target).toBe("_blank");
       expect(repo?.rel).toBe("noopener noreferrer");

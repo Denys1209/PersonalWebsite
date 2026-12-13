@@ -71,6 +71,89 @@ export function buildFeaturedProjectsSection(grid: HTMLElement): HTMLElement {
   return section;
 }
 
+interface JourneyMilestone {
+  readonly period: string;
+  readonly title: string;
+  readonly detail: string;
+  readonly current?: boolean;
+}
+
+const JOURNEY_MILESTONES: readonly JourneyMilestone[] = [
+  {
+    period: "2020–2021",
+    title: "Early Roots · C++ & WinForms",
+    detail: "First console simulations & OOP experiments at ages 13–14.",
+  },
+  {
+    period: "2022–2024",
+    title: "4 National & Intl Awards",
+    detail: "2nd National AI, Infomatrix Silver, ISEF UA 4th & Genius Bronze.",
+  },
+  {
+    period: "2024–2025",
+    title: "Step IT & Anytour Team Lead",
+    detail: "Led 5-person team shipping Clean Architecture .NET 8 REST API.",
+  },
+  {
+    period: "2024–2026",
+    title: "589/625 CAO Leaving Cert",
+    detail: "Relocated to Ireland and completed Leaving Certificate honours.",
+  },
+  {
+    period: "2026–Present",
+    title: "QQI L5 Cloud & Local AI",
+    detail: "Building .NET 9, Python gRPC & local Gemma 4 systems.",
+    current: true,
+  },
+];
+
+function buildJourneyMilestoneRail(): HTMLElement {
+  const rail = document.createElement("aside");
+  rail.className = "journey-rail";
+  rail.setAttribute("aria-label", "Career milestones");
+
+  const head = document.createElement("div");
+  head.className = "journey-rail-head";
+
+  const title = document.createElement("span");
+  title.className = "journey-rail-title";
+  title.textContent = "> milestones";
+
+  const meta = document.createElement("span");
+  meta.className = "journey-rail-meta";
+  meta.textContent = "2020 – Present";
+
+  head.append(title, meta);
+
+  const list = document.createElement("ol");
+  list.className = "journey-milestones";
+
+  for (const item of JOURNEY_MILESTONES) {
+    const li = document.createElement("li");
+    li.className = item.current
+      ? "journey-milestone journey-milestone--current"
+      : "journey-milestone";
+
+    const period = document.createElement("span");
+    period.className = "journey-milestone-period";
+    period.textContent = item.period;
+
+    const heading = document.createElement("span");
+    heading.className = "journey-milestone-title";
+    heading.textContent = item.title;
+
+    const detail = document.createElement("span");
+    detail.className = "journey-milestone-detail";
+    detail.textContent = item.detail;
+
+    li.append(period, heading, detail);
+    list.append(li);
+  }
+
+  rail.append(head, list);
+  return rail;
+}
+
 /** Builds the My Journey prose card directly below Featured Projects. */
 export async function buildJourneySection(
   rawReadmeMd: string | undefined,
@@ -87,7 +170,7 @@ export async function buildJourneySection(
   const prose = await renderMarkdown(journeyMd);
   prose.className = "readme-prose";
 
-  box.append(prose);
+  box.append(prose, buildJourneyMilestoneRail());
   section.append(
     buildSectionHead("My Journey", "~/README.md · background & story", {
       headingId: "readme-heading",

@@ -80,7 +80,12 @@ function buildArchiveRow(
   rowLink.href = `#${encodeURI(entry.vfsPath)}`;
   rowLink.textContent = entry.name;
 
-  nameEl.append(branchEl, rowLink);
+  const rowArrow = document.createElement("span");
+  rowArrow.className = "archive-row-arrow";
+  rowArrow.setAttribute("aria-hidden", "true");
+  rowArrow.textContent = "→";
+
+  nameEl.append(branchEl, rowLink, rowArrow);
 
   const detailEl = document.createElement("div");
   detailEl.className = "archive-detail";

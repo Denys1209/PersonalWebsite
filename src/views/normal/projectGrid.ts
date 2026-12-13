@@ -33,9 +33,14 @@ function createDescriptionParagraph(
   return p;
 }
 
-function buildVisualFrame(preview: ProjectVisualPreview): HTMLElement {
+const LIGHT_SURFACE_MEDIA_SLUGS = new Set(["diplom-web-api"]);
+
+function buildVisualFrame(
+  preview: ProjectVisualPreview,
+  slug?: string,
+): HTMLElement {
   const frame = document.createElement("div");
-  frame.className = "visual-frame";
+  frame.className = `visual-frame visual-frame--${preview.type}`;
 
   const bar = document.createElement("div");
   bar.className = "visual-frame-bar";
@@ -62,7 +67,10 @@ function buildVisualFrame(preview: ProjectVisualPreview): HTMLElement {
 
   if (preview.type === "image") {
     const mediaWrap = document.createElement("div");
-    mediaWrap.className = "visual-media";
+    mediaWrap.className =
+      slug && LIGHT_SURFACE_MEDIA_SLUGS.has(slug)
+        ? "visual-media visual-media--light-surface"
+        : "visual-media";
 
     const img = document.createElement("img");
     img.className = "visual-img";
@@ -157,6 +165,13 @@ function buildFeaturedCard(
   titleEl.append(titleLink);
 
   titleWrap.append(prompt, titleEl);
+  if (!config.isLead) {
+    const arrow = document.createElement("span");
+    arrow.className = "card-title-arrow";
+    arrow.setAttribute("aria-hidden", "true");
+    arrow.textContent = "→";
+    titleWrap.append(arrow);
+  }
 
   const metaRight = document.createElement("div");
   metaRight.className = "card-meta-right";
@@ -231,7 +246,7 @@ function buildFeaturedCard(
   }
 
   const visual = config.visualPreview
-    ? buildVisualFrame(config.visualPreview)
+    ? buildVisualFrame(config.visualPreview, slug)
     : null;
 
   if (config.isLead) {
