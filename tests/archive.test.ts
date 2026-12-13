@@ -76,14 +76,58 @@ describe("buildArchiveView()", () => {
     expect(quoteRow.textContent).toContain("Completed");
     expect(quoteRow.textContent).not.toContain("Live");
     const quoteLinks = Array.from(quoteRow.querySelectorAll("a"));
-    expect(quoteLinks).toHaveLength(1);
-    expect(quoteLinks[0].href).toBe("https://github.com/Denys1209/QuoteCraft");
-    expect(quoteLinks[0].href).not.toContain("vercel");
+    expect(quoteLinks).toHaveLength(2);
+    expect(quoteLinks[0].className).toBe("archive-row-link");
+    expect(quoteLinks[0].getAttribute("href")).toBe("#/archive/quote-craft");
+    expect(quoteLinks[1].className).toBe("archive-repo-link");
+    expect(quoteLinks[1].href).toBe("https://github.com/Denys1209/QuoteCraft");
+    expect(quoteLinks[1].href).not.toContain("vercel");
 
     const backLink =
       panel.querySelector<HTMLAnchorElement>(".archive-back-chip");
     expect(backLink?.getAttribute("href")).toBe("#/projects");
     expect(backLink?.textContent).toBe("[←] back to ~/projects (5 featured)");
+  });
+
+  it("renders a primary detail link and independent [repo ↗] link on every archive and early-roots row", () => {
+    const { panel } = buildArchiveView();
+    const archiveRows = Array.from(
+      panel.querySelectorAll<HTMLLIElement>("#archived-builds .archive-row"),
+    );
+    const rootRows = Array.from(
+      panel.querySelectorAll<HTMLLIElement>("#early-roots .archive-row"),
+    );
+
+    expect(archiveRows).toHaveLength(ARCHIVED_BUILDS.length);
+    expect(rootRows).toHaveLength(EARLY_ROOTS.length);
+
+    archiveRows.forEach((row, idx) => {
+      const entry = ARCHIVED_BUILDS[idx];
+      const primary =
+        row.querySelector<HTMLAnchorElement>("a.archive-row-link");
+      const repo = row.querySelector<HTMLAnchorElement>("a.archive-repo-link");
+      expect(primary?.getAttribute("href")).toBe(`#/archive/${entry.id}`);
+      expect(primary?.textContent).toBe(entry.name);
+      expect(repo?.href).toBe(entry.repoUrl);
+      expect(repo?.target).toBe("_blank");
+      expect(repo?.rel).toBe("noopener noreferrer");
+      expect(primary).not.toBe(repo);
+    });
+
+    rootRows.forEach((row, idx) => {
+      const entry = EARLY_ROOTS[idx];
+      const primary =
+        row.querySelector<HTMLAnchorElement>("a.archive-row-link");
+      const repo = row.querySelector<HTMLAnchorElement>("a.archive-repo-link");
+      expect(primary?.getAttribute("href")).toBe(
+        `#/archive/early-roots/${entry.id}`,
+      );
+      expect(primary?.textContent).toBe(entry.name);
+      expect(repo?.href).toBe(entry.repoUrl);
+      expect(repo?.target).toBe("_blank");
+      expect(repo?.rel).toBe("noopener noreferrer");
+      expect(primary).not.toBe(repo);
+    });
   });
 
   it("filters rows, toggles section visibility, updates tree connectors, and notifies live count", () => {
@@ -282,5 +326,68 @@ describe("App archive routing and navbar", () => {
         ?.getAttribute("aria-current"),
     ).toBe("page");
     expect(document.title).toBe("CV — Denys Ilchenko");
+  });
+
+  it("renders full markdown description, title, breadcrumbs, and GitHub header link for /archive/<slug> and /archive/early-roots/<slug>", async () => {
+    app.start();
+
+    location.hash = "#/archive/quote-craft";
+    window.dispatchEvent(new Event("hashchange"));
+    await vi.waitFor(() => {
+      expect(root.querySelector(".markdown h1")?.textContent).toBe(
+        "QuoteCraft",
+      );
+    });
+
+    expect(document.title).toBe("quote-craft — Denys Ilchenko");
+    expect(
+      root
+        .querySelector('nav.navbar a[href="#/archive"]')
+        ?.getAttribute("aria-current"),
+    ).toBe("page");
+
+    const quoteCrumbs = Array.from(
+      root.querySelectorAll<HTMLAnchorElement>(".breadcrumbs a"),
+    );
+    expect(quoteCrumbs.map((a) => a.getAttribute("href"))).toEqual([
+      "#/",
+      "#/archive",
+    ]);
+    const quoteRepoLink = root.querySelector<HTMLAnchorElement>(
+      ".tui-panel-header-actions .tui-panel-repo-link",
+    );
+    expect(quoteRepoLink?.href).toBe("https://github.com/Denys1209/QuoteCraft");
+    expect(quoteRepoLink?.textContent).toBe("[↗] GitHub");
+
+    location.hash = "#/archive/early-roots/tropico-console";
+    window.dispatchEvent(new Event("hashchange"));
+    await vi.waitFor(() => {
+      expect(root.querySelector(".markdown h1")?.textContent).toBe(
+        "Tropico in the Console",
+      );
+    });
+
+    expect(document.title).toBe("tropico-console — Denys Ilchenko");
+    expect(
+      root
+        .querySelector('nav.navbar a[href="#/archive"]')
+        ?.getAttribute("aria-current"),
+    ).toBe("page");
+
+    const rootsCrumbs = Array.from(
+      root.querySelectorAll<HTMLAnchorElement>(".breadcrumbs a"),
+    );
+    expect(rootsCrumbs.map((a) => a.getAttribute("href"))).toEqual([
+      "#/",
+      "#/archive",
+      "#/archive/early-roots",
+    ]);
+    const rootsRepoLink = root.querySelector<HTMLAnchorElement>(
+      ".tui-panel-header-actions .tui-panel-repo-link",
+    );
+    expect(rootsRepoLink?.href).toBe(
+      "https://github.com/Denys1209/Tropico-in-the-console",
+    );
+    expect(rootsRepoLink?.textContent).toBe("[↗] GitHub");
   });
 });

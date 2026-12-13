@@ -1,4 +1,5 @@
 import type App from "../app";
+import { getArchiveEntryByPath } from "../data/archive";
 import { CV_VARIANTS, parseCvVariant } from "../data/cv";
 import { HOME_COUNTS, PROFILE, PROJECTS } from "../data/profile";
 import { renderMarkdown } from "../lib/markdown";
@@ -206,7 +207,7 @@ export default class NormalView implements View {
       const projectMatch = dir.match(/^\/projects\/([^/]+)$/);
       const projectRepoUrl = projectMatch
         ? PROJECTS[projectMatch[1]]?.repo
-        : undefined;
+        : getArchiveEntryByPath(dir)?.repoUrl;
 
       if (projectRepoUrl) {
         const repoLink = document.createElement("a");
