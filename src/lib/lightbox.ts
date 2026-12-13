@@ -1,6 +1,8 @@
 let lightboxDialog: HTMLDialogElement | null = null;
 let lightboxImg: HTMLImageElement | null = null;
+let lightboxSvgWrap: HTMLDivElement | null = null;
 let lightboxCaption: HTMLSpanElement | null = null;
+let lightboxCloseBtn: HTMLButtonElement | null = null;
 
 export function isBadgeImage(img: HTMLImageElement): boolean {
   if (img.closest("a") !== null) return true;
@@ -11,13 +13,23 @@ export function isBadgeImage(img: HTMLImageElement): boolean {
 function getLightbox(): {
   dialog: HTMLDialogElement;
   img: HTMLImageElement;
+  svgWrap: HTMLDivElement;
   caption: HTMLSpanElement;
+  closeBtn: HTMLButtonElement;
 } {
-  if (lightboxDialog && lightboxImg && lightboxCaption) {
+  if (
+    lightboxDialog &&
+    lightboxImg &&
+    lightboxSvgWrap &&
+    lightboxCaption &&
+    lightboxCloseBtn
+  ) {
     return {
       dialog: lightboxDialog,
       img: lightboxImg,
+      svgWrap: lightboxSvgWrap,
       caption: lightboxCaption,
+      closeBtn: lightboxCloseBtn,
     };
   }
 
@@ -49,8 +61,17 @@ function getLightbox(): {
   img.className = "tui-lightbox-img";
   img.alt = "";
 
-  stage.append(img);
+  const svgWrap = document.createElement("div");
+  svgWrap.className = "tui-lightbox-svg-wrap";
+  svgWrap.hidden = true;
+
+  stage.append(img, svgWrap);
   dialog.append(header, stage);
+
+  dialog.addEventListener("close", () => {
+    svgWrap.hidden = true;
+    svgWrap.replaceChildren();
+  });
 
   // Fallback for browsers without native closedby="any" support (e.g. Safari)
   if (!("closedBy" in HTMLDialogElement.prototype)) {
@@ -71,19 +92,86 @@ function getLightbox(): {
   document.body.append(dialog);
   lightboxDialog = dialog;
   lightboxImg = img;
+  lightboxSvgWrap = svgWrap;
   lightboxCaption = caption;
+  lightboxCloseBtn = closeBtn;
 
-  return { dialog, img, caption };
+  return { dialog, img, svgWrap, caption, closeBtn };
 }
 
 export function openLightbox(source: HTMLImageElement): void {
-  const { dialog, img, caption } = getLightbox();
+  const { dialog, img, svgWrap, caption, closeBtn } = getLightbox();
   if (!dialog.isConnected) {
     document.body.append(dialog);
   }
+  svgWrap.hidden = true;
+  svgWrap.replaceChildren();
+  img.hidden = false;
   img.src = source.currentSrc || source.src;
   img.alt = source.alt;
   caption.textContent = source.alt.trim() || "Image preview";
+  closeBtn.setAttribute("aria-label", "Close image preview");
+  if (!dialog.open) {
+    dialog.showModal();
+  }
+}
+
+function getSvgNaturalWidth(svg: SVGSVGElement): number | null {
+  const viewBox = svg.getAttribute("viewBox");
+  if (!viewBox) return null;
+  const parts = viewBox
+    .trim()
+    .split(/[\s,]+/)
+    .map(Number);
+  if (parts.length === 4 && Number.isFinite(parts[2]) && parts[2] > 0) {
+    return parts[2];
+  }
+  return null;
+}
+
+export function openSvgLightbox(
+  source: SVGSVGElement,
+  title = "Diagram preview",
+): void {
+  const { dialog, img, svgWrap, caption, closeBtn } = getLightbox();
+  if (!dialog.isConnected) {
+    document.body.append(dialog);
+  }
+
+  img.hidden = true;
+  img.removeAttribute("src");
+  img.alt = "";
+
+  const clone = source.cloneNode(true) as SVGSVGElement;
+  if (clone.id) {
+    const oldId = clone.id;
+    const newId = `lightbox-${oldId}`;
+    clone.id = newId;
+    for (const styleEl of Array.from(clone.querySelectorAll("style"))) {
+      if (styleEl.textContent) {
+        styleEl.textContent = styleEl.textContent.replaceAll(
+          `#${oldId}`,
+          `#${newId}`,
+        );
+      }
+    }
+  }
+
+  const naturalWidth = getSvgNaturalWidth(source);
+  clone.removeAttribute("height");
+  clone.style.maxWidth = "none";
+  clone.style.height = "auto";
+  if (naturalWidth !== null) {
+    clone.style.width = `${Math.max(Math.round(naturalWidth), 680)}px`;
+  } else {
+    clone.style.width = "100%";
+  }
+
+  svgWrap.replaceChildren(clone);
+  svgWrap.hidden = false;
+  caption.textContent = title.trim() || "Diagram preview";
+  closeBtn.setAttribute("aria-label", "Close diagram preview");
+
   if (!dialog.open) {
     dialog.showModal();
   }
@@ -103,7 +191,9 @@ export function destroyLightbox(): void {
     lightboxDialog.remove();
     lightboxDialog = null;
     lightboxImg = null;
+    lightboxSvgWrap = null;
     lightboxCaption = null;
+    lightboxCloseBtn = null;
   }
 }
 
@@ -121,4 +211,39 @@ export function wireZoomableImage(img: HTMLImageElement): void {
   img.classList.add("tui-zoomable");
   img.before(btn);
   btn.append(img);
+}
+
+function getDiagramLabel(mermaidEl: HTMLElement): string {
+  let prev = mermaidEl.previousElementSibling;
+  while (prev) {
+    if (/^H[1-4]$/.test(prev.tagName)) {
+      const text = prev.textContent?.trim();
+      if (text) return `${text} diagram`;
+    }
+    prev = prev.previousElementSibling;
+  }
+  return "Diagram preview";
+}
+
+export function wireZoomableMermaid(mermaidEl: HTMLElement): void {
+  const svg = mermaidEl.querySelector<SVGSVGElement>("svg");
+  if (!svg || svg.closest(".tui-mermaid-zoom-btn") !== null) return;
+
+  const label = getDiagramLabel(mermaidEl);
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "tui-mermaid-zoom-btn";
+  btn.title = "Click to zoom diagram";
+  btn.setAttribute("aria-haspopup", "dialog");
+  btn.setAttribute("aria-label", `Zoom ${label}`);
+  btn.addEventListener("click", () => openSvgLightbox(svg, label));
+
+  const hint = document.createElement("span");
+  hint.className = "tui-mermaid-zoom-hint";
+  hint.setAttribute("aria-hidden", "true");
+  hint.textContent = "[zoom]";
+
+  mermaidEl.classList.add("mermaid--zoomable");
+  svg.before(btn);
+  btn.append(hint, svg);
 }
