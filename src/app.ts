@@ -198,6 +198,19 @@ export default class App {
       document.title = slug
         ? `${slug} — Denys Ilchenko`
         : "Projects — Denys Ilchenko";
+    } else if (this.path.startsWith("/archive/")) {
+      const segments = this.path
+        .slice("/archive/".length)
+        .split("/")
+        .filter(Boolean);
+      const rawSlug =
+        segments.at(-1)?.toLowerCase() === "read.md"
+          ? segments.at(-2)
+          : segments.at(-1);
+      const slug = rawSlug?.replace(/\.md$/i, "");
+      document.title = slug
+        ? `${slug} — Denys Ilchenko`
+        : "Archive — Denys Ilchenko";
     } else {
       const label = this.path.slice(1).replace(/\.md$/i, "");
       document.title = label
