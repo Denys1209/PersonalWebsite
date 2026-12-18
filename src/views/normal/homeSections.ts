@@ -90,9 +90,9 @@ const JOURNEY_MILESTONES: readonly JourneyMilestone[] = [
     detail: "2nd National AI, Infomatrix Silver, ISEF UA 4th & Genius Bronze.",
   },
   {
-    period: "2024–2025",
-    title: "Step IT & Anytour Team Lead",
-    detail: "Led 5-person team shipping Clean Architecture .NET 8 REST API.",
+    period: "2021–2025",
+    title: "Step IT Diploma & Anytour Lead",
+    detail: "3-year diploma (11/12 Excellent) & 5-person .NET 8 capstone.",
   },
   {
     period: "2024–2026",

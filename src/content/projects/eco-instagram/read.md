@@ -5,8 +5,8 @@
 > **Stack:** Flutter, Dart, Firebase (Auth, Firestore, Storage, Messaging), Google Maps, Provider.
 
 > 🏆 **Awards (2023–2024):**
-> - 🥈 **Silver Medal (National Level)** — Infomatrix National Computer Projects Competition (INFO Matrix Ukraine, 2024)
-> - 🏅 **4th Place (National Level)** — All-Ukrainian Eco-Techno Competition (ISEF Ukraine, 2024)
+> - 🥈 **Silver Medal (National Level), Programming** — Infomatrix Ukraine Computer Projects Competition (Mar 2024)
+> - 🏅 **4th Place (National Level), Systems Software** — All-Ukrainian Eco-Techno Competition (ISEF Ukraine, Mar 2024)
 > - 🥉 **Bronze Medal** — Genius Olympiad Ukraine (Junior Academy of Sciences of Ukraine, 2023)
 > - 🥈 **2nd Place (Regional Stage II)** — All-Ukrainian Research Paper Competition (Junior Academy of Sciences of Ukraine, 2023)
 
