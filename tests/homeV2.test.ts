@@ -52,7 +52,7 @@ describe("Home V2 profile & featured lineup", () => {
       "#/projects",
       expect.stringContaining(".pdf"),
       "https://github.com/Denys1209",
-      "https://www.linkedin.com/in/denys-ilchenko-24637b288/",
+      "https://www.linkedin.com/in/denys-ilchenko-dev/",
       "mailto:dentef767@gmail.com",
     ]);
     expect(chips[3].target).toBe("_blank");

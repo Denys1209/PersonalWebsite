@@ -99,8 +99,8 @@ export const PROFILE: DeveloperProfile = {
   email: "dentef767@gmail.com",
   githubUrl: "https://github.com/Denys1209",
   githubDisplay: "github.com/Denys1209",
-  linkedinUrl: "https://www.linkedin.com/in/denys-ilchenko-24637b288/",
-  linkedinDisplay: "linkedin.com/in/denys-ilchenko-24637b288",
+  linkedinUrl: "https://www.linkedin.com/in/denys-ilchenko-dev/",
+  linkedinDisplay: "linkedin.com/in/denys-ilchenko-dev",
   tagline:
     "Junior Software Engineer in Ireland. I build ASP.NET Core and TypeScript web apps alongside local Python/gRPC AI tools.",
   asciiBanner: [
