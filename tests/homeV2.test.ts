@@ -75,7 +75,7 @@ describe("Home V2 profile & featured lineup", () => {
     expect(specVals).toEqual([
       "SWE Intern / Junior SWE",
       "Co. Mayo, Ireland (Remote / Relocate)",
-      "Immediate / Summer 2027",
+      "Immediate (Full-Time / Apprenticeship)",
       "QQI L5 Cloud · 589/625 CAO",
       ".NET · TypeScript · Python · Cloud",
       "2nd National AI · Infomatrix Silver",
@@ -210,7 +210,7 @@ describe("NormalView ~/home and #/projects routes", () => {
     expect(milestonePeriods).toEqual([
       "2020–2021",
       "2022–2024",
-      "2024–2025",
+      "2021–2025",
       "2024–2026",
       "2026–Present",
     ]);

@@ -89,7 +89,7 @@ export const PROFILE: DeveloperProfile = {
   name: "Denys Ilchenko",
   role: "SWE Intern / Junior SWE",
   location: "Co. Mayo, Ireland (Remote / Relocate)",
-  availability: "Immediate / Summer 2027",
+  availability: "Immediate (Full-Time / Apprenticeship)",
   education: "QQI L5 Cloud · 589/625 CAO",
   status: "Open to work & internships",
   focus: ".NET · TypeScript · Python · Cloud",
@@ -130,6 +130,7 @@ export const PROFILE: DeveloperProfile = {
         "Python",
         "gRPC",
         "PostgreSQL",
+        "SQL Server",
         "REST / SSE",
       ],
     },
@@ -169,7 +170,7 @@ export const PROJECTS: Record<string, ProjectConfig> = {
     ],
     proofHighlights: [
       "★ Saves partial SSE streams on disconnect",
-      "★ Authenticated media & thread isolation",
+      "★ JWT auth & per-user thread isolation",
     ],
     stackPills: [
       "C# / .NET 9",
