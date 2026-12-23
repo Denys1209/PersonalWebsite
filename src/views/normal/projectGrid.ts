@@ -194,17 +194,6 @@ function buildFeaturedCard(
 
   const desc = createDescriptionParagraph(config.description, fallbackSummary);
 
-  let proofEl: HTMLElement | null = null;
-  if (config.proofHighlights && config.proofHighlights.length > 0) {
-    proofEl = document.createElement("div");
-    proofEl.className = "card-proof";
-    for (const item of config.proofHighlights) {
-      const span = document.createElement("span");
-      span.textContent = item;
-      proofEl.append(span);
-    }
-  }
-
   const pills = document.createElement("ul");
   pills.className = "card-pills";
   pills.setAttribute("role", "list");
@@ -252,9 +241,7 @@ function buildFeaturedCard(
   if (config.isLead) {
     const leadLeft = document.createElement("div");
     leadLeft.className = "lead-left";
-    leadLeft.append(top, desc);
-    if (proofEl) leadLeft.append(proofEl);
-    leadLeft.append(pills, footer);
+    leadLeft.append(top, desc, pills, footer);
     card.append(leadLeft);
     if (visual) card.append(visual);
   } else {

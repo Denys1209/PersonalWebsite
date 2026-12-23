@@ -106,6 +106,8 @@ describe("Home V2 profile & featured lineup", () => {
     ]);
 
     expect(cards[0].classList.contains("tui-card--lead")).toBe(true);
+    expect(cards[0].querySelector(".card-proof")).toBeNull();
+    expect(cards[0].textContent).not.toContain("★");
     const aiChatImg =
       cards[0].querySelector<HTMLImageElement>("img.visual-img");
     expect(aiChatImg?.getAttribute("src")).toContain(
