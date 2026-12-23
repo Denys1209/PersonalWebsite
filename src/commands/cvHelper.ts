@@ -5,6 +5,7 @@ export interface CvCardOptions {
   title: string;
   detail: string;
   linkLabel: string;
+  onOpenRoute?: (route: string) => void;
 }
 
 export function triggerCvDownload(variant: CvVariant = "tech"): void {
@@ -51,7 +52,25 @@ export function createCvCard(options: CvCardOptions): HTMLElement {
   const viewerLink = document.createElement("a");
   viewerLink.className = "terminal-cv-link";
   viewerLink.href = doc.hash;
+  viewerLink.dataset.terminalOpenRoute = doc.hash;
   viewerLink.setAttribute("aria-label", `Open ${doc.shortLabel} in viewer`);
+  if (options.onOpenRoute) {
+    const onOpenRoute = options.onOpenRoute;
+    viewerLink.addEventListener("click", (event) => {
+      if (
+        event.defaultPrevented ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        event.altKey ||
+        event.button !== 0
+      ) {
+        return;
+      }
+      event.preventDefault();
+      onOpenRoute(doc.hash);
+    });
+  }
 
   const viewerGlyph = document.createElement("span");
   viewerGlyph.className = "tui-cta-glyph";

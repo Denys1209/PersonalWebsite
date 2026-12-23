@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/app";
 import type { TerminalContext } from "../src/commands/command";
 import CvCommand from "../src/commands/cvCommand";
@@ -19,7 +19,37 @@ describe("Dual CV Switcher (/cv)", () => {
     root = null;
     location.hash = "";
     localStorage.clear();
+    vi.restoreAllMocks();
   });
+
+  function mockMatchMedia(initialMatches: boolean) {
+    let matches = initialMatches;
+    const listeners = new Set<() => void>();
+    const mql = {
+      get matches() {
+        return matches;
+      },
+      media: "(min-width: 640px)",
+      addEventListener: (_type: string, cb: () => void) => {
+        listeners.add(cb);
+      },
+      removeEventListener: (_type: string, cb: () => void) => {
+        listeners.delete(cb);
+      },
+    };
+    vi.spyOn(window, "matchMedia").mockImplementation(
+      () => mql as unknown as MediaQueryList,
+    );
+    return {
+      listeners,
+      setMatches(next: boolean) {
+        matches = next;
+        for (const cb of [...listeners]) {
+          cb();
+        }
+      },
+    };
+  }
 
   function mountApp(initialHash = "#/cv") {
     localStorage.setItem("view", "normal");
@@ -32,6 +62,7 @@ describe("Dual CV Switcher (/cv)", () => {
   }
 
   it("defaults to 1-page Tech CV on #/cv and highlights [4] cv.pdf in navbar", () => {
+    mockMatchMedia(true);
     const { root } = mountApp("#/cv");
 
     expect(document.title).toBe("CV — Denys Ilchenko");
@@ -67,6 +98,7 @@ describe("Dual CV Switcher (/cv)", () => {
     expect(openTab?.target).toBe("_blank");
     expect(openTab?.rel).toContain("noopener");
     expect(frame?.title).toContain("1-Page Tech CV");
+    expect(frame?.getAttribute("loading")).toBe("lazy");
     expect(frame?.getAttribute("src")).toBe(
       `${CV_VARIANTS.tech.url}${PDF_VIEWER_FRAGMENT}`,
     );
@@ -102,6 +134,7 @@ describe("Dual CV Switcher (/cv)", () => {
   });
 
   it("switches to 2-page Extended CV and updates iframe, links, mobile card, and hash", () => {
+    mockMatchMedia(true);
     const { root } = mountApp("#/cv");
 
     const extBtn = root.querySelector<HTMLButtonElement>(
@@ -174,6 +207,7 @@ describe("Dual CV Switcher (/cv)", () => {
   });
 
   it("deep-links directly to 2-page Extended CV via #/cv?v=extended", () => {
+    mockMatchMedia(true);
     const { root } = mountApp("#/cv?v=extended");
 
     const extBtn = root.querySelector<HTMLButtonElement>(
@@ -184,6 +218,39 @@ describe("Dual CV Switcher (/cv)", () => {
     );
     expect(extBtn?.getAttribute("aria-pressed")).toBe("true");
     expect(download?.download).toBe("cv-extended.pdf");
+  });
+
+  it("gates iframe src on mobile (< 640px) and loads lazily if resized to desktop", () => {
+    const media = mockMatchMedia(false);
+    const { root } = mountApp("#/cv");
+
+    const frame = root.querySelector<HTMLIFrameElement>("iframe.cv-frame");
+    expect(frame).not.toBeNull();
+    expect(frame?.getAttribute("loading")).toBe("lazy");
+    expect(frame?.getAttribute("src")).toBeNull();
+
+    // Switching variant on mobile updates mobile card & hash without setting iframe src
+    const extBtn = root.querySelector<HTMLButtonElement>(
+      'button[data-cv-variant="extended"]',
+    );
+    extBtn?.click();
+    expect(location.hash).toBe("#/cv?v=extended");
+    expect(root.querySelector("[data-cv-mobile-filename]")?.textContent).toBe(
+      "cv-extended.pdf",
+    );
+    expect(frame?.getAttribute("src")).toBeNull();
+
+    // Transitioning to desktop viewport loads the active variant PDF
+    media.setMatches(true);
+    expect(frame?.getAttribute("src")).toBe(
+      `${CV_VARIANTS.extended.url}${PDF_VIEWER_FRAGMENT}`,
+    );
+
+    // Disconnecting the panel cleans up the media query listener on next change
+    app?.destroy();
+    app = null;
+    media.setMatches(false);
+    expect(media.listeners.size).toBe(0);
   });
 
   it("supports cv --extended and open cv.pdf / open cv-extended.pdf in Terminal View", () => {

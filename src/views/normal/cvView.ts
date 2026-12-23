@@ -11,6 +11,7 @@ export interface CvViewResult {
   panel: HTMLElement;
   statusDetail: string;
   onStatusChange: (cb: (detail: string) => void) => void;
+  destroy: () => void;
 }
 
 function makeActionChip(
@@ -163,6 +164,14 @@ export function buildCvView(
 
   const frame = document.createElement("iframe");
   frame.className = "cv-frame";
+  frame.loading = "lazy";
+  frame.setAttribute("loading", "lazy");
+
+  const desktopQuery =
+    typeof window.matchMedia === "function"
+      ? window.matchMedia("(min-width: 640px)")
+      : null;
+  const shouldLoadFrame = () => (desktopQuery ? desktopQuery.matches : true);
 
   // Mobile CV Preview Card (shown on < 640px where inline PDF iframes break)
   const mobileCard = document.createElement("div");
@@ -243,6 +252,33 @@ export function buildCvView(
 
   viewerShell.append(viewerBar, frame, mobileCard);
 
+  const syncFrameSrc = () => {
+    const doc = CV_VARIANTS[activeVariant];
+    frame.title = doc.iframeTitle;
+    if (shouldLoadFrame()) {
+      const targetSrc = `${doc.url}${PDF_VIEWER_FRAGMENT}`;
+      if (frame.getAttribute("src") !== targetSrc) {
+        frame.src = targetSrc;
+      }
+    } else if (frame.hasAttribute("src")) {
+      frame.removeAttribute("src");
+    }
+  };
+
+  const handleMediaChange = () => {
+    if (!panel.isConnected) {
+      destroy();
+      return;
+    }
+    syncFrameSrc();
+  };
+
+  const destroy = () => {
+    desktopQuery?.removeEventListener?.("change", handleMediaChange);
+  };
+
+  desktopQuery?.addEventListener?.("change", handleMediaChange);
+
   const applyVariant = (variantId: CvVariant, notify: boolean) => {
     activeVariant = variantId;
     const doc = CV_VARIANTS[variantId];
@@ -261,8 +297,7 @@ export function buildCvView(
 
     viewerFile.textContent = `~/${doc.filename}`;
     viewerBadge.textContent = doc.shortLabel;
-    frame.src = `${doc.url}${PDF_VIEWER_FRAGMENT}`;
-    frame.title = doc.iframeTitle;
+    syncFrameSrc();
 
     mobileTitle.textContent = doc.shortLabel;
     mobileFilename.textContent = doc.filename;
@@ -303,5 +338,6 @@ export function buildCvView(
     onStatusChange(cb) {
       statusListener = cb;
     },
+    destroy,
   };
 }
