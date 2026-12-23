@@ -210,8 +210,12 @@ export default class TerminalView implements View, TerminalContext {
   }
 
   public openRoute(route: string): void {
-    this._app.navigate(route);
-    this._app.setMode("normal");
+    if (typeof this._app.openInNormalView === "function") {
+      this._app.openInNormalView(route);
+    } else {
+      this._app.navigate(route);
+      this._app.setMode("normal");
+    }
   }
 
   public runCommand(text: string): Promise<void> {
@@ -439,6 +443,27 @@ export default class TerminalView implements View, TerminalContext {
     // Clicking anywhere focuses the input, unless clicking an interactive element or selecting text.
     this._livingDiv.addEventListener("click", (event) => {
       const target = event.target;
+      const routeLink =
+        target instanceof Element
+          ? target.closest<HTMLAnchorElement>("a[data-terminal-open-route]")
+          : null;
+      if (routeLink) {
+        if (
+          !event.defaultPrevented &&
+          !event.ctrlKey &&
+          !event.metaKey &&
+          !event.shiftKey &&
+          !event.altKey &&
+          event.button === 0
+        ) {
+          const route = routeLink.dataset.terminalOpenRoute;
+          if (route) {
+            event.preventDefault();
+            this.openRoute(route);
+          }
+        }
+        return;
+      }
       if (
         target instanceof Element &&
         target.closest("a, button, dialog, summary, input, textarea")

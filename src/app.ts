@@ -42,13 +42,18 @@ export default class App {
     navbar.setAttribute("aria-label", "Primary");
     this.navbar = navbar;
 
-    this.homeLinkEl = this.buildNavLink("1", "~/home", "#/");
-    this.projectsLinkEl = this.buildNavLink("2", "projects", "#/projects");
-    this.archiveLinkEl = this.buildNavLink("3", "archive", "#/archive");
-    this.cvLinkEl = this.cvLink();
+    this.homeLinkEl = this.buildNavLink("1", "~/home", "#/", signal);
+    this.projectsLinkEl = this.buildNavLink(
+      "2",
+      "projects",
+      "#/projects",
+      signal,
+    );
+    this.archiveLinkEl = this.buildNavLink("3", "archive", "#/archive", signal);
+    this.cvLinkEl = this.cvLink(signal);
 
     navbar.append(
-      this.brandLink(),
+      this.brandLink(signal),
       this.homeLinkEl,
       this.projectsLinkEl,
       this.archiveLinkEl,
@@ -87,7 +92,12 @@ export default class App {
         if (event.key === "`") {
           event.preventDefault();
           this.setMode(this.mode === "normal" ? "terminal" : "normal");
-        } else if (event.key === "1") {
+          return;
+        }
+        if (this.mode !== "normal") {
+          return;
+        }
+        if (event.key === "1") {
           event.preventDefault();
           this.navigate("/");
         } else if (event.key === "2") {
@@ -125,6 +135,36 @@ export default class App {
     const normalized = rawPath.startsWith("/") ? rawPath : `/${rawPath}`;
     const querySuffix = rawQuery ? `?${rawQuery}` : "";
     location.hash = `#${encodeURI(normalized)}${querySuffix}`;
+  }
+
+  public openInNormalView(route: string) {
+    const parsed = this.parseRoute(route);
+    const prevPath = this.path;
+    this.path = parsed.path;
+    this.searchParams = parsed.searchParams;
+
+    if (location.hash !== parsed.canonicalHash) {
+      try {
+        history.pushState(null, "", parsed.canonicalHash);
+      } catch {
+        location.hash = parsed.canonicalHash;
+      }
+    }
+
+    this.updateDocumentTitle();
+
+    if (this.mode !== "normal") {
+      this.setMode("normal");
+      window.scrollTo?.(0, 0);
+      return;
+    }
+
+    closeLightbox();
+    this.updateActiveNav();
+    this.view?.onNavigate(this.path);
+    if (prevPath !== this.path) {
+      window.scrollTo?.(0, 0);
+    }
   }
 
   public syncHashWithoutReload(hash: string) {
@@ -226,34 +266,92 @@ export default class App {
     }
   }
 
-  private syncFromUrl() {
-    closeLightbox();
-
-    const rawHash = location.hash.slice(1);
-    const [rawPathSegment, rawQuery = ""] = rawHash.split("?");
+  private parseRoute(rawHash: string): {
+    path: string;
+    searchParams: URLSearchParams;
+    canonicalHash: string;
+    wasRedirected: boolean;
+  } {
+    const clean = rawHash.startsWith("#") ? rawHash.slice(1) : rawHash;
+    const [rawPathSegment, rawQuery = ""] = clean.split("?");
     let decodedPath = rawPathSegment;
     try {
       decodedPath = decodeURIComponent(rawPathSegment);
     } catch {
       decodedPath = "/";
     }
-    this.searchParams = new URLSearchParams(rawQuery);
+
+    const resolved = this.fs.resolve("/", decodedPath);
+    const lower = resolved.toLowerCase();
+
+    if (lower === "/cv.pdf") {
+      return {
+        path: "/cv",
+        searchParams: new URLSearchParams(),
+        canonicalHash: "#/cv",
+        wasRedirected: true,
+      };
+    }
+
+    if (lower === "/cv-extended.pdf") {
+      return {
+        path: "/cv",
+        searchParams: new URLSearchParams("v=extended"),
+        canonicalHash: "#/cv?v=extended",
+        wasRedirected: true,
+      };
+    }
+
+    if (lower === "/readme.md" || lower === "/read.md") {
+      return {
+        path: "/",
+        searchParams: new URLSearchParams(),
+        canonicalHash: "#/",
+        wasRedirected: true,
+      };
+    }
+
+    const searchParams = new URLSearchParams(rawQuery);
+    const path =
+      resolved === "/archive" ||
+      resolved === "/cv" ||
+      this.fs.isDir(resolved) ||
+      this.fs.isFile(resolved)
+        ? resolved
+        : "/";
+    const querySuffix = rawQuery ? `?${rawQuery}` : "";
+    const canonicalHash = `#${encodeURI(path)}${querySuffix}`;
+
+    return {
+      path,
+      searchParams,
+      canonicalHash,
+      wasRedirected: false,
+    };
+  }
+
+  private syncFromUrl() {
+    closeLightbox();
+
+    const parsed = this.parseRoute(location.hash);
+    this.searchParams = parsed.searchParams;
+
+    if (parsed.wasRedirected && location.hash !== parsed.canonicalHash) {
+      try {
+        history.replaceState(null, "", parsed.canonicalHash);
+      } catch {
+        location.hash = parsed.canonicalHash;
+      }
+    }
 
     const prevPath = this.path;
-    const path = this.fs.resolve("/", decodedPath);
-    this.path =
-      path === "/archive" ||
-      path === "/cv" ||
-      this.fs.isDir(path) ||
-      this.fs.isFile(path)
-        ? path
-        : "/";
+    this.path = parsed.path;
 
     this.updateActiveNav();
     this.updateDocumentTitle();
     this.view?.onNavigate(this.path);
     if (prevPath !== this.path) {
-      window.scrollTo(0, 0);
+      window.scrollTo?.(0, 0);
     }
   }
 
@@ -288,11 +386,38 @@ export default class App {
     return toggle;
   }
 
-  private brandLink(): HTMLAnchorElement {
+  private attachTerminalNavExit(
+    link: HTMLAnchorElement,
+    href: string,
+    signal: AbortSignal,
+  ) {
+    link.addEventListener(
+      "click",
+      (event) => {
+        if (
+          this.mode !== "terminal" ||
+          event.defaultPrevented ||
+          event.ctrlKey ||
+          event.metaKey ||
+          event.shiftKey ||
+          event.altKey ||
+          event.button !== 0
+        ) {
+          return;
+        }
+        event.preventDefault();
+        this.openInNormalView(href);
+      },
+      { signal },
+    );
+  }
+
+  private brandLink(signal: AbortSignal): HTMLAnchorElement {
     const a = document.createElement("a");
     a.href = "#/";
     a.className = "nav-brand";
     a.textContent = "guest@denys";
+    this.attachTerminalNavExit(a, "#/", signal);
     return a;
   }
 
@@ -300,6 +425,7 @@ export default class App {
     key: string,
     label: string,
     href: string,
+    signal: AbortSignal,
   ): HTMLAnchorElement {
     const a = document.createElement("a");
     a.href = href;
@@ -310,10 +436,11 @@ export default class App {
     k.textContent = `[${key}]`;
 
     a.append(k, label);
+    this.attachTerminalNavExit(a, href, signal);
     return a;
   }
 
-  private cvLink(): HTMLAnchorElement {
-    return this.buildNavLink("4", "cv.pdf", "#/cv");
+  private cvLink(signal: AbortSignal): HTMLAnchorElement {
+    return this.buildNavLink("4", "cv.pdf", "#/cv", signal);
   }
 }

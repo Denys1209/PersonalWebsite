@@ -701,6 +701,51 @@ describe("TerminalView interactions and shortcuts", () => {
     });
     expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true });
   });
+
+  it("navigates command history with ArrowUp and ArrowDown while preserving an unsent draft", async () => {
+    const { view, root } = createMountedTerminalView();
+    const input = root.querySelector<HTMLInputElement>("input.terminal-input");
+    expect(input).not.toBeNull();
+    if (!input) return;
+
+    await view.runCommand("pwd");
+    await view.runCommand("whoami");
+
+    input.value = "ls ~";
+
+    input.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true }),
+    );
+    expect(input.value).toBe("whoami");
+
+    input.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true }),
+    );
+    expect(input.value).toBe("pwd");
+
+    // Pressing ArrowUp at the oldest entry stays on the oldest entry
+    input.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true }),
+    );
+    expect(input.value).toBe("pwd");
+
+    input.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }),
+    );
+    expect(input.value).toBe("whoami");
+
+    // Pressing ArrowDown past the latest entry restores the unsent draft
+    input.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }),
+    );
+    expect(input.value).toBe("ls ~");
+
+    // Pressing ArrowDown again at the draft is a no-op
+    input.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }),
+    );
+    expect(input.value).toBe("ls ~");
+  });
 });
 
 describe("App terminal toggle and active nav state", () => {
