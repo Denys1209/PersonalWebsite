@@ -243,6 +243,10 @@
   min-inline-size: 0;
 }
 
+.visual-media picture {
+  display: block;
+}
+
 .visual-img {
   display: block;
   width: 100%;
@@ -318,63 +322,6 @@
 .arch-node--accent {
   border-color: rgba(63, 185, 80, 0.4);
   color: var(--term-green);
-}
-
-.mock-chat-row {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: 0.6rem;
-  font-size: 0.69rem;
-}
-
-.mock-sidebar {
-  border-inline-end: 1px solid var(--border-subtle);
-  padding-inline-end: 0.45rem;
-  color: var(--text-secondary);
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  min-inline-size: 0;
-}
-
-.mock-sidebar .active-thread {
-  color: var(--term-green);
-  background: rgba(63, 185, 80, 0.08);
-  padding: 0.06rem 0.25rem;
-}
-
-.mock-msg {
-  color: var(--term-fg);
-  line-height: 1.45;
-  min-inline-size: 0;
-}
-
-.mock-msg .math-rendered {
-  color: var(--accent-cyan);
-  font-style: italic;
-}
-
-.term-preview-line {
-  color: var(--term-fg);
-  line-height: 1.45;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.term-ok {
-  color: var(--term-green);
-}
-
-.term-warn {
-  color: var(--accent-amber);
-}
-
-.term-dim {
-  color: var(--text-secondary);
-}
-
-.term-info {
-  color: var(--term-blue);
 }
 
 .ml-mini-grid {
@@ -486,21 +433,6 @@
 
   .tui-card:not(.tui-card--lead) .visual-frame--metrics .visual-body {
     min-block-size: auto;
-  }
-
-  .mock-chat-row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.45rem;
-  }
-
-  .mock-sidebar {
-    border-inline-end: none;
-    border-bottom: 1px solid var(--border-subtle);
-    padding-inline-end: 0;
-    padding-bottom: 0.35rem;
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 0.35rem 0.6rem;
   }
 }
 

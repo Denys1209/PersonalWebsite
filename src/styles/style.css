@@ -108,7 +108,6 @@
     .tui-card,
     .tui-cta-chip,
     .tui-panel-repo-link,
-    .tui-card-arrow,
     .navbar a,
     .toggle button,
     .terminal-ls-item,
@@ -117,13 +116,6 @@
     .tui-lightbox-close,
     .tui-status-top {
       transition: none;
-    }
-
-    .tui-card:hover,
-    .tui-card:focus-visible,
-    .tui-card:hover .tui-card-arrow,
-    .tui-card:focus-visible .tui-card-arrow {
-      transform: none;
     }
 
     .tui-cursor,

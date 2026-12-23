@@ -77,7 +77,8 @@ function buildVisualFrame(
     const base = import.meta.env.BASE_URL.endsWith("/")
       ? import.meta.env.BASE_URL
       : `${import.meta.env.BASE_URL}/`;
-    img.src = `${base}${preview.src.replace(/^\/+/, "")}`;
+    const srcUrl = `${base}${preview.src.replace(/^\/+/, "")}`;
+    img.src = srcUrl;
     img.alt = preview.alt;
     img.width = preview.width;
     img.height = preview.height;
@@ -87,7 +88,16 @@ function buildVisualFrame(
     } else {
       img.loading = "lazy";
     }
-    mediaWrap.append(img);
+    if (preview.src.toLowerCase().endsWith(".gif")) {
+      const picture = document.createElement("picture");
+      const source = document.createElement("source");
+      source.media = "(prefers-reduced-motion: reduce)";
+      source.srcset = srcUrl.replace(/\.gif$/i, "-static.png");
+      picture.append(source, img);
+      mediaWrap.append(picture);
+    } else {
+      mediaWrap.append(img);
+    }
 
     if (preview.archNodes && preview.archNodes.length > 0) {
       const archStrip = document.createElement("div");
