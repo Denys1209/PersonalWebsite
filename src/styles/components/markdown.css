@@ -257,6 +257,14 @@
     color: var(--accent-amber);
   }
 
+  @media (pointer: coarse) {
+    .markdown .code-copy-btn {
+      min-block-size: 40px;
+      min-inline-size: 40px;
+      padding: 0.3rem 0.55rem;
+    }
+  }
+
   .markdown pre {
     width: 100%;
     margin: 1rem 0;
@@ -481,6 +489,7 @@
       display: block;
       width: 100%;
       text-align: left;
+      order: 99;
     }
 
     .markdown-image-table td {
@@ -500,6 +509,31 @@
     .markdown-image-table th:nth-child(3),
     .markdown-image-table td:nth-child(3) {
       order: 3;
+    }
+
+    .markdown-image-table th:nth-child(4),
+    .markdown-image-table td:nth-child(4) {
+      order: 4;
+    }
+
+    .markdown-image-table th:nth-child(5),
+    .markdown-image-table td:nth-child(5) {
+      order: 5;
+    }
+
+    .markdown-image-table th:nth-child(6),
+    .markdown-image-table td:nth-child(6) {
+      order: 6;
+    }
+
+    .markdown-image-table th:nth-child(7),
+    .markdown-image-table td:nth-child(7) {
+      order: 7;
+    }
+
+    .markdown-image-table th:nth-child(8),
+    .markdown-image-table td:nth-child(8) {
+      order: 8;
     }
 
     .markdown-image-table th:nth-child(n + 2) {

@@ -150,6 +150,17 @@
   color: var(--bg-canvas);
 }
 
+@media (pointer: coarse) {
+  .tui-cta-chip {
+    min-block-size: 40px;
+    padding: 0.35rem 0.6rem;
+  }
+
+  .tui-cta-chip--primary {
+    min-block-size: 44px;
+  }
+}
+
 /* ---- Neofetch Right Column Spec Card ------------------------------- */
 
 .tui-hero-spec {

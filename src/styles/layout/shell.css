@@ -156,6 +156,13 @@
   color: var(--text-primary);
 }
 
+@media (pointer: coarse) {
+  .tui-status-top {
+    min-block-size: 40px;
+    padding: 0.25rem 0.6rem;
+  }
+}
+
 .tui-status-hint kbd {
   font-family: var(--font-mono);
   color: var(--term-green);
