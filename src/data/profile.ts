@@ -328,6 +328,11 @@ export const PROJECTS: Record<string, ProjectConfig> = {
         external: true,
       },
       {
+        label: "[web ↗]",
+        href: "https://github.com/Diplom-2024-step/diplom-website",
+        external: true,
+      },
+      {
         label: "[admin ↗]",
         href: "https://github.com/Diplom-2024-step/admin-panel-diplom",
         external: true,
