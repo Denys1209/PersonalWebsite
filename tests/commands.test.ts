@@ -437,10 +437,12 @@ describe("CvCommand, SkillsCommand, ProjectsCommand, ArchiveCommand", () => {
     expect(card.className).toBe("terminal-skills");
     const text = card.textContent ?? "";
     expect(text).toContain("Backend & Systems");
-    expect(text).toContain("Frontend & Mobile");
-    expect(text).toContain("Cloud, ML & Tooling");
-    expect(text).toContain("Azure App Service");
-    expect(text).toContain("Azure Postgres");
+    expect(text).toContain("Frontend");
+    expect(text).toContain("AI & ML");
+    expect(text).toContain("LLM Integration");
+    expect(text).toContain("AI Agents / Tool Use");
+    expect(text).toContain("Cloud & Tooling");
+    expect(text).toContain("Microsoft Azure");
     expect(text).not.toContain("MS SQL Server");
     expect(mock.announcements).toEqual(["Displayed technical skills matrix"]);
   });

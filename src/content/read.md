@@ -10,7 +10,8 @@ I moved to Ireland in 2024 and sat the Irish Leaving Certificate in English in 2
 
 - **Backend & Systems:** C# / ASP.NET Core, EF Core, Python, gRPC, PostgreSQL, SQL Server, REST / SSE
 - **Frontend:** TypeScript, Next.js, React, Tailwind CSS
-- **Cloud, ML & Tooling:** Azure App Service, Azure Postgres, Docker, xUnit / Testcontainers, GitHub Actions, PyTorch / TFLite
+- **AI & ML:** LLM Integration, AI Agents / Tool Use, RAG / Vector Search (ChromaDB), AI-Assisted Development, PyTorch / TFLite
+- **Cloud & Tooling:** Microsoft Azure, Docker, xUnit / Testcontainers, GitHub Actions
 
 ---
 

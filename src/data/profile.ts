@@ -138,14 +138,22 @@ export const PROFILE: DeveloperProfile = {
       items: ["TypeScript", "Next.js", "React", "Tailwind CSS"],
     },
     {
-      category: "Cloud, ML & Tooling",
+      category: "AI & ML",
       items: [
-        "Azure App Service",
-        "Azure Postgres",
+        "LLM Integration",
+        "AI Agents / Tool Use",
+        "RAG / Vector Search (ChromaDB)",
+        "AI-Assisted Development",
+        "PyTorch / TFLite",
+      ],
+    },
+    {
+      category: "Cloud & Tooling",
+      items: [
+        "Microsoft Azure",
         "Docker",
         "xUnit / Testcontainers",
         "GitHub Actions",
-        "PyTorch / TFLite",
       ],
     },
   ],

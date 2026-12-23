@@ -230,8 +230,9 @@ describe("NormalView ~/home and #/projects routes", () => {
     expect(text).not.toContain("MS SQL Server");
     expect(text).toContain("Step IT Academy");
     expect(text).toContain("589/625 CAO points");
-    expect(text).toContain("Azure App Service");
-    expect(text).toContain("Azure Postgres");
+    expect(text).toContain("Microsoft Azure");
+    expect(text).toContain("LLM Integration");
+    expect(text).toContain("AI Agents / Tool Use");
   });
 
   it("renders #/projects with visible h1, h2 cards, and strictly 5 featured builds", async () => {
