@@ -1,46 +1,5 @@
+import { PROFILE } from "../data/profile";
 import Command, { type TerminalContext } from "./command";
-
-interface SkillGroup {
-  category: string;
-  items: readonly string[];
-}
-
-const DAILY_SKILLS: readonly SkillGroup[] = [
-  {
-    category: "Backend & Systems",
-    items: [
-      "C# / ASP.NET Core",
-      "EF Core",
-      "Python",
-      "gRPC",
-      "PostgreSQL",
-      "SQL Server",
-      "REST / SSE",
-    ],
-  },
-  {
-    category: "Frontend",
-    items: ["TypeScript", "Next.js", "React", "Tailwind CSS"],
-  },
-  {
-    category: "AI & ML",
-    items: [
-      "LLM Integration",
-      "AI Agents / Tool Use",
-      "RAG / Vector Search (ChromaDB)",
-      "AI-Assisted Development",
-    ],
-  },
-  {
-    category: "Cloud & Tooling",
-    items: [
-      "Microsoft Azure",
-      "Docker",
-      "xUnit / Testcontainers",
-      "GitHub Actions",
-    ],
-  },
-];
 
 export default class SkillsCommand extends Command {
   constructor(terminal: TerminalContext) {
@@ -56,7 +15,7 @@ export default class SkillsCommand extends Command {
     header.textContent = "~/skills · daily stack";
     container.append(header);
 
-    for (const group of DAILY_SKILLS) {
+    for (const group of PROFILE.skills) {
       const row = document.createElement("div");
       row.className = "terminal-skill-row";
 

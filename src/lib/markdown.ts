@@ -267,6 +267,18 @@ export async function renderMarkdown(markdown: string): Promise<HTMLElement> {
 
   normalizeCalloutBlockquotes(el);
 
+  // Open external http(s) links in a new tab with noopener noreferrer,
+  // while leaving internal hash and relative links unchanged.
+  for (const link of Array.from(
+    el.querySelectorAll<HTMLAnchorElement>("a[href]"),
+  )) {
+    const href = (link.getAttribute("href") ?? "").trim();
+    if (/^https?:/i.test(href)) {
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+    }
+  }
+
   // Wrap tables so wide multi-column tables scroll cleanly inside TUI panels,
   // and tag screenshot/image tables so they stack into a 1-column gallery on mobile.
   for (const table of Array.from(el.querySelectorAll("table"))) {
