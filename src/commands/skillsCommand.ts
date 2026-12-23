@@ -29,7 +29,6 @@ const DAILY_SKILLS: readonly SkillGroup[] = [
       "AI Agents / Tool Use",
       "RAG / Vector Search (ChromaDB)",
       "AI-Assisted Development",
-      "PyTorch / TFLite",
     ],
   },
   {

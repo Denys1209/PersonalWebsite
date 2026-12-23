@@ -144,7 +144,6 @@ export const PROFILE: DeveloperProfile = {
         "AI Agents / Tool Use",
         "RAG / Vector Search (ChromaDB)",
         "AI-Assisted Development",
-        "PyTorch / TFLite",
       ],
     },
     {
