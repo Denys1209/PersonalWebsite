@@ -24,8 +24,8 @@ export const FEATURED_CATALOG: readonly CatalogEntry[] = [
     slug: "ai-chat",
     title: "AI Web Chat — Local Vision LLM Platform",
     period: "Jul 2026 – Present",
-    status: "Active",
-    statusTone: "active",
+    status: "Completed",
+    statusTone: "completed",
     summary:
       "Polyglot local multimodal chat stack bridging Next.js SSE, an ASP.NET Core 9 API with PostgreSQL, and a Python gRPC Gemma 4 server.",
     stack: [
@@ -55,8 +55,8 @@ export const FEATURED_CATALOG: readonly CatalogEntry[] = [
     slug: "ai-agent",
     title: "AI-Agent — Local Coding Agent",
     period: "Nov 2026 – Present",
-    status: "Active",
-    statusTone: "active",
+    status: "Completed",
+    statusTone: "completed",
     summary:
       "Local ReAct coding agent over gRPC with a @tool registry, ChromaDB semantic search, path sandboxing, and [y/N] write confirmation.",
     stack: ["Python", "gRPC", "ChromaDB", "Gemma 4"],

@@ -161,8 +161,8 @@ export const PROJECTS: Record<string, ProjectConfig> = {
     isLead: true,
     title: "ai-chat — Local Vision LLM Platform",
     dateRange: "Jul 2026 – Present",
-    statusLabel: "● Active",
-    statusTone: "active",
+    statusLabel: "Completed",
+    statusTone: "completed",
     description: [
       {
         text: "Private local AI chat app for text and images. A Next.js client streams over SSE from an ASP.NET Core 9 and PostgreSQL API, which talks to a Python gRPC server running Gemma 4 locally.",
@@ -261,8 +261,8 @@ export const PROJECTS: Record<string, ProjectConfig> = {
     order: 2,
     tier: "featured",
     dateRange: "Nov 2026 – Present",
-    statusLabel: "● Active",
-    statusTone: "active",
+    statusLabel: "Completed",
+    statusTone: "completed",
     description: [
       { text: "Local ReAct coding agent over gRPC with a " },
       { text: "@tool", code: true },
