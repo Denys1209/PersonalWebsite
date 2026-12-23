@@ -1,3 +1,5 @@
+import { ARCHIVED_BUILDS, EARLY_ROOTS } from "./archive";
+
 export interface SkillGroup {
   category: string;
   items: readonly string[];
@@ -76,13 +78,6 @@ export interface ProjectConfig {
   visualPreview?: ProjectVisualPreview;
   footerLinks?: readonly ProjectLink[];
 }
-
-export const HOME_COUNTS = {
-  featured: 5,
-  archive: 9,
-  archiveSummary:
-    "6 older & companion builds (2022–2026) + 3 early roots (2020–2021)",
-} as const;
 
 export const PROFILE: DeveloperProfile = {
   name: "Denys Ilchenko",
@@ -380,25 +375,6 @@ export const PROJECTS: Record<string, ProjectConfig> = {
       },
     ],
   },
-  "diplom-website": {
-    repo: "https://github.com/Diplom-2024-step/diplom-website",
-    tag: "Next.js · TS",
-    order: 5,
-    tier: "archive",
-  },
-  "quote-craft": {
-    repo: "https://github.com/Denys1209/QuoteCraft",
-    tag: "Next.js · HeroUI",
-    order: 6,
-    tier: "archive",
-  },
-  "web-api-for-hikka": {
-    repo: "https://github.com/Hikka-to/WebApiForHikka",
-    title: "Hikka-to Web API",
-    tag: ".NET 8",
-    order: 7,
-    tier: "archive",
-  },
 };
 
 export function getFeaturedProjectSlugs(): string[] {
@@ -407,3 +383,9 @@ export function getFeaturedProjectSlugs(): string[] {
     .sort(([, a], [, b]) => a.order - b.order)
     .map(([slug]) => slug);
 }
+
+export const HOME_COUNTS = {
+  featured: getFeaturedProjectSlugs().length,
+  archive: ARCHIVED_BUILDS.length + EARLY_ROOTS.length,
+  archiveSummary: `${ARCHIVED_BUILDS.length} older & companion builds (2022–2026) + ${EARLY_ROOTS.length} early roots (2020–2021)`,
+} as const;

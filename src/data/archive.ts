@@ -144,7 +144,7 @@ export const EARLY_ROOTS: readonly ArchiveEntry[] = [
     name: "tropico-console",
     category: "roots",
     summary:
-      "My first public repo: a 764-line Python console strategy game inspired by Tropico with factions and resource production.",
+      "My first public repo: a 763-line Python console strategy game inspired by Tropico with factions and resource production.",
     stack: ["Python", "CLI"],
     repoUrl: "https://github.com/Denys1209/Tropico-in-the-console",
   },

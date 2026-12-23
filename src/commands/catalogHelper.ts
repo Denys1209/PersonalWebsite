@@ -1,3 +1,9 @@
+import {
+  ARCHIVED_BUILDS,
+  type ArchiveEntry,
+  EARLY_ROOTS,
+} from "../data/archive";
+import { getFeaturedProjectSlugs, PROJECTS } from "../data/profile";
 import type { TerminalContext } from "./command";
 
 export type StatusTone =
@@ -19,189 +25,56 @@ export interface CatalogEntry {
   path: string;
 }
 
-export const FEATURED_CATALOG: readonly CatalogEntry[] = [
-  {
-    slug: "ai-chat",
-    title: "AI Web Chat — Local Vision LLM Platform",
-    period: "Jul 2026 – Present",
-    status: "Completed",
-    statusTone: "completed",
-    summary:
-      "Polyglot local multimodal chat stack bridging Next.js SSE, an ASP.NET Core 9 API with PostgreSQL, and a Python gRPC Gemma 4 server.",
-    stack: [
-      "C# / .NET 9",
-      "Python",
-      "gRPC",
-      "Next.js",
-      "PostgreSQL",
-      "Gemma 4",
-    ],
-    repo: "https://github.com/Denys1209/AI-web-chat",
-    path: "/projects/ai-chat",
-  },
-  {
-    slug: "eco-instagram",
-    title: "EcoInstagram — Pollution Mapping",
-    period: "2022 – 2024",
-    status: "4 Awards",
-    statusTone: "award",
-    summary:
-      "Cross-platform Flutter + Firebase mobile app for geotagging pollution hotspots and coordinating community cleanups.",
-    stack: ["Flutter", "Dart", "Firebase", "Google Maps"],
-    repo: "https://github.com/Denys1209/EcoInstagram",
-    path: "/projects/eco-instagram",
-  },
-  {
-    slug: "ai-agent",
-    title: "AI-Agent — Local Coding Agent",
-    period: "Nov 2026 – Present",
-    status: "Completed",
-    statusTone: "completed",
-    summary:
-      "Local ReAct coding agent over gRPC with a @tool registry, ChromaDB semantic search, path sandboxing, and [y/N] write confirmation.",
-    stack: ["Python", "gRPC", "ChromaDB", "Gemma 4"],
-    repo: "https://github.com/Denys1209/ai-agent",
-    path: "/projects/ai-agent",
-  },
-  {
-    slug: "diplom-web-api",
-    title: "Anytour Web API (DiplomWebApi)",
-    period: "2024 – 2025",
-    status: "Completed",
-    statusTone: "completed",
-    summary:
-      "Clean Architecture .NET 8 REST API (32 controllers, PostgreSQL, .NET Aspire, 100+ xUnit/Testcontainers tests) led for a 5-person capstone team.",
-    stack: [".NET 8", "PostgreSQL", ".NET Aspire", "Testcontainers", "Azure"],
-    repo: "https://github.com/Diplom-2024-step/DiplomWebApi",
-    path: "/projects/diplom-web-api",
-  },
-  {
-    slug: "skin-cancer-detection",
-    title: "AI-Powered Skin Cancer Detection",
-    period: "2023 – 2024",
-    status: "2nd National AI",
-    statusTone: "award",
-    summary:
-      "Offline Flutter mobile app running 8 binary TFLite CNN classifiers with a published 6,000-image Kaggle dataset (research prototype).",
-    stack: ["Flutter", "Dart", "TensorFlow Lite", "Python"],
-    repo: "https://github.com/Denys1209/Cancer-Detection",
-    path: "/projects/skin-cancer-detection",
-  },
-];
+function flattenSummary(
+  parts: string | readonly { text: string }[] | undefined,
+): string {
+  if (!parts) return "";
+  if (typeof parts === "string") return parts;
+  return parts.map((part) => part.text).join("");
+}
 
-export const ARCHIVE_CATALOG: readonly CatalogEntry[] = [
-  {
-    slug: "quote-craft",
-    title: "QuoteCraft",
-    period: "2026",
-    status: "Completed",
-    statusTone: "completed",
-    summary:
-      "Study platform for Irish Leaving Cert English students to search, tag, and organize literature quotes with a .NET 9 backend.",
-    stack: ["Next.js", "TypeScript", "HeroUI", ".NET 9"],
-    repo: "https://github.com/Denys1209/QuoteCraft",
-    path: "/archive/quote-craft",
-  },
-  {
-    slug: "diplom-website",
-    title: "Anytour Customer Website",
-    period: "2024 – 2025",
-    status: "Companion",
-    statusTone: "archived",
-    summary:
-      "Customer-facing Anytour travel storefront consuming auto-generated TypeScript DTOs from diplom-web-api.",
-    stack: ["Next.js 14", "TypeScript", "TypeGen DTOs"],
-    repo: "https://github.com/Diplom-2024-step/diplom-website",
-    path: "/archive/diplom-website",
-  },
-  {
-    slug: "web-api-for-hikka",
-    title: "Hikka-to Web API",
-    period: "2024 – 2025",
-    status: "Archived",
-    statusTone: "archived",
-    summary:
-      "Collaborative anime catalog .NET 8 backend featuring 59 controllers, Prometheus/OpenTelemetry metrics, and 157 test files.",
-    stack: [".NET 8", "PostgreSQL", "Docker", "Prometheus"],
-    repo: "https://github.com/Hikka-to/WebApiForHikka",
-    path: "/archive/web-api-for-hikka",
-  },
-  {
-    slug: "language-of-programming",
-    title: "Custom C++ Interpreter",
-    period: "2022 – 2023",
-    status: "Archived",
-    statusTone: "archived",
-    summary:
-      "Hand-written C++ tree-walking interpreter supporting structs, references, functions, and multidimensional lists.",
-    stack: ["C++", "Lexer / AST", "Interpreter"],
-    repo: "https://github.com/Denys1209/language-of-programming",
-    path: "/archive/language-of-programming",
-  },
-  {
-    slug: "pd280-manager-studio",
-    title: "PD280 IManager Studio",
-    period: "2024",
-    status: "Completed",
-    statusTone: "completed",
-    summary:
-      "C# WinForms studio interfacing with PD280/PD290I POS hardware displays over COM serial ports via native DLL P/Invoke.",
-    stack: ["C#", "WinForms", "COM Serial", "P/Invoke"],
-    repo: "https://github.com/Denys1209/PD280-i-manager-studio",
-    path: "/archive/pd280-manager-studio",
-  },
-  {
-    slug: "help-veteranam",
-    title: "Help Veteranam",
-    period: "2025",
-    status: "Completed",
-    statusTone: "completed",
-    summary:
-      "Civic Laravel 12 + Filament 3.3 platform connecting veterans with volunteers through moderated approval queues and map-pinned requests.",
-    stack: ["PHP 8.2", "Laravel 12", "Filament 3.3", "SQL"],
-    repo: "https://github.com/Denys1209/diplom-project-help-veteranam",
-    path: "/archive/help-veteranam",
-  },
-];
+function archiveEntryToCatalog(
+  entry: ArchiveEntry,
+  fallbackStatus: { label: string; tone: StatusTone },
+): CatalogEntry {
+  return {
+    slug: entry.id,
+    title: entry.name,
+    period: entry.year,
+    status: entry.status?.label ?? fallbackStatus.label,
+    statusTone: entry.status?.tone ?? fallbackStatus.tone,
+    summary: flattenSummary(entry.summary),
+    stack: entry.stack,
+    repo: entry.repoUrl,
+    path: entry.vfsPath,
+  };
+}
 
-export const EARLY_ROOTS_CATALOG: readonly CatalogEntry[] = [
-  {
-    slug: "artificial-life",
-    title: "Artificial Life",
-    period: "2021",
-    status: "Early Root",
-    statusTone: "roots",
-    summary:
-      "Bacterial life simulation in C++ exploring OOP polymorphism and the Abstract Factory design pattern.",
-    stack: ["C++", "OOP", "Simulation"],
-    repo: "https://github.com/Denys1209/Artifical_life",
-    path: "/archive/early-roots/artificial-life",
-  },
-  {
-    slug: "country-game",
-    title: "Country Game in Console",
-    period: "2021",
-    status: "Early Root",
-    statusTone: "roots",
-    summary:
-      "Multi-file C++ turn-based console nation strategy game with AI bot nations, buildings, citizens, and military units.",
-    stack: ["C++", "Console Game", "AI Bots"],
-    repo: "https://github.com/Denys1209/Country_game_in_consol",
-    path: "/archive/early-roots/country-game",
-  },
-  {
-    slug: "tropico-console",
-    title: "Tropico in the Console",
-    period: "2020",
-    status: "Early Root",
-    statusTone: "roots",
-    summary:
-      "Earliest public repository: a 763-line Python console strategy game inspired by Tropico with factions, factories, and turn economies.",
-    stack: ["Python", "CLI"],
-    repo: "https://github.com/Denys1209/Tropico-in-the-console",
-    path: "/archive/early-roots/tropico-console",
-  },
-];
+export const FEATURED_CATALOG: readonly CatalogEntry[] =
+  getFeaturedProjectSlugs().map((slug) => {
+    const cfg = PROJECTS[slug];
+    return {
+      slug,
+      title: cfg.title ?? slug,
+      period: cfg.dateRange ?? "",
+      status: cfg.statusLabel ?? "Completed",
+      statusTone: cfg.statusTone ?? "completed",
+      summary: flattenSummary(cfg.description),
+      stack: cfg.stackPills ?? [],
+      repo: cfg.repo,
+      path: `/projects/${slug}`,
+    };
+  });
+
+export const ARCHIVE_CATALOG: readonly CatalogEntry[] = ARCHIVED_BUILDS.map(
+  (entry) =>
+    archiveEntryToCatalog(entry, { label: "Archived", tone: "archived" }),
+);
+
+export const EARLY_ROOTS_CATALOG: readonly CatalogEntry[] = EARLY_ROOTS.map(
+  (entry) =>
+    archiveEntryToCatalog(entry, { label: "Early Root", tone: "roots" }),
+);
 
 export function renderCatalogSection(
   terminal: TerminalContext,
@@ -246,11 +119,17 @@ export function renderCatalogSection(
     slug.className = "terminal-catalog-slug";
     slug.textContent = `> ${entry.slug}`;
 
-    const entryTitle = document.createElement("span");
-    entryTitle.className = "terminal-catalog-title";
-    entryTitle.textContent = `— ${entry.title}`;
+    nameWrap.append(slug);
 
-    nameWrap.append(slug, entryTitle);
+    const trimmedTitle = entry.title.startsWith(`${entry.slug} — `)
+      ? entry.title.slice(entry.slug.length + 3)
+      : entry.title;
+    if (trimmedTitle && trimmedTitle !== entry.slug) {
+      const entryTitle = document.createElement("span");
+      entryTitle.className = "terminal-catalog-title";
+      entryTitle.textContent = `— ${trimmedTitle}`;
+      nameWrap.append(entryTitle);
+    }
 
     const meta = document.createElement("div");
     meta.className = "terminal-catalog-meta";

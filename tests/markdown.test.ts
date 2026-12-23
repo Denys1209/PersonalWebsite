@@ -120,6 +120,31 @@ describe("renderMarkdown() XSS sanitization", () => {
     expect(img?.getAttribute("src")).toBe("projects/foo.webp");
   });
 
+  it("sets target='_blank' and rel='noopener noreferrer' on external http(s) links only", async () => {
+    const md = [
+      "[HTTPS](https://github.com/Denys1209)",
+      "[HTTP](http://example.com/docs)",
+      "[Internal Hash](#/projects/ai-chat)",
+      "[Relative](./notes.md)",
+      "[Root Relative](/archive)",
+      "[Email](mailto:dev@example.com)",
+    ].join("\n\n");
+
+    const el = await renderMarkdown(md);
+    const links = Array.from(el.querySelectorAll<HTMLAnchorElement>("a"));
+    expect(links).toHaveLength(6);
+
+    for (const externalLink of [links[0], links[1]]) {
+      expect(externalLink.getAttribute("target")).toBe("_blank");
+      expect(externalLink.getAttribute("rel")).toBe("noopener noreferrer");
+    }
+
+    for (const nonExternalLink of links.slice(2)) {
+      expect(nonExternalLink.hasAttribute("target")).toBe(false);
+      expect(nonExternalLink.hasAttribute("rel")).toBe(false);
+    }
+  });
+
   it("strips HTML comments via sanitizeHtml()", () => {
     const frag = sanitizeHtml("<!-- secret comment --><p>Visible</p>");
     const container = document.createElement("div");
