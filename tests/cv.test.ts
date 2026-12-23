@@ -150,7 +150,7 @@ describe("Dual CV Switcher (/cv)", () => {
     );
     expect(
       root.querySelector("[data-cv-mobile-highlights]")?.textContent,
-    ).toContain("Local AI Code Agent");
+    ).toContain("Expanded project breakdowns");
 
     const mobileDownload = root.querySelector<HTMLAnchorElement>(
       'a[data-cv-mobile-action="download"]',
