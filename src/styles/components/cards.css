@@ -426,14 +426,6 @@
   font-size: 0.85em;
 }
 
-.card-proof {
-  font-size: 0.74rem;
-  color: var(--accent-amber);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 0.8rem;
-}
-
 .card-pills {
   list-style: none;
   padding: 0;

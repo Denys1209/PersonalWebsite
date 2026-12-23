@@ -72,7 +72,6 @@ export interface ProjectConfig {
   statusTone?: ProjectStatusTone;
   isLead?: boolean;
   description?: readonly DescriptionPart[];
-  proofHighlights?: readonly string[];
   stackPills?: readonly string[];
   visualPreview?: ProjectVisualPreview;
   footerLinks?: readonly ProjectLink[];
@@ -167,10 +166,6 @@ export const PROJECTS: Record<string, ProjectConfig> = {
       {
         text: "Private local AI chat app for text and images. A Next.js client streams over SSE from an ASP.NET Core 9 and PostgreSQL API, which talks to a Python gRPC server running Gemma 4 locally.",
       },
-    ],
-    proofHighlights: [
-      "★ Saves partial SSE streams on disconnect",
-      "★ JWT auth & per-user thread isolation",
     ],
     stackPills: [
       "C# / .NET 9",
